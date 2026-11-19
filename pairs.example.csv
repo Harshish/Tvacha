@@ -1,0 +1,3 @@
+session,pair_id,condition,baseline,retake,baseline_points,retake_points,patch,review,reason,notes
+1,s1-01,normal,photos/s1-01-a.jpg,photos/s1-01-b.jpg,"120,100 290,100 210,180","122,101 292,101 212,181","140,185,30,24",,,
+1,s1-light,light,photos/s1-light-a.jpg,photos/s1-light-b.jpg,,,,reject,Shadow over the patch,Direct lamp instead of diffuse light
