@@ -7,7 +7,7 @@ import { Icon } from './Icons';
 import { Eyebrow } from './Journal';
 import { driver, Reveal, useMotionEnabled, usePressMotion } from './motion';
 import {
-  clock, days, nameKey, newStepId, parseClock, prune, stepNamed, timerLabel, validTime, weekOrder,
+  clock, days, nameKey, newStepId, parseClock, prune, recipeKind, stepNamed, stepTimer, timerLabel, validTime, weekOrder,
   type Plan, type Recipe, type Routine, type Step,
 } from './planner';
 import { Button, Card, Chip, Copy, Field, Heading, Label, Notice, Pill, Row, Sheet, Toggle, usePageScroll } from './ui';
@@ -22,8 +22,9 @@ export const scheduleLabel = (routine: Routine) => routine.days.length
   : 'Not scheduled';
 
 // The routine as a linear graph: a Start node holding its settings, then one node per step joined by arrows.
-export default function RoutineGraph({ id, plan, reviewed, saving, apply, removed }: {
-  id: number; plan: Plan; reviewed: Recipe[]; saving: boolean; apply: Apply; removed: () => void;
+// `shared` is every recipe the app supplies, for looking one up; `offered` are those a step can choose besides the person's own.
+export default function RoutineGraph({ id, plan, shared, offered, saving, apply, removed }: {
+  id: number; plan: Plan; shared: Recipe[]; offered: Recipe[]; saving: boolean; apply: Apply; removed: () => void;
 }) {
   const routine = plan.routines.find(item => item.id === id);
   const [sheet, setSheet] = useState<{ kind: 'settings' } | { kind: 'add'; at: number } | { kind: 'edit'; stepId: string }
@@ -43,6 +44,7 @@ export default function RoutineGraph({ id, plan, reviewed, saving, apply, remove
 
   const addAt = (at: number) => setSheet({ kind: 'add', at });
   const stepFor = (stepId: string) => plan.steps.find(step => step.id === stepId);
+  const known = [...plan.recipes, ...shared];
   const withRoutine = (next: Routine, extra: Partial<Plan> = {}) =>
     prune({ ...plan, ...extra, routines: plan.routines.map(item => item.id === id ? next : item) });
   function insert(stepId: string, at: number, extra: Partial<Plan> = {}) {
@@ -79,7 +81,7 @@ export default function RoutineGraph({ id, plan, reviewed, saving, apply, remove
         const grow = fresh?.index === index ? fresh.nonce : undefined;
         return <View key={`${index}:${stepId}:${grow ?? ''}`} style={s.link}>
           <Edge label={`Insert step before step ${index + 1}`} grow={grow} disabled={saving} onPress={() => addAt(index)} />
-          <StepNode position={index + 1} step={step} recipe={[...plan.recipes, ...reviewed].find(r => r.id === step?.recipeId)} grow={grow}
+          <StepNode position={index + 1} step={step} recipe={known.find(r => r.id === step?.recipeId)} grow={grow}
             disabled={saving} add={() => addAt(index + 1)} hold={() => setSheet({ kind: 'menu', index })} />
         </View>;
       })}
@@ -103,7 +105,7 @@ export default function RoutineGraph({ id, plan, reviewed, saving, apply, remove
       title={sheet?.kind === 'settings' ? 'Routine settings' : editStep ? `Edit ${editStep.name}` : menuStep ? menuStep.name : 'New step'}>
       {sheet?.kind === 'settings' && <RoutineSettings routine={routine} others={others} saving={saving}
         save={(item, ask) => apply(withRoutine(item), { reminders: ask ? 'enable' : 'refresh', toast: 'Routine saved', done: close })} />}
-      {(sheet?.kind === 'add' || editStep) && <StepForm key={editStep?.id ?? 'add'} plan={plan} reviewed={reviewed} saving={saving} editing={editStep}
+      {(sheet?.kind === 'add' || editStep) && <StepForm key={editStep?.id ?? 'add'} plan={plan} known={known} offered={offered} saving={saving} editing={editStep}
         use={stepId => sheet?.kind === 'add' && insert(stepId, sheet.at)}
         save={step => {
           if (editStep) apply({ ...plan, steps: plan.steps.map(item => item.id === step.id ? step : item) }, { toast: 'Step saved', done: close });
@@ -159,8 +161,8 @@ const draftFrom = (step?: Step): Draft => ({
 });
 
 // New or existing step. A new step can link a library step by name, or copy one as a template under a new name.
-function StepForm({ plan, reviewed, editing, saving, use, save }: {
-  plan: Plan; reviewed: Recipe[]; editing?: Step; saving: boolean; use: (stepId: string) => void; save: (step: Step) => void;
+function StepForm({ plan, known, offered, editing, saving, use, save }: {
+  plan: Plan; known: Recipe[]; offered: Recipe[]; editing?: Step; saving: boolean; use: (stepId: string) => void; save: (step: Step) => void;
 }) {
   const [draft, setDraft] = useState(() => draftFrom(editing));
   const [picked, setPicked] = useState<Step>();
@@ -171,8 +173,9 @@ function StepForm({ plan, reviewed, editing, saving, use, save }: {
   const suggestions = editing || picked || !typed ? [] : plan.steps.filter(step => nameKey(step.name).includes(typed)).slice(0, 5);
   const usedIn = editing ? plan.routines.filter(item => item.steps.includes(editing.id)).map(item => item.name) : [];
   const reps = Number(draft.reps);
-  const current = [...plan.recipes, ...reviewed].find(item => item.id === draft.recipeId);
-  const recipes = current && !plan.recipes.includes(current) ? [current, ...plan.recipes] : plan.recipes;
+  const current = known.find(item => item.id === draft.recipeId);
+  const choices = [...plan.recipes, ...offered];
+  const recipes = current && !choices.includes(current) ? [current, ...choices] : choices;
 
   function submit() {
     const name = draft.name.trim();
@@ -195,7 +198,7 @@ function StepForm({ plan, reviewed, editing, saving, use, save }: {
   if (picked) return <>
     <Card>
       <Heading size="sm">{picked.name}</Heading>
-      <StepSummary step={picked} recipe={[...plan.recipes, ...reviewed].find(r => r.id === picked.recipeId)} />
+      <StepSummary step={picked} recipe={known.find(r => r.id === picked.recipeId)} />
     </Card>
     <Copy small muted>Use the same step here, so an edit changes it everywhere, or copy it as a template under a new name.</Copy>
     <Button label="Use this step" icon="check" variant="solid" block disabled={saving} onPress={() => use(picked.id)} />
@@ -220,9 +223,11 @@ function StepForm({ plan, reviewed, editing, saving, use, save }: {
     <Label icon="recipes">Recipe</Label>
     <Row>{[{ id: undefined, name: 'No recipe' }, ...recipes].map(recipe => <Chip key={recipe.id ?? 'none'} label={recipe.name}
       selected={recipe.id === draft.recipeId} onPress={() => update({ recipeId: recipe.id })} />)}</Row>
-    {plan.recipes.length === 0 && <Copy small muted>Save a personal recipe in Recipes to attach it here.</Copy>}
+    {recipes.length === 0 && <Copy small muted>Save a personal recipe in Recipes to attach it here.</Copy>}
     <Toggle label="Timer" icon="clock" hint="Repeat on-time and rest-time. The last rep has no rest." value={draft.timed}
       onChange={timed => update({ timed })} />
+    {!draft.timed && current?.leaveOn && <Copy small muted>
+      {`Runs for ${current.name}'s leave-on time, ${clock(current.leaveOn)}. Turn on Timer to set your own.`}</Copy>}
     {draft.timed && <Reveal style={{ gap: 12 }}>
       <Field label="Reps" value={draft.reps} maxLength={2} onChange={value => update({ reps: value })} />
       <Row style={{ alignItems: 'flex-start' }}>
@@ -238,9 +243,10 @@ function StepForm({ plan, reviewed, editing, saving, use, save }: {
 }
 
 function StepSummary({ step, recipe }: { step: Step; recipe?: Recipe }) {
+  const timer = stepTimer(step, recipe);
   return <Row>
-    {recipe && <Pill tone={'review' in recipe ? 'reviewed' : 'personal'} icon="recipes" label={recipe.name} />}
-    {step.timer && <Pill tone="planned" icon="clock" label={timerLabel(step.timer)} />}
+    {recipe && <Pill tone={recipeKind(recipe) === 'personal' ? 'personal' : 'reviewed'} icon="recipes" label={recipe.name} />}
+    {timer && <Pill tone="planned" icon="clock" label={timerLabel(timer)} />}
     {!!step.note && <Pill tone="skipped" icon="edit" label="Note" />}
   </Row>;
 }

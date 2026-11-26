@@ -1,6 +1,16 @@
-# Tvacha offline planner
+# Tvacha planner
 
-This Expo app implements Tvacha v1. It has no account, camera, location, or network-dependent planner operations. Release builds include the JavaScript bundle. Recipes, routines, dated records, and shopping items stay on the device; there is no restore feature.
+This Expo app implements Tvacha v1. It has no account, camera, or location. Tvacha recipes come live from the knowledge base over the network; everything else works offline. Release builds include the JavaScript bundle. Personal recipes, routines, dated records, and shopping items stay on the device; there is no restore feature.
+
+## Tvacha recipes
+
+The Recipes tab loads Tvacha recipes from the knowledge server once per launch, and offers **Try again** when it cannot. They are not stored on the device yet, so offline the library is empty and routine steps that use a Tvacha recipe show "Recipe unavailable" (History keeps its own copy).
+
+1. In `knowledge/`: `npm run db:up`, then `npm run serve`.
+2. Development builds find it on the machine running Metro, port 8787, unless `.env.local` sets `EXPO_PUBLIC_KNOWLEDGE_URL` (copy `.env.example`). The phone must be on the same network. Restart Metro after changing it. The web preview ignores it and asks the page's own host, port 8787.
+3. Release builds need `EXPO_PUBLIC_KNOWLEDGE_URL` set at build time, such as `EXPO_PUBLIC_KNOWLEDGE_URL=https://knowledge.example npx expo run:android --variant release`. Use HTTPS: release builds refuse plain HTTP. Without it, a release build shows no Tvacha recipes.
+
+Development builds also show complete drafts; release builds only Published recipes (ADR 0003). Tests use `fixtures/library.json` in place of the server.
 
 ## Build and check
 

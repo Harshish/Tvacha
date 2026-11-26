@@ -4,7 +4,7 @@ import { tint, usePalette } from './brand';
 import { Icon, type IconName } from './Icons';
 import { Eyebrow } from './Journal';
 import { Reveal } from './motion';
-import { ingredientLabel, type Recipe, type ReviewedRecipe } from './planner';
+import { clock, ingredientLabel, parseClock, recipeKind, type Recipe, type ReviewedRecipe } from './planner';
 import { Button, Card, Copy, Field, Heading, Label, Notice, Pill, Row, SectionTitle } from './ui';
 
 export function RecipeDetails({ recipe, nested }: { recipe: Recipe | ReviewedRecipe; nested?: boolean }) {
@@ -30,10 +30,16 @@ export function RecipeDetails({ recipe, nested }: { recipe: Recipe | ReviewedRec
       <Eyebrow label="Recipe" />
       <Reveal delay={50}><Heading size="xl">{recipe.name}</Heading></Reveal>
     </View>}
-    <Pill tone={review ? 'reviewed' : 'personal'} icon={review ? 'sparkle' : 'edit'} label={review ? 'Reviewed recipe' : 'Personal recipe · Not reviewed by Tvacha'} />
+    <Pill {...pills[recipeKind(recipe)]} />
     {nested ? <View style={[s.inset, { backgroundColor: t.fill, borderColor: 'transparent' }]}>{body}</View> : <Card>{body}</Card>}
   </View>;
 }
+
+const pills = {
+  tvacha: { tone: 'reviewed', icon: 'recipes', label: 'Tvacha recipe · Not reviewed by a skin professional' },
+  reviewed: { tone: 'reviewed', icon: 'sparkle', label: 'Reviewed recipe' },
+  personal: { tone: 'personal', icon: 'edit', label: 'Personal recipe · Not reviewed by Tvacha' },
+} as const;
 
 function ReviewNote({ icon, title, text, warn }: { icon: IconName; title: string; text: string; warn?: boolean }) {
   const t = usePalette();
@@ -48,6 +54,7 @@ export function RecipeEditor({ recipe, saving, save, copy }: {
 }) {
   const t = usePalette();
   const [draft, setDraft] = useState(recipe);
+  const [leaveOn, setLeaveOn] = useState(recipe.leaveOn ? clock(recipe.leaveOn) : '');
   const [error, setError] = useState('');
   const update = (patch: Partial<Recipe>) => setDraft(current => ({ ...current, ...patch }));
 
@@ -58,8 +65,13 @@ export function RecipeEditor({ recipe, saving, save, copy }: {
       setError('Name the recipe and each ingredient. Amounts are optional.');
       return;
     }
+    const seconds = leaveOn.trim() ? parseClock(leaveOn) : undefined;
+    if (leaveOn.trim() && !seconds) {
+      setError('Enter a leave-on time in m:ss, such as 10:00, or leave it empty.');
+      return;
+    }
     setError('');
-    save({ ...draft, name, ingredients, instructions: draft.instructions.trim() });
+    save({ ...draft, name, ingredients, instructions: draft.instructions.trim(), leaveOn: seconds });
   }
 
   return <>
@@ -88,7 +100,11 @@ export function RecipeEditor({ recipe, saving, save, copy }: {
     </Card></Reveal>)}
     <Row><Button label="Add ingredient" icon="plus" onPress={() => update({ ingredients: [...draft.ingredients, { name: '', amount: '' }] })} /></Row>
     <SectionTitle label="Step 2" title="Method" />
-    <Card><Field label="Instructions" value={draft.instructions} onChange={instructions => update({ instructions })} multiline maxLength={4000} /></Card>
+    <Card>
+      <Field label="Instructions" value={draft.instructions} onChange={instructions => update({ instructions })} multiline maxLength={4000} />
+      <Field label="Leave-on time (m:ss)" icon="clock" placeholder="Optional" value={leaveOn} maxLength={5} onChange={setLeaveOn} />
+      <Copy small muted>A routine step that uses this recipe runs for this long, unless the step has a timer of its own.</Copy>
+    </Card>
     {!!error && <Notice>{error}</Notice>}
     <Button primary="save" label="Save recipe" block onPress={submit} disabled={saving} />
   </>;

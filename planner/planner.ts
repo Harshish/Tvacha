@@ -1,5 +1,6 @@
 export type Ingredient = { name: string; amount: string };
-export type Recipe = { id: string; name: string; ingredients: Ingredient[]; instructions: string };
+// `leaveOn` (seconds) is how long the preparation stays on; see `stepTimer`.
+export type Recipe = { id: string; name: string; ingredients: Ingredient[]; instructions: string; leaveOn?: number };
 export type ReviewedRecipe = Recipe & {
   review: { traditionalUse: string; humanEvidence: string; stopInstructions: string };
 };
@@ -34,6 +35,16 @@ const pad = (number: number) => String(number).padStart(2, '0');
 export const dateKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 export const timeKey = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 export const ingredientLabel = ({ name, amount }: Ingredient) => amount ? `${name} · ${amount}` : name;
+
+// Where a recipe comes from. Tvacha recipes (the knowledge-base library) have `library:` ids; a personal copy gets a new id.
+export const recipeKind = (recipe: Recipe | ReviewedRecipe) =>
+  recipe.id.startsWith('library:') ? 'tvacha' : 'review' in recipe ? 'reviewed' : 'personal';
+// A step without a timer of its own runs for its recipe's leave-on time, so editing the recipe updates every step using it.
+export const stepTimer = (step: Step, recipe?: Recipe): Timer | undefined =>
+  step.timer ?? (recipe?.leaveOn ? { on: recipe.leaveOn, rest: 0, reps: 1 } : undefined);
+// A personal recipe copied from a Tvacha or reviewed one: same content, none of its review.
+export const personalCopy = ({ name, ingredients, instructions, leaveOn }: Recipe, id: string): Recipe =>
+  ({ id, name: `${name} (personal)`, ingredients, instructions, leaveOn });
 export const emptyPlan: Plan = { routines: [], steps: [], recipes: [], history: [], shopping: [] };
 
 // Step and routine names are unique ignoring case and surrounding spaces.

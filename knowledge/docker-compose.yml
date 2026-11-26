@@ -1,0 +1,20 @@
+# Local Postgres for the knowledge base. Data lives in the named volume; git holds migrations/ and data.sql.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: tvacha-knowledge-postgres
+    environment:
+      POSTGRES_USER: tvacha
+      POSTGRES_PASSWORD: tvacha
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - tvacha-knowledge-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tvacha -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  tvacha-knowledge-pg:

@@ -169,16 +169,20 @@ export function Button({ label, accessibilityLabel = label, onPress, disabled, s
   </Pressable></Animated.View>;
 }
 
-// Selectable chip. `round` is a day toggle. Selection always shows a tick.
-export function Chip({ label, accessibilityLabel = label, selected, onPress, round }: {
-  label: string; accessibilityLabel?: string; selected: boolean; onPress: () => void; round?: boolean;
+// Selectable chip. `round` is a day toggle. Selection always shows a tick. `lead` goes before the label;
+// `checkbox` suits chips that toggle independently of each other.
+export function Chip({ label, accessibilityLabel = label, selected, onPress, round, lead, role = 'button' }: {
+  label: string; accessibilityLabel?: string; selected: boolean; onPress: () => void; round?: boolean; lead?: ReactNode;
+  role?: 'button' | 'checkbox';
 }) {
   const { scale, ...events } = usePressMotion();
   const pop = usePop(selected);
   const t = usePalette();
   return <Animated.View style={[round && { flex: 1, maxWidth: 56 }, { transform: [{ scale: Animated.multiply(scale, pop) }] }]}>
-    <Pressable {...events} accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ selected }} onPress={onPress}
+    <Pressable {...events} accessibilityRole={role} accessibilityLabel={accessibilityLabel}
+      accessibilityState={role === 'checkbox' ? { checked: selected } : { selected }} onPress={onPress}
       style={({ pressed }) => [styles.chip, round && styles.round, { backgroundColor: selected ? t.ink : pressed ? tint(t.sky, 0.2) : t.fill }]}>
+      {lead}
       {selected && !round && <Icon name="check" size={15} color={t.onInk} strokeWidth={2.2} />}
       <Text style={[styles.chipText, round && styles.roundText, { color: selected ? t.onInk : t.ink }]}>{label}</Text>
       {selected && round && <View aria-hidden style={[styles.roundTick, { backgroundColor: t.accent, borderColor: t.surface }]}>

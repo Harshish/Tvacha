@@ -1,0 +1,848 @@
+substance_id,alias,language,source_id
+agarwood,Agar,hi,seed
+agarwood,Agarhout,nl,wikidata
+agarwood,Agaru,sa,seed
+agarwood,agarwood,en,wikidata
+agarwood,Aguru,sa,seed
+agarwood,aloes wood,en,wikidata
+agarwood,aloeswood,en,wikidata
+agarwood,eaglewood,en,wikidata
+agarwood,gharuwood,en,wikidata
+agarwood,Krishnaguru,sa,seed
+agarwood,oud,en,wikidata
+agarwood,oudh,en,wikidata
+ajwain,Ajamoda,sa,seed
+ajwain,Ajowan,nl,wikidata
+ajwain,Ajwain,hi,seed
+ajwain,"Carum, Ajowan",en,wikidata
+ajwain,Trachyspermum ammi,nl,wikidata
+ajwain,Yamani,sa,seed
+ajwain,Yavani,sa,seed
+ajwain,अजवाईन,hi,wikidata
+ajwain,यवाग्रजः,sa,wikidata
+ajwain,यवानी,sa,wikidata
+almond,almond,en,wikidata
+almond,almond tree,en,wikidata
+almond,Badam,hi,seed
+almond,Badama,sa,seed
+almond,Prunus amygdalus,en,wikidata
+almond,Prunus dulcis,en,wikidata
+almond,Vatama,sa,seed
+almond,बादाम,hi,wikidata
+aloe,Aloe barbadensis,nl,wikidata
+aloe,Aloë barbadensis,nl,wikidata
+aloe,Aloe vera,nl,wikidata
+aloe,Aloë vera,nl,wikidata
+aloe,AloeVera,nl,wikidata
+aloe,Ghritakumari,sa,seed
+aloe,Grihakanya,sa,seed
+aloe,Gwarpatha,hi,seed
+aloe,Kumari,sa,seed
+aloe,अलो वेरा,hi,wikidata
+aloe,अश्वत्थः,sa,wikidata
+aloe,एलोवेरा,hi,wikidata
+aloe,ग्वारपाठा,hi,wikidata
+aloe,घृत कुमारी,hi,wikidata
+aloe,घृतकुमारी,hi,wikidata
+amla,Amalaka,sa,seed
+amla,Amalaki,sa,seed
+amla,Amla,hi,seed
+amla,Dhatri,sa,seed
+amla,emblic,en,wikidata
+amla,Indian gooseberry,en,wikidata
+amla,Phyllanthus emblica,en,wikidata
+amla,आँवला,hi,wikidata
+amla,आंवला,hi,wikidata
+amla,धात्री,sa,wikidata
+aragvadha,Amaltas,hi,seed
+aragvadha,Aragvadha,sa,seed
+aragvadha,Bactyrilobium fistula,en,wikidata
+aragvadha,Cassia bonplandiana,en,wikidata
+aragvadha,Cassia fistula,nl,wikidata
+aragvadha,Cassia fistuloides,en,wikidata
+aragvadha,Cassia rhombifolia,en,wikidata
+aragvadha,Cathartocarpus excelsus,en,wikidata
+aragvadha,golden rain,en,wikidata
+aragvadha,golden shower,en,wikidata
+aragvadha,Indian laburnum,en,wikidata
+aragvadha,Indische goudenregen,nl,wikidata
+aragvadha,Pijpkassia,nl,wikidata
+aragvadha,pudding-pipe tree,en,wikidata
+aragvadha,purging cassia,en,wikidata
+aragvadha,Rajavriksha,sa,seed
+aragvadha,Trommelstokkenboom,nl,wikidata
+aragvadha,अमलतास,hi,wikidata
+aragvadha,अरग्वदवृक्षः,sa,wikidata
+atibala,Abutilon indicum,nl,wikidata
+atibala,Ati-bala,sa,seed
+atibala,Atibala,sa,seed
+atibala,Indian Mallow/Country Mallow,en,wikidata
+atibala,Kanghi,hi,seed
+baking-soda,baking soda,en,wikidata
+baking-soda,Baksoda,nl,wikidata
+baking-soda,bicarbonate of soda,en,wikidata
+baking-soda,carbonic acid monosodium salt,en,wikidata
+baking-soda,Dubbelkoolzure soda,nl,wikidata
+baking-soda,Maagzout,nl,wikidata
+baking-soda,monosodium carbonate,en,wikidata
+baking-soda,Natriumbicarbonaat,nl,wikidata
+baking-soda,natriumwaterstofcarbonaat,nl,wikidata
+baking-soda,soda mint,en,wikidata
+baking-soda,sodium acid carbonate,en,wikidata
+baking-soda,sodium bicarbonate,en,wikidata
+baking-soda,sodium hydrogen carbonate,en,wikidata
+baking-soda,sodium hydrogencarbonate,en,wikidata
+baking-soda,Zuiveringszout,nl,wikidata
+baking-soda,क्षारातु द्व्यंगारीय,hi,wikidata
+baking-soda,खाने का सोडा,hi,wikidata
+baking-soda,बेकिंग सोडा,hi,wikidata
+baking-soda,मीठा सोडा,hi,wikidata
+baking-soda,सोडियम बाईकार्बोनेट,hi,wikidata
+baking-soda,सोडियम हाइड्रोजन कार्बोनेट,hi,wikidata
+bala,Bala,sa,seed
+bala,Bariyara,hi,seed
+bala,Sida cordifolia,en,wikidata
+bala,Vatyalaka,sa,seed
+banyan,banyan,en,wikidata
+banyan,banyan fig,en,wikidata
+banyan,Bargad,hi,seed
+banyan,Ficus benghalensis,en,wikidata
+banyan,Indian banyan,en,wikidata
+banyan,Nyagrodha,sa,seed
+banyan,Vata,sa,seed
+banyan,फिकस बेंघालेंसिस,hi,wikidata
+banyan,वटः,sa,wikidata
+bhringaraj,Bhangra,hi,seed
+bhringaraj,Bhringa-raja,sa,seed
+bhringaraj,Bhringaraja,sa,seed
+bhringaraj,Eclipta prostrata,en,wikidata
+bhringaraj,false daisy,en,wikidata
+bhringaraj,Kesharaja,sa,seed
+bhringaraj,भृंगराज,hi,wikidata
+bhringaraj,भृङ्गराज,hi,wikidata
+bhringaraj,भृङ्गराजसस्यम्,sa,wikidata
+bibhitaki,Aksha,sa,seed
+bibhitaki,Baheda,hi,seed
+bibhitaki,Bibhitaka,sa,seed
+bibhitaki,Terminalia bellirica,en,wikidata
+bibhitaki,बहेड़ा,hi,wikidata
+bibhitaki,बिभीतकीवृक्षः,sa,wikidata
+black-pepper,black pepper,en,wikidata
+black-pepper,Kali mirch,hi,seed
+black-pepper,Marica,sa,seed
+black-pepper,Maricha,sa,seed
+black-pepper,peper,nl,wikidata
+black-pepper,peperkorrels,nl,wikidata
+black-pepper,peppercorn,en,wikidata
+black-pepper,piper nigrum,nl,wikidata
+black-pepper,zwarte peper,nl,wikidata
+black-pepper,कलि मिर्च्,hi,wikidata
+black-pepper,काली मिर्च,hi,wikidata
+black-pepper,कालीमिर्च,hi,wikidata
+black-pepper,मरीचम्,sa,wikidata
+black-pepper,वल्लीजम्,sa,wikidata
+camphor,2-bornanone,en,wikidata
+camphor,2-camphanone,en,wikidata
+camphor,"2-keto-1,7,7-trimethylnorcamphane",en,wikidata
+camphor,bornan-2-one,en,wikidata
+camphor,camphor,en,wikidata
+camphor,camphora,nl,wikidata
+camphor,Formosa camphor,en,wikidata
+camphor,gum camphor,en,wikidata
+camphor,Japan camphor,en,wikidata
+camphor,kamfer,nl,wikidata
+camphor,Kampfer,en,wikidata
+camphor,Kapoor,hi,seed
+camphor,Karpoora,sa,seed
+camphor,Karpura,sa,seed
+camphor,laurel camphor,en,wikidata
+camphor,root bark oil,en,wikidata
+camphor,spirit of camphor,en,wikidata
+camphor,कर्पूरम्,sa,wikidata
+cardamom,cardamom,en,wikidata
+cardamom,Cardamon,nl,wikidata
+cardamom,Cardemon,nl,wikidata
+cardamom,Ela,sa,seed
+cardamom,Elaichi,hi,seed
+cardamom,Elettaria cardamomum,nl,wikidata
+cardamom,kardemom,nl,wikidata
+cardamom,Kardemon,nl,wikidata
+cardamom,Sukshmaila,sa,seed
+cardamom,इलायची,hi,wikidata
+cardamom,एला,sa,wikidata
+cardamom,छोटी इलायची,hi,wikidata
+castor,Arandi,hi,seed
+castor,castor bean,en,wikidata
+castor,castor bean plant,en,wikidata
+castor,castor oil plant,en,wikidata
+castor,castorbean plant,en,wikidata
+castor,Castorboon,nl,wikidata
+castor,Eranda,sa,seed
+castor,Erandaka,sa,seed
+castor,Ricinus communis,en,wikidata
+castor,wonderboom,nl,wikidata
+castor,अरंडी,hi,wikidata
+castor,अरण्डी,hi,wikidata
+castor,एरण्डसस्यम्,sa,wikidata
+castor,रेड़ी,hi,wikidata
+castor,रेंड़ी,hi,wikidata
+champaka,Champa,hi,seed
+champaka,Champaka,sa,seed
+champaka,Golden Champa,en,wikidata
+champaka,Hemanga,sa,seed
+champaka,Hemapushpa,sa,seed
+champaka,Magnolia champaca,en,wikidata
+champaka,Magnolia champaca ex,en,wikidata
+champaka,Yellow Jade Orchid Tree,en,wikidata
+champaka,चम्पक,sa,wikidata
+champaka,चम्पकम्,hi,wikidata
+chickpea,bengal gram,en,wikidata
+chickpea,cece,en,wikidata
+chickpea,ceci,en,wikidata
+chickpea,Chana,hi,seed
+chickpea,Chanaka,sa,seed
+chickpea,chick pea plant,en,wikidata
+chickpea,chickpea,en,wikidata
+chickpea,chickpeas,en,wikidata
+chickpea,chola,en,wikidata
+chickpea,Cicer arietinum,nl,wikidata
+chickpea,garbanzo,en,wikidata
+chickpea,Harimantha,sa,seed
+chickpea,kabuli chana,en,wikidata
+chickpea,Keker,nl,wikidata
+chickpea,Kekererwt,nl,wikidata
+chickpea,kikkererwt,nl,wikidata
+chickpea,काले चने,hi,wikidata
+chickpea,चणकः,sa,wikidata
+chickpea,चना,hi,wikidata
+chickpea,चने,hi,wikidata
+chickpea,छोला,hi,wikidata
+chickpea,छोले,hi,wikidata
+cinnamon,Ceylon cinnamon,en,wikidata
+cinnamon,Cinnamomum verum,en,wikidata
+cinnamon,Dalchini,hi,seed
+cinnamon,Darusita,sa,seed
+cinnamon,Sri Lanka cinnamon,en,wikidata
+cinnamon,true cinnamon,en,wikidata
+cinnamon,Tvak,sa,seed
+cinnamon,Twak,sa,seed
+cinnamon,दालचीनी,hi,wikidata
+clove,Caryophyllus aromaticus,nl,wikidata
+clove,clove,en,wikidata
+clove,Devakusuma,sa,seed
+clove,kruidnagelboom,nl,wikidata
+clove,Laung,hi,seed
+clove,Lavanga,sa,seed
+clove,Syzygium aromaticum,en,wikidata
+clove,Zanzibar red head,en,wikidata
+clove,लवङ्गम्,sa,wikidata
+clove,लौंग,hi,wikidata
+coconut,coco nut,en,wikidata
+coconut,cocoanut,en,wikidata
+coconut,coconut,en,wikidata
+coconut,coconut fruit,en,wikidata
+coconut,coconuts,en,wikidata
+coconut,Klapperwater,nl,wikidata
+coconut,kokosnoot,nl,wikidata
+coconut,Narikela,sa,seed
+coconut,Narikera,sa,seed
+coconut,Nariyal,hi,seed
+coconut,नारियल,hi,wikidata
+coriander,cilantro,en,wikidata
+coriander,coriander,en,wikidata
+coriander,Coriandrum sativum,nl,wikidata
+coriander,Dhania,hi,seed
+coriander,Dhanya,sa,seed
+coriander,Dhanyaka,sa,seed
+coriander,Ketoembar,nl,wikidata
+coriander,koriander,nl,wikidata
+coriander,Kustumburu,sa,seed
+coriander,कुस्तुम्बरी,sa,wikidata
+coriander,धनिया,hi,wikidata
+coriander,धान्याकम्,sa,wikidata
+cucumber,cucumber,en,wikidata
+cucumber,Cucumis sativus,en,wikidata
+cucumber,gherkin plant,en,wikidata
+cucumber,hard green cumplant,en,wikidata
+cucumber,Kheera,hi,seed
+cucumber,Komkommer plant,nl,wikidata
+cucumber,komkommerplant,nl,wikidata
+cucumber,Sushitala,sa,seed
+cucumber,Trapusha,sa,seed
+cucumber,उर्वारुकम्,sa,wikidata
+cucumber,खीरा,hi,wikidata
+cumin,cheese cumin,en,wikidata
+cumin,cumin,en,wikidata
+cumin,cumin plant,en,wikidata
+cumin,Cuminum cyminum,nl,wikidata
+cumin,Djintan,nl,wikidata
+cumin,Djinten,nl,wikidata
+cumin,Jeera,hi,seed
+cumin,Jira,sa,seed
+cumin,Jiraka,sa,seed
+cumin,komijn,nl,wikidata
+cumin,Roman caraway,en,wikidata
+cumin,Roman cumin,en,wikidata
+cumin,Shveta jiraka,sa,seed
+cumin,spice caraway,en,wikidata
+cumin,spice cumin,en,wikidata
+cumin,जीरकम्,sa,wikidata
+cumin,जीरा,hi,wikidata
+cumin,ज़ीरा,hi,wikidata
+cumin,जीरिका,sa,wikidata
+fennel,Fennel,en,wikidata
+fennel,Foeniculum vulgarae,nl,wikidata
+fennel,Foeniculum vulgare,en,wikidata
+fennel,knolvenkel,nl,wikidata
+fennel,Madhurika,sa,seed
+fennel,Mishreya,sa,seed
+fennel,Saunf,hi,seed
+fennel,Shatapushpa,sa,seed
+fennel,venkel,nl,wikidata
+fennel,सौंफ,hi,wikidata
+fennel,सौंफ़,hi,wikidata
+fenugreek,Dipani,sa,seed
+fenugreek,fenegriek,nl,wikidata
+fenugreek,fenugreek,en,wikidata
+fenugreek,Fenugriek,nl,wikidata
+fenugreek,Methi,sa,seed
+fenugreek,Methika,sa,seed
+fenugreek,sickle-fruit fenugreek,en,wikidata
+fenugreek,Trigonella foenum-graecum,nl,wikidata
+fenugreek,दीपनी,sa,wikidata
+fenugreek,मेथिका,sa,wikidata
+fenugreek,मेथी,hi,wikidata
+fullers-earth,bleaching clay,en,wikidata
+fullers-earth,bleekaarde,nl,wikidata
+fullers-earth,fuller's earth,en,wikidata
+fullers-earth,Multani mitti,hi,seed
+fullers-earth,Multani mrittika,sa,seed
+fullers-earth,Saurashtri,sa,seed
+fullers-earth,smectic clay,en,wikidata
+fullers-earth,smectische klei,nl,wikidata
+fullers-earth,whitening clay,en,wikidata
+fullers-earth,मुल्तानी मिट्टी,hi,wikidata
+gairika,Gairika,sa,seed
+gairika,Gele oker,nl,wikidata
+gairika,Geru,hi,seed
+gairika,ocher,en,wikidata
+gairika,ochre,en,wikidata
+gairika,Svarnagairika,sa,seed
+gairika,गेरू,hi,wikidata
+garlic,Allium sativa,nl,wikidata
+garlic,allium sativum,en,wikidata
+garlic,garlic,en,wikidata
+garlic,garlic plant,en,wikidata
+garlic,hardneck garlic,en,wikidata
+garlic,knoflook,nl,wikidata
+garlic,Lahsun,hi,seed
+garlic,Lashuna,sa,seed
+garlic,Rasona,sa,seed
+garlic,softneck garlic,en,wikidata
+garlic,एलियम सैटिवम,hi,wikidata
+garlic,लशुनम्,sa,wikidata
+garlic,लहसुन,hi,wikidata
+ghee,Ajya,sa,seed
+ghee,Ghee,hi,seed
+ghee,Ghrita,sa,seed
+ghee,Sarpi,sa,seed
+ghee,घी,hi,wikidata
+ghee,घृतम्,sa,wikidata
+ginger,Adrak,hi,seed
+ginger,Ardraka,sa,seed
+ginger,gember,nl,wikidata
+ginger,ginger,en,wikidata
+ginger,ginger root,en,wikidata
+ginger,Nagara,sa,seed
+ginger,Shunthi,sa,seed
+ginger,Vishva,sa,seed
+ginger,Zingiber officinale,en,wikidata
+ginger,अदरक,hi,wikidata
+ginger,अदरख,hi,wikidata
+ginger,आर्द्रकम्,sa,wikidata
+ginger,शुण्ठी,sa,wikidata
+ginger,ඉඟුරු,nl,wikidata
+green-gram,green gram,en,wikidata
+green-gram,Katjang hidjan,nl,wikidata
+green-gram,Katjang idjo,nl,wikidata
+green-gram,maash,en,wikidata
+green-gram,Moong,hi,seed
+green-gram,moong bean,en,wikidata
+green-gram,Mudga,sa,seed
+green-gram,Mudgaka,sa,seed
+green-gram,mung bean,en,wikidata
+green-gram,mungboon,nl,wikidata
+green-gram,Vigna radiata,nl,wikidata
+green-gram,मुद्गः,sa,wikidata
+green-gram,मूँग,hi,wikidata
+green-gram,मूंग,hi,wikidata
+haritaki,Abhaya,sa,seed
+haritaki,chebulic myrobalan,en,wikidata
+haritaki,Harad,hi,seed
+haritaki,Haritaki,sa,seed
+haritaki,Pathya,sa,seed
+haritaki,Terminalia chebula,en,wikidata
+haritaki,अश्वत्थः,sa,wikidata
+haritaki,हरड़,hi,wikidata
+haritaki,हरीतकी,sa,wikidata
+haritaki,हर्रे,hi,wikidata
+hibiscus,China rose,en,wikidata
+hibiscus,Chinese hibiscus,en,wikidata
+hibiscus,Chinese roos,nl,wikidata
+hibiscus,English shoe-flower,en,wikidata
+hibiscus,Gudhal,hi,seed
+hibiscus,Hawaiian hibiscus,en,wikidata
+hibiscus,Hibiscus × rosa-sinensis,en,wikidata
+hibiscus,Hibiscus ×rosa-sinensis,en,wikidata
+hibiscus,Hibiscus rosa-sinensis,en,wikidata
+hibiscus,Hibiscus rosangel,en,wikidata
+hibiscus,Japa,sa,seed
+hibiscus,Japapushpa,sa,seed
+hibiscus,rose of China,en,wikidata
+hibiscus,Schoenpoetsplant,nl,wikidata
+hibiscus,Schoensmeerplant,nl,wikidata
+hibiscus,shoe-black plant,en,wikidata
+hibiscus,गुलाब मैलोशूब्लैक पौधा,hi,wikidata
+hibiscus,चाइना गुलाब,hi,wikidata
+hibiscus,चीनी हिबिस्कस,hi,wikidata
+hibiscus,जपापुष्पम्,sa,wikidata
+hibiscus,ला रोजिता,hi,wikidata
+hibiscus,हवाईयन हिबिस्कस,hi,wikidata
+hibiscus,हिबिस्कस रोसा-सिनेंसिस,hi,wikidata
+hing,asafoetida,en,wikidata
+hing,Devil's dung,en,wikidata
+hing,duivelsdrek,nl,wikidata
+hing,Hing,hi,seed
+hing,Hingu,sa,seed
+hing,Ramatha,sa,seed
+hing,stinking gum,en,wikidata
+hing,हिङ्गु,sa,wikidata
+hing,हींग,hi,wikidata
+hing,हीङ,hi,wikidata
+hing,हीङ्,hi,wikidata
+honey,honey,en,wikidata
+honey,honing,nl,wikidata
+honey,Kshaudra,sa,seed
+honey,Madhu,sa,seed
+honey,Makshika,sa,seed
+honey,Mel,en,wikidata
+honey,Shahad,hi,seed
+honey,मधु,hi,wikidata
+honey,मधु(मकरन्दः),sa,wikidata
+jatamansi,Balchhad,hi,seed
+jatamansi,Jatamansi,sa,seed
+jatamansi,Mamsi,sa,seed
+jatamansi,Nalada,sa,seed
+jatamansi,Nardostachys,en,wikidata
+kapittha,curd fruit,en,wikidata
+kapittha,Dadhittha,sa,seed
+kapittha,elephant-apple,en,wikidata
+kapittha,Feronia limonia,nl,wikidata
+kapittha,Houtappel,nl,wikidata
+kapittha,Kaith,hi,seed
+kapittha,Kapittha,sa,seed
+kapittha,Kawista,nl,wikidata
+kapittha,Limonia acidissima,en,wikidata
+kapittha,monkey fruit,en,wikidata
+kapittha,olifantsappel,nl,wikidata
+kapittha,wood-apple,en,wikidata
+kapittha,कठबेल,hi,wikidata
+kapittha,कपित्थ,hi,wikidata
+kapittha,कबिट,hi,wikidata
+karela,balsam-pear,en,wikidata
+karela,bitter gourd,en,wikidata
+karela,bitter melon,en,wikidata
+karela,bitter squash,en,wikidata
+karela,goya,en,wikidata
+karela,Karavella,sa,seed
+karela,Karavellaka,sa,seed
+karela,Karela,hi,seed
+karela,Momordica charantia,en,wikidata
+karela,peria,en,wikidata
+karela,Sopropo,nl,wikidata
+karela,करेला,hi,wikidata
+karela,कारवेल्लम्,sa,wikidata
+kushtha,Kushtha,sa,seed
+kushtha,Kustha,sa,seed
+kushtha,Kuth,hi,seed
+kushtha,Saussurea costus,en,wikidata
+lac,Jatu,sa,seed
+lac,Lac,en,wikidata
+lac,Lakh,hi,seed
+lac,Laksha,sa,seed
+lac,Lakshaka,sa,seed
+lead,element 82,en,wikidata
+lead,lead,en,wikidata
+lead,lood,nl,wikidata
+lead,Naga,sa,seed
+lead,Pb,en,wikidata
+lead,plumbum,nl,wikidata
+lead,Seesa,hi,seed
+lead,Sisaka,sa,seed
+lead,लेड,hi,wikidata
+lead,सीसम्,sa,wikidata
+lead,सीसा,hi,wikidata
+lemon,citroen,nl,wikidata
+lemon,Citrus × limon,en,wikidata
+lemon,Citrus ×limon,en,wikidata
+lemon,Citrus limon,en,wikidata
+lemon,Citrus x limon,en,wikidata
+lemon,Jambira,sa,seed
+lemon,lemon,en,wikidata
+lemon,lemon tree,en,wikidata
+lemon,Nimbu,hi,seed
+lemon,Nimbuka,sa,seed
+lemon,जम्बीरम्,sa,wikidata
+lemon,नीबू,hi,wikidata
+licorice,Glycyrrhiza glabra,en,wikidata
+licorice,liquorice,en,wikidata
+licorice,Madhuka,sa,seed
+licorice,Madhuyashti,sa,seed
+licorice,Mulethi,hi,seed
+licorice,Yashti,sa,seed
+licorice,Yashtimadhu,sa,seed
+licorice,zoethout,nl,wikidata
+licorice,यष्टिमधु,hi,wikidata
+licorice,यष्टी,sa,wikidata
+lodhra,Lodh,hi,seed
+lodhra,Lodhra,sa,seed
+lodhra,Rodhra,sa,seed
+lodhra,Symplocos racemosa,en,wikidata
+lodhra,Tirita,sa,seed
+lotus,Aravinda,sa,seed
+lotus,Bean of India,en,wikidata
+lotus,East Indian Lotus,en,wikidata
+lotus,heilige lotus,nl,wikidata
+lotus,Indian lotus,en,wikidata
+lotus,Indische lotus,nl,wikidata
+lotus,Kamal,hi,seed
+lotus,Kamala,sa,seed
+lotus,Lotus,en,wikidata
+lotus,lotus flower,en,wikidata
+lotus,Nelumbo nucifera,nl,wikidata
+lotus,Padma,sa,seed
+lotus,Pudma,en,wikidata
+lotus,Sacred lotus,en,wikidata
+lotus,कमल,hi,wikidata
+lotus,कमलम्,sa,wikidata
+manjistha,Indian madder,en,wikidata
+manjistha,Majith,hi,seed
+manjistha,Manjishtha,sa,seed
+manjistha,Manjistha,sa,seed
+manjistha,Rubia cordifolia,en,wikidata
+manjistha,Yojanavalli,sa,seed
+manjistha,रुबिअ कोर्दिफ़्ओलिअ,sa,wikidata
+manjistha,रुबिया  कॉर्डिफ़ोलिया,hi,wikidata
+masoor,Lens culinaris,nl,wikidata
+masoor,lentil plant,en,wikidata
+masoor,linze,nl,wikidata
+masoor,Linzen,nl,wikidata
+masoor,Mangalya,sa,seed
+masoor,Masoor,hi,seed
+masoor,Masura,sa,seed
+masoor,मलका मसूर,hi,wikidata
+masoor,मसूर,hi,wikidata
+masoor,मसूर दाल,hi,wikidata
+masoor,मसूर धुली,hi,wikidata
+masoor,मसूर साबुत,hi,wikidata
+mercury,80Hg,en,wikidata
+mercury,element 80,en,wikidata
+mercury,Hg,nl,wikidata
+mercury,hydrargyrum,en,wikidata
+mercury,kwik,nl,wikidata
+mercury,kwikzilver,nl,wikidata
+mercury,mercury,en,wikidata
+mercury,mercury (element),en,wikidata
+mercury,Para,hi,seed
+mercury,Parada,sa,seed
+mercury,quicksilver,en,wikidata
+mercury,Sutaka,sa,seed
+mercury,पारदः,sa,wikidata
+mercury,पारा,hi,wikidata
+milk,Doodh,hi,seed
+milk,Dugdha,sa,seed
+milk,Ksheera,sa,seed
+milk,melk,nl,wikidata
+milk,milk,en,wikidata
+milk,Payas,sa,seed
+milk,क्षीरम्,sa,wikidata
+milk,दूध,hi,wikidata
+neem,Azadirachta indica,en,wikidata
+neem,Neem,hi,seed
+neem,neem tree,en,wikidata
+neem,Nimba,sa,seed
+neem,Nimbaka,sa,seed
+neem,अश्वत्थः,sa,wikidata
+neem,निम्बः,sa,wikidata
+neem,नीम,hi,wikidata
+nutmeg,Jatikosha,sa,seed
+nutmeg,Jatiphala,sa,seed
+nutmeg,Jayphal,hi,seed
+nutmeg,Muskaat,nl,wikidata
+nutmeg,muskaatnoot,nl,wikidata
+nutmeg,muskaatnoten,nl,wikidata
+nutmeg,Myristica fragans,nl,wikidata
+nutmeg,nootmuskaat,nl,wikidata
+nutmeg,nutmeg,en,wikidata
+nutmeg,nutmeg seed,en,wikidata
+nutmeg,जातीफलम्,sa,wikidata
+nutmeg,जायफल,hi,wikidata
+nutmeg,जावित्री,hi,wikidata
+oat,Avena sativa,nl,wikidata
+oat,common oat,en,wikidata
+oat,haver,nl,wikidata
+oat,Jai,hi,seed
+oat,oats,en,wikidata
+oat,जई,hi,wikidata
+onion,Ajuin,nl,wikidata
+onion,Allium cepa,nl,wikidata
+onion,Allium cepa L.,en,wikidata
+onion,Juin,nl,wikidata
+onion,onion,en,wikidata
+onion,onion plant,en,wikidata
+onion,Palandu,sa,seed
+onion,Plantui,nl,wikidata
+onion,Pyaj,hi,seed
+onion,Rode ui,nl,wikidata
+onion,Sukandaka,sa,seed
+onion,ui,nl,wikidata
+onion,Uien,nl,wikidata
+onion,पलाण्डुः,sa,wikidata
+onion,प्याज़,hi,wikidata
+orpiment,Auripigment,nl,wikidata
+orpiment,auripigmentum,en,wikidata
+orpiment,Haritala,sa,seed
+orpiment,Haritalaka,sa,seed
+orpiment,Hartal,hi,seed
+orpiment,orpiment,en,wikidata
+orpiment,Talaka,sa,seed
+padmaka,Padmaka,sa,seed
+padmaka,Padmakashtha,sa,seed
+padmaka,Padmakh,hi,seed
+padmaka,Prunus cerasoides,en,wikidata
+papaya,bospapaja,nl,wikidata
+papaya,Carica papaya,nl,wikidata
+papaya,Erandakarkati,sa,seed
+papaya,Madhukarkati,sa,seed
+papaya,meloenboom,nl,wikidata
+papaya,papaja,nl,wikidata
+papaya,papaw,en,wikidata
+papaya,papaya,en,wikidata
+papaya,Papita,hi,seed
+papaya,paw paw,en,wikidata
+papaya,pawpaw,en,wikidata
+papaya,पपीता,hi,wikidata
+papaya,मधुकर्कटी,sa,wikidata
+papaya,मधुकर्कटीफलम्,sa,wikidata
+pippali,Kana,sa,seed
+pippali,Long pepper,en,wikidata
+pippali,Magadhi,sa,seed
+pippali,Piper longum,en,wikidata
+pippali,Pipli,hi,seed
+pippali,Pippali,sa,seed
+pippali,पिप्पली,hi,wikidata
+pomegranate,Anar,hi,seed
+pomegranate,Dadima,sa,seed
+pomegranate,Dalima,sa,seed
+pomegranate,granaatappel,nl,wikidata
+pomegranate,pomegranate,en,wikidata
+pomegranate,pomegranate tree,en,wikidata
+pomegranate,Punica granatum,hi,wikidata
+pomegranate,अनार,hi,wikidata
+pomegranate,दाडिमफलम्,sa,wikidata
+rajadana,Khirni,hi,seed
+rajadana,Kshirika,sa,seed
+rajadana,Manilkara hexandra,en,wikidata
+rajadana,Rajadana,sa,seed
+rajadana,खिरनी,hi,wikidata
+realgar,Kunati,sa,seed
+realgar,Mainsil,hi,seed
+realgar,Manahshila,sa,seed
+realgar,Manashila,sa,seed
+realgar,realgaar,nl,wikidata
+realgar,Realgar,nl,wikidata
+realgar,Rlg,en,wikidata
+realgar,ruby of arsenic,en,wikidata
+realgar,ruby sulphur,en,wikidata
+red-sandalwood,Kuchandana,sa,seed
+red-sandalwood,Lal chandan,hi,seed
+red-sandalwood,Pterocarpus santalinus,en,wikidata
+red-sandalwood,Rakta chandana,sa,seed
+red-sandalwood,Raktachandana,sa,seed
+red-sandalwood,red sandalwood,en,wikidata
+red-sandalwood,red sanders,en,wikidata
+red-sandalwood,रक्त चंदन,hi,wikidata
+reetha,Arishtaka,sa,seed
+reetha,Indian soapberry,en,wikidata
+reetha,Phenila,sa,seed
+reetha,Reetha,hi,seed
+reetha,ritha,en,wikidata
+reetha,Sapindus mukorossi,en,wikidata
+reetha,washnut,en,wikidata
+rice,Chawal,hi,seed
+rice,rice,en,wikidata
+rice,rijst,nl,wikidata
+rice,Shali,sa,seed
+rice,Tandula,sa,seed
+rice,Vrihi,sa,seed
+rice,चावल,hi,wikidata
+rice,तण्डुलाः,sa,wikidata
+rice,व्रीहि:,sa,wikidata
+rock-salt,haliet,nl,wikidata
+rock-salt,halite,en,wikidata
+rock-salt,klipzout,nl,wikidata
+rock-salt,rock salt,en,wikidata
+rock-salt,rocksalt,en,wikidata
+rock-salt,Saindhava,sa,seed
+rock-salt,Saindhava lavana,sa,seed
+rock-salt,Sendha namak,hi,seed
+rock-salt,Sindhuja,sa,seed
+rock-salt,steenzout,nl,wikidata
+rock-salt,सेंधा नमक,hi,wikidata
+rose,Bulgarian rose,en,wikidata
+rose,Castile rose,en,wikidata
+rose,damascene rose,en,wikidata
+rose,Damask rose,en,wikidata
+rose,Damask roses,en,wikidata
+rose,Emirati rose,en,wikidata
+rose,Gulab,hi,seed
+rose,Iranian rose,en,wikidata
+rose,Ispahan rose,en,wikidata
+rose,Rosa × damascena,en,wikidata
+rose,Rosa damascena,en,wikidata
+rose,Rosa x damascena,en,wikidata
+rose,Satapatrika,sa,seed
+rose,Shatapatri,sa,seed
+rose,Taif rose,en,wikidata
+rose,Taruni,sa,seed
+rose,Turkish rose,en,wikidata
+saffron,Kashmiraja,sa,seed
+saffron,Kesar,hi,seed
+saffron,Kumkuma,sa,seed
+saffron,Kunkuma,sa,seed
+saffron,saffraan,nl,wikidata
+saffron,saffron,en,wikidata
+saffron,Safraan,nl,wikidata
+saffron,केसर,hi,wikidata
+saffron,केसरम्,sa,wikidata
+sandalwood,Chandan,hi,seed
+sandalwood,Chandana,sa,seed
+sandalwood,Indian Sandalwood,en,wikidata
+sandalwood,Santalum album,en,wikidata
+sandalwood,Shrikhanda,sa,seed
+sandalwood,Shveta chandana,sa,seed
+sandalwood,white sandalwood,en,wikidata
+sandalwood,अश्वत्थः,sa,wikidata
+sandalwood,चंदन,hi,wikidata
+sandalwood,चन्दन,hi,wikidata
+sandalwood,चन्दनम्,sa,wikidata
+sandalwood,श्रीगन्धः,sa,wikidata
+sariva,Anantamula,sa,seed
+sariva,Anantmool,hi,seed
+sariva,Gopasuta,sa,seed
+sariva,Hemidesmus indicus,en,wikidata
+sariva,Indian sarsaparilla,en,wikidata
+sariva,Sariva,sa,seed
+sariva,अनंतमूल,hi,wikidata
+sariva,क्षीरिणीसस्यम्,sa,wikidata
+sesame,sesam,nl,wikidata
+sesame,sesame,en,wikidata
+sesame,sesame plant,en,wikidata
+sesame,Sesamum indicum,en,wikidata
+sesame,Sim sim,en,wikidata
+sesame,Til,hi,seed
+sesame,Tila,sa,seed
+sesame,Tilaka,sa,seed
+sesame,तिल,hi,wikidata
+sesame,तिलः,sa,wikidata
+shikakai,Charmakasa,sa,seed
+shikakai,Saptala,sa,seed
+shikakai,Senegalia rugata,en,wikidata
+shikakai,Shikakai,hi,seed
+tree-turmeric,Berberis aristata,en,wikidata
+tree-turmeric,Daruhaldi,sa,seed
+tree-turmeric,Daruharidra,sa,seed
+tree-turmeric,Darvi,sa,seed
+tree-turmeric,Pitadaru,sa,seed
+tree-turmeric,बेर्बेरीस अरिस्टटा,hi,wikidata
+tulsi,Gramya,sa,seed
+tulsi,Holy basil,en,wikidata
+tulsi,Ocimum tenuiflorum,nl,wikidata
+tulsi,Ocimum tenuiflorums,en,wikidata
+tulsi,Surasa,sa,seed
+tulsi,Thai holy basil,en,wikidata
+tulsi,Tulasi,sa,seed
+tulsi,Tulsi,hi,seed
+tulsi,तुलसी,hi,wikidata
+turmeric,Curcuma longa,en,wikidata
+turmeric,Haldi,hi,seed
+turmeric,Haridra,sa,seed
+turmeric,Indian saffron,en,wikidata
+turmeric,Kanchani,sa,seed
+turmeric,Kurkuma,nl,wikidata
+turmeric,Manjal,nl,wikidata
+turmeric,Nisha,sa,seed
+turmeric,Rajani,sa,seed
+turmeric,turmeric,en,wikidata
+turmeric,turmeric plant,en,wikidata
+turmeric,हरिद्रा,sa,wikidata
+turmeric,हल्दी,hi,wikidata
+udumbara,Audumbara,sa,seed
+udumbara,Cluster Fig,en,wikidata
+udumbara,Ficus racemosa,en,wikidata
+udumbara,Gular,hi,seed
+udumbara,Udumbara,sa,seed
+udumbara,उडुंबर,hi,wikidata
+udumbara,उदुंबर,hi,wikidata
+udumbara,औदुम्बरवृक्षः,sa,wikidata
+udumbara,गूलर,hi,wikidata
+vacha,Acorus calamus,nl,wikidata
+vacha,Acorus roseau,en,wikidata
+vacha,Bach,hi,seed
+vacha,calamus,en,wikidata
+vacha,calamus aromaticus,en,wikidata
+vacha,flag root,en,wikidata
+vacha,Kalmoes,nl,wikidata
+vacha,myrtle flag,en,wikidata
+vacha,myrtle grass,en,wikidata
+vacha,sweet calamus,en,wikidata
+vacha,sweet calomel,en,wikidata
+vacha,sweet-flag,en,wikidata
+vacha,sweetflag,en,wikidata
+vacha,sweetroot,en,wikidata
+vacha,Ugragandha,sa,seed
+vacha,Vaca,sa,seed
+vacha,Vacha,sa,seed
+vacha,Zwanenbrood,nl,wikidata
+vacha,वच,hi,wikidata
+vacha,वामनी,sa,wikidata
+vetiver,Chrysopogon zizanioides,nl,wikidata
+vetiver,Khas,hi,seed
+vetiver,khuskhus,en,wikidata
+vetiver,sandalwood fan,en,wikidata
+vetiver,sevendra,en,wikidata
+vetiver,Ushira,sa,seed
+vetiver,Usira,sa,seed
+vetiver,vetiver,en,wikidata
+vetiver,Virana,sa,seed
+vetiver,उशीरसस्यम्,sa,wikidata
+vetiver,खसखस,hi,wikidata
+white-mustard,Gaura sarshapa,sa,seed
+white-mustard,Gele mosterd,nl,wikidata
+white-mustard,Safed sarson,hi,seed
+white-mustard,Shveta sarshapa,sa,seed
+white-mustard,Siddhartha,sa,seed
+white-mustard,Sinapis alba,nl,wikidata
+white-mustard,white mustard,en,wikidata
+white-mustard,Witte mosterd,nl,wikidata
+white-mustard,सिनापिस अल्बा,hi,wikidata
+yogurt,Dadhi,sa,seed
+yogurt,Dadhika,sa,seed
+yogurt,Dahi,hi,seed
+yogurt,yaghurt,en,wikidata
+yogurt,yoghurt,en,wikidata
+yogurt,yogurt,en,wikidata
+yogurt,zabadi,en,wikidata
+yogurt,दधि,sa,wikidata
+yogurt,दही,hi,wikidata
+yogurt,योगर्ट,hi,wikidata

@@ -44,6 +44,10 @@ _Avoid_: Knowledge graph, remedy database
 One substance in one form, such as turmeric as a dried powder, with one canonical English name and one house-style photo. The same substance in another form is a different ingredient.
 _Avoid_: Item, product
 
+**Substance**:
+What an ingredient is made of, whatever its form: a plant, animal product or mineral, such as turmeric (Curcuma longa) or honey. Turmeric powder and fresh turmeric root are two ingredients of one substance.
+_Avoid_: Herb, dravya, botanical, raw material
+
 **Alias**:
 Another name for an ingredient or skin goal, from another language or common search words, that leads to the same entry. "Haldi" and "kurkuma" are aliases of turmeric; "detan" is an alias of sun-tan fading.
 
@@ -73,6 +77,10 @@ _Avoid_: Reference, link
 **Exclusion**:
 A reason a person must not use an entry, such as a nut allergy or pregnancy. A recipe carries the exclusions of all its ingredients plus its own.
 _Avoid_: Contraindication, warning
+
+**Caution**:
+Something to know before making or using an entry, such as turmeric staining skin. Unlike an exclusion, it rules no one out. A recipe carries the cautions of all its ingredients plus its own.
+_Avoid_: Warning, tip
 
 **Advised against**:
 An ingredient Tvacha recommends not putting on the face, recorded with the reason. Personal recipes may still use it, with a warning.

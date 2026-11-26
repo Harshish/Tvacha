@@ -6,7 +6,8 @@ import { tint, usePalette } from './brand';
 import { Icon, type IconName } from './Icons';
 import { useDrift, useFlow } from './motion';
 
-const hidden = { 'aria-hidden': true, accessible: false, pointerEvents: 'none' } as const;
+// Decoration: hidden from screen readers and touches.
+export const hidden = { 'aria-hidden': true, accessible: false, importantForAccessibility: 'no-hide-descendants', pointerEvents: 'none' } as const;
 
 const blobs = [
   'M43.4,-58.5C55.6,-50.9,64.4,-37.6,69.4,-22.8C74.4,-8,75.7,8.3,70.4,22.2C65.1,36.1,53.2,47.6,39.6,56.4C26,65.2,10.6,71.3,-5.4,72.4C-21.4,73.5,-38.1,69.6,-50.2,59.7C-62.3,49.8,-69.9,33.9,-72.5,17.4C-75.1,0.9,-72.7,-16.2,-64.5,-29.6C-56.3,-43,-42.3,-52.7,-28.2,-59.6C-14.1,-66.5,0.1,-70.6,14.2,-69.3C28.3,-68,31.2,-66.1,43.4,-58.5Z',

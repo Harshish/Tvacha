@@ -38,7 +38,17 @@ const closed = (button: string) => waitFor(() => { if (screen.queryByRole('butto
 
 jest.mock('./reviewedContent', () => ({ __esModule: true, reviewedStarter: null }));
 
-beforeEach(async () => { resetPhoneNotifications(); await storage.clear(); });
+// The knowledge server's answer to GET /library (knowledge/, `npm run serve`).
+process.env.EXPO_PUBLIC_KNOWLEDGE_URL = 'http://knowledge.test';
+const library = require('./fixtures/library.json');
+const serveLibrary = () => jest.fn(async (_url: string) => ({ ok: true, status: 200, json: async () => library }));
+let fetchLibrary = serveLibrary();
+beforeEach(async () => {
+  resetPhoneNotifications();
+  await storage.clear();
+  fetchLibrary = serveLibrary();
+  globalThis.fetch = fetchLibrary as unknown as typeof fetch;
+});
 afterEach(() => { jest.mocked(useColorScheme).mockReturnValue('light'); jest.restoreAllMocks(); jest.useRealTimers(); });
 
 it('starts with personal planning and retains a scheduled routine after notification denial and relaunch', async () => {
@@ -304,6 +314,7 @@ it('shares a step by name across routines, copies it as a template and keeps rec
   const app = render(<App />);
   await screen.findByRole('button', { name: 'Create my routine' });
   await createRecipe();
+  navigate('Routines');
   press('Create my routine');
   fill('Routine name', 'Evening plan');
   press(today);
@@ -652,4 +663,75 @@ it('opens a closed planner from a routine reminder, keeps recurrence after skipp
   press('Save routine');
   await closed('Save routine');
   expect(tapPromptAt(new Date(2027, 0, 5, 21))).toBe(false);
+});
+
+it('browses Tvacha recipes by skin goal and kitchen, then shops for one and keeps a personal copy', async () => {
+  render(<App />);
+  await screen.findByRole('tab', { name: 'Today' });
+  navigate('Recipes');
+  expect(screen.queryByRole('button', { name: 'Create my routine' })).toBeNull();
+  expect(await screen.findByRole('button', { name: 'Golden ubtan' })).toBeTruthy();
+  // Development builds ask for drafts too.
+  expect(fetchLibrary).toHaveBeenCalledWith('http://knowledge.test/library?drafts=1', expect.anything());
+
+  press('Less dry feel');
+  expect(screen.queryByRole('button', { name: 'Golden ubtan' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Honey & curd' })).toBeTruthy();
+  fireEvent.press(screen.getByRole('checkbox', { name: 'Sesame oil' }));
+  expect(screen.getByText('Ready to make')).toBeTruthy();
+
+  press('Mukha abhyanga');
+  expect(screen.getByText('Not reviewed by a skin professional. Patch test first; stop if your skin reacts.')).toBeTruthy();
+  expect(screen.getByText('Are you allergic to sesame?')).toBeTruthy();
+  expect(screen.getByText('Before you start')).toBeTruthy();
+  expect(screen.getByText('A few drops go a long way.')).toBeTruthy();
+  expect(screen.getByLabelText('Leave on: 5 min')).toBeTruthy();
+  press('Select ingredients for shopping');
+  press('Select all ingredients');
+  press('Add selected to shopping list');
+  expect(await screen.findByRole('checkbox', { name: 'Sesame oil · ½ tsp' })).toBeTruthy();
+
+  navigate('Recipes');
+  press('Golden ubtan');
+  press('Make a personal copy');
+  expect(screen.getByDisplayValue('Golden ubtan (personal)')).toBeTruthy();
+  press('Save recipe');
+  expect(await screen.findByRole('header', { name: 'Golden ubtan (personal)' })).toBeTruthy();
+  expect(screen.getByText('Personal recipe · Not reviewed by Tvacha')).toBeTruthy();
+  navigate('Recipes');
+  expect(screen.getByRole('button', { name: 'Golden ubtan (personal)' })).toBeTruthy();
+});
+
+it('says when Tvacha recipes cannot load, keeps personal recipes usable, and loads them on retry', async () => {
+  fetchLibrary.mockRejectedValueOnce(new Error('Network request failed'));
+  render(<App />);
+  await screen.findByRole('tab', { name: 'Today' });
+  navigate('Recipes');
+  expect(await screen.findByText('Could not load Tvacha recipes. Check your connection and try again. Your own recipes are below.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Create personal recipe' })).toBeTruthy();
+  press('Try again');
+  expect(await screen.findByRole('button', { name: 'Golden ubtan' })).toBeTruthy();
+  expect(screen.queryByText(/Could not load Tvacha recipes/)).toBeNull();
+});
+
+it("runs a step for its recipe's leave-on time, unless the step has a timer of its own", async () => {
+  render(<App />);
+  await screen.findByRole('tab', { name: 'Today' });
+  navigate('Routines');
+  press('Create my routine');
+  fill('Routine name', 'Evening glow');
+  press('Save routine');
+  await addStep('Ubtan', () => {
+    press('Golden ubtan');
+    expect(screen.getByText("Runs for Golden ubtan's leave-on time, 10:00. Turn on Timer to set your own.")).toBeTruthy();
+    press('Honey & curd');
+  });
+  expect(screen.getByText('15:00')).toBeTruthy();
+  await addStep('Massage', () => {
+    press('Mukha abhyanga');
+    fireEvent(screen.getByRole('switch', { name: 'Timer' }), 'valueChange', true);
+    fill('On-time (m:ss)', '3:00');
+  });
+  expect(screen.getByText('3:00')).toBeTruthy();
+  expect(screen.queryByText('5:00')).toBeNull();
 });

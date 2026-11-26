@@ -1,6 +1,6 @@
 # Tvacha
 
-Tvacha v1 is an offline skincare routine planner for English-speaking adults in the Netherlands. Create and follow routines, keep personal recipes and notes, set reminders, and manage a shopping list. The planner does not analyze skin or require an account, photo, or network connection.
+Tvacha v1 is an offline skincare routine planner for English-speaking adults in the Netherlands. Create and follow routines, keep personal recipes and notes, set reminders, and manage a shopping list. The planner does not analyze skin or require an account or photo. Planning works offline; Tvacha recipes load from the knowledge base over the network.
 
 ## App
 
@@ -8,7 +8,7 @@ The Expo app lives in [`planner/`](planner/README.md). Follow its README for set
 
 ## Knowledge base
 
-The recipe knowledge base lives in [`knowledge/`](knowledge/README.md): ingredients, recipes and starter routines in SQLite, kept in git as a readable dump.
+The recipe knowledge base lives in [`knowledge/`](knowledge/README.md): ingredients, recipes and starter routines in a local Postgres (Docker), kept in git as a readable dump, and served to the app over HTTP.
 
 ## Product scope
 

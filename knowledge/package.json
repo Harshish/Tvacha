@@ -7,17 +7,28 @@
     "node": ">=24"
   },
   "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:psql": "docker compose exec postgres psql -U tvacha tvacha_knowledge",
     "kb": "node src/cli.ts",
     "build": "node src/cli.ts build",
     "dump": "node src/cli.ts dump",
     "migrate": "node src/cli.ts migrate",
     "check": "node src/cli.ts check",
     "lookup": "node src/cli.ts lookup",
-    "test": "node --test test/",
-    "typecheck": "tsc"
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc",
+    "harvest": "node src/harvest/run.ts",
+    "import": "node src/cli.ts import",
+    "serve": "node src/cli.ts serve"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
     "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^5.7.284",
+    "pg": "^8.23.1"
   }
 }

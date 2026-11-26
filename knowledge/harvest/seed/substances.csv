@@ -1,0 +1,80 @@
+id,name,kind,botanical_name,sanskrit_name,sanskrit_synonyms,hindi_name,wikipedia,hazard,ingredient_ids,photo_search,notes
+agarwood,Agarwood,plant,Aquilaria malaccensis,Aguru,Agaru;Krishnaguru,Agar,Agarwood,,,,CITES Appendix II: trade restricted.
+ajwain,Ajwain,plant,Trachyspermum ammi,Yavani,Yamani;Ajamoda,Ajwain,Ajwain,,,ajwain seeds,
+almond,Almond,plant,Prunus dulcis,Vatama,Badama,Badam,Almond,,almond-oil,almond oil,
+aloe,Aloe vera,plant,Aloe vera,Kumari,Ghritakumari;Grihakanya,Gwarpatha,Aloe vera,,aloe-vera-gel,aloe vera gel,
+amla,Amla,plant,Phyllanthus emblica,Amalaki,Amalaka;Dhatri,Amla,Phyllanthus emblica,,,amla fruit,
+aragvadha,Golden shower tree,plant,Cassia fistula,Aragvadha,Rajavriksha,Amaltas,Cassia fistula,,,,
+atibala,Indian mallow,plant,Abutilon indicum,Atibala,Ati-bala,Kanghi,Abutilon indicum,,,,
+bala,Country mallow,plant,Sida cordifolia,Bala,Vatyalaka,Bariyara,Sida cordifolia,,,,Contains ephedrine alkaloids; internal use is restricted in some countries.
+banyan,Banyan,plant,Ficus benghalensis,Vata,Nyagrodha,Bargad,Ficus benghalensis,,,,One of the milky-sap (Kshiri) trees.
+baking-soda,Baking soda,mineral,,,,,Sodium bicarbonate,,baking-soda,,
+bhringaraj,False daisy,plant,Eclipta prostrata,Bhringaraja,Bhringa-raja;Kesharaja,Bhangra,Eclipta prostrata,,,,
+bibhitaki,Bibhitaki,plant,Terminalia bellirica,Bibhitaka,Aksha,Baheda,Terminalia bellirica,,,,Part of Triphala.
+black-pepper,Black pepper,plant,Piper nigrum,Maricha,Marica,Kali mirch,Black pepper,,,black pepper,
+camphor,Camphor,plant,Cinnamomum camphora,Karpura,Karpoora,Kapoor,Camphor,Toxic if swallowed; irritates skin in high strength.,,,
+cardamom,Green cardamom,plant,Elettaria cardamomum,Ela,Sukshmaila,Elaichi,Elettaria cardamomum,,,green cardamom,
+castor,Castor,plant,Ricinus communis,Eranda,Erandaka,Arandi,Castor oil plant,Seeds are highly toxic; use only refined castor oil.,,castor oil,
+champaka,Champak,plant,Magnolia champaca,Champaka,Hemanga;Hemapushpa,Champa,Magnolia champaca,,,,
+chickpea,Chickpea,plant,Cicer arietinum,Chanaka,Harimantha,Chana,Chickpea,,chickpea-flour,chickpea flour,
+cinnamon,Cinnamon,plant,Cinnamomum verum,Tvak,Twak;Darusita,Dalchini,Cinnamomum verum,Common skin irritant and allergen on the face.,cinnamon,cinnamon,
+clove,Clove,plant,Syzygium aromaticum,Lavanga,Devakusuma,Laung,Clove,Clove oil irritates and sensitises skin.,cloves,cloves,
+coconut,Coconut,plant,Cocos nucifera,Narikela,Narikera,Nariyal,Coconut,,coconut-oil,coconut oil,
+coriander,Coriander,plant,Coriandrum sativum,Dhanyaka,Kustumburu;Dhanya,Dhania,Coriander,,,coriander seeds,
+cucumber,Cucumber,plant,Cucumis sativus,Trapusha,Sushitala,Kheera,Cucumber,,,cucumber,
+cumin,Cumin,plant,Cuminum cyminum,Jiraka,Jira;Shveta jiraka,Jeera,Cumin,,,cumin seeds,
+fenugreek,Fenugreek,plant,Trigonella foenum-graecum,Methika,Methi;Dipani,Methi,Fenugreek,,,fenugreek seeds,
+fennel,Fennel,plant,Foeniculum vulgare,Mishreya,Shatapushpa;Madhurika,Saunf,Fennel,,,fennel seeds,
+fullers-earth,Fuller's earth,mineral,,Multani mrittika,Saurashtri,Multani mitti,Fuller's earth,,multani-mitti,fuller's earth,
+gairika,Red ochre,mineral,,Gairika,Svarnagairika,Geru,Red ochre,,,red ochre,Natural iron oxide clay used in classical face pastes.
+garlic,Garlic,plant,Allium sativum,Lashuna,Rasona,Lahsun,Garlic,Raw garlic on skin can cause chemical burns.,garlic,garlic,
+ghee,Ghee,animal,,Ghrita,Sarpi;Ajya,Ghee,Ghee,,,ghee,
+ginger,Ginger,plant,Zingiber officinale,Ardraka,Shunthi;Vishva;Nagara,Adrak,Ginger,,,ginger root,Dried ginger is Shunthi (Hindi Sonth).
+green-gram,Green gram,plant,Vigna radiata,Mudga,Mudgaka,Moong,Mung bean,,,mung bean flour,
+haritaki,Haritaki,plant,Terminalia chebula,Haritaki,Abhaya;Pathya,Harad,Terminalia chebula,,,,Part of Triphala.
+hibiscus,Hibiscus,plant,Hibiscus rosa-sinensis,Japa,Japapushpa,Gudhal,Hibiscus rosa-sinensis,,,hibiscus flower,
+hing,Asafoetida,plant,Ferula assa-foetida,Hingu,Ramatha,Hing,Asafoetida,,,asafoetida,
+honey,Honey,animal,,Madhu,Kshaudra;Makshika,Shahad,Honey,,raw-honey,honey,
+jatamansi,Spikenard,plant,Nardostachys jatamansi,Jatamansi,Mamsi;Nalada,Balchhad,Nardostachys jatamansi,,,,CITES Appendix II: trade restricted.
+karela,Bitter gourd,plant,Momordica charantia,Karavellaka,Karavella,Karela,Momordica charantia,,,,
+kapittha,Wood apple,plant,Limonia acidissima,Kapittha,Dadhittha,Kaith,Limonia acidissima,,,,
+kushtha,Costus,plant,Saussurea costus,Kushtha,Kustha,Kuth,Saussurea costus,,,,CITES Appendix I: international trade banned.
+lac,Lac,animal,Kerria lacca,Laksha,Lakshaka;Jatu,Lakh,Lac,,,,Resin secreted by the lac insect.
+lead,Lead,mineral,,Naga,Sisaka,Seesa,Lead,Toxic heavy metal; never apply to skin.,,,
+lemon,Lemon,plant,Citrus limon,Nimbuka,Jambira,Nimbu,Lemon,Phototoxic and acidic on skin.,lemon-juice,lemon,
+licorice,Licorice,plant,Glycyrrhiza glabra,Yashtimadhu,Madhuka;Yashti;Madhuyashti,Mulethi,Liquorice,,,licorice root,
+lodhra,Lodh tree,plant,Symplocos racemosa,Lodhra,Rodhra;Tirita,Lodh,Symplocos racemosa,,,,
+lotus,Sacred lotus,plant,Nelumbo nucifera,Padma,Kamala;Aravinda,Kamal,Nelumbo nucifera,,,lotus flower,
+manjistha,Indian madder,plant,Rubia cordifolia,Manjishtha,Manjistha;Yojanavalli,Majith,Rubia cordifolia,,,manjistha powder,
+masoor,Red lentil,plant,Lens culinaris,Masura,Mangalya,Masoor,Lentil,,,red lentil flour,
+mercury,Mercury,mineral,,Parada,Sutaka,Para,Mercury (element),Toxic heavy metal; never apply to skin.,,,
+milk,Milk,animal,,Ksheera,Dugdha;Payas,Doodh,Milk,,,milk,
+neem,Neem,plant,Azadirachta indica,Nimba,Nimbaka,Neem,Azadirachta indica,,,neem leaves,
+nutmeg,Nutmeg,plant,Myristica fragrans,Jatiphala,Jatikosha,Jayphal,Nutmeg,Toxic in large amounts.,,nutmeg,
+oat,Oat,plant,Avena sativa,,,Jai,Oat,,oat-flour,oat flour,
+onion,Onion,plant,Allium cepa,Palandu,Sukandaka,Pyaj,Onion,,,onion,
+orpiment,Orpiment,mineral,,Haritala,Haritalaka;Talaka,Hartal,Orpiment,Arsenic compound; toxic.,,,
+padmaka,Wild Himalayan cherry,plant,Prunus cerasoides,Padmaka,Padmakashtha,Padmakh,Prunus cerasoides,,,,
+papaya,Papaya,plant,Carica papaya,Erandakarkati,Madhukarkati,Papita,Papaya,,,papaya,
+pippali,Long pepper,plant,Piper longum,Pippali,Magadhi;Kana,Pipli,Long pepper,,,long pepper,
+pomegranate,Pomegranate,plant,Punica granatum,Dadima,Dalima,Anar,Pomegranate,,,pomegranate,
+rajadana,Khirni,plant,Manilkara hexandra,Rajadana,Kshirika,Khirni,Manilkara hexandra,,,,
+realgar,Realgar,mineral,,Manahshila,Manashila;Kunati,Mainsil,Realgar,Arsenic compound; toxic.,,,
+red-sandalwood,Red sandalwood,plant,Pterocarpus santalinus,Rakta chandana,Raktachandana;Kuchandana,Lal chandan,Pterocarpus santalinus,,,red sandalwood powder,Endangered; trade restricted.
+reetha,Soapnut,plant,Sapindus mukorossi,Arishtaka,Phenila,Reetha,Sapindus mukorossi,,,soapnut,
+rice,Rice,plant,Oryza sativa,Shali,Tandula;Vrihi,Chawal,Rice,,,rice flour,
+rock-salt,Rock salt,mineral,,Saindhava,Saindhava lavana;Sindhuja,Sendha namak,Halite,,,rock salt,
+rose,Rose,plant,Rosa damascena,Shatapatri,Taruni;Satapatrika,Gulab,Rosa × damascena,,rose-water,rose water,
+saffron,Saffron,plant,Crocus sativus,Kumkuma,Kunkuma;Kashmiraja,Kesar,Saffron,,,saffron threads,
+sandalwood,Sandalwood,plant,Santalum album,Chandana,Shveta chandana;Shrikhanda,Chandan,Santalum album,,sandalwood-powder,sandalwood powder,Endangered in the wild; buy certified sources.
+sariva,Indian sarsaparilla,plant,Hemidesmus indicus,Sariva,Anantamula;Gopasuta,Anantmool,Hemidesmus indicus,,,,
+sesame,Sesame,plant,Sesamum indicum,Tila,Tilaka,Til,Sesame,,sesame-oil,sesame oil,
+shikakai,Shikakai,plant,Senegalia rugata,Saptala,Charmakasa,Shikakai,Senegalia rugata,,,shikakai,
+tree-turmeric,Tree turmeric,plant,Berberis aristata,Daruharidra,Daruhaldi;Darvi;Pitadaru,Daruhaldi,Berberis aristata,,,,
+tulsi,Holy basil,plant,Ocimum tenuiflorum,Tulasi,Surasa;Gramya,Tulsi,Ocimum tenuiflorum,,,tulsi leaves,
+turmeric,Turmeric,plant,Curcuma longa,Haridra,Rajani;Nisha;Kanchani,Haldi,Turmeric,,turmeric-powder,turmeric powder,Stains skin and cloth yellow.
+udumbara,Cluster fig,plant,Ficus racemosa,Udumbara,Audumbara,Gular,Ficus racemosa,,,,One of the milky-sap (Kshiri) trees.
+vacha,Sweet flag,plant,Acorus calamus,Vacha,Ugragandha;Vaca,Bach,Acorus calamus,Calamus oil (beta-asarone) is restricted in EU cosmetics.,,,
+vetiver,Vetiver,plant,Chrysopogon zizanioides,Ushira,Usira;Virana,Khas,Chrysopogon zizanioides,,,vetiver roots,
+white-mustard,White mustard,plant,Sinapis alba,Siddhartha,Shveta sarshapa;Gaura sarshapa,Safed sarson,Sinapis alba,Mustard seed paste can blister skin.,,white mustard seeds,
+yogurt,Yogurt,animal,,Dadhi,Dadhika,Dahi,Yogurt,,plain-yogurt,yogurt,

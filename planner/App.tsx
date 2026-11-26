@@ -10,9 +10,12 @@ import Guidance, { approvedStarter, starterSteps } from './Guidance';
 import { readPlan, writeOccurrence, writePlan } from './planStorage';
 import StepTimer from './StepTimer';
 import {
-  dateKey, days, nameKey, newStepId, nextRoutineId, stepNamed, streak, timerLabel, weekOrder, type Occurrence, type Plan, type Routine, type Step,
+  dateKey, days, nameKey, newStepId, nextRoutineId, personalCopy, recipeKind, stepNamed, stepTimer, streak, timerLabel, weekOrder,
+  type Occurrence, type Plan, type Routine, type Step,
 } from './planner';
 import { RecipeDetails, RecipeEditor } from './Recipes';
+import { asRecipe, useLibrary } from './library';
+import { LibraryRecipeDetail, RecipeLibrary } from './RecipeLibrary';
 import { syncReminders, watchReminderTaps } from './reminders';
 import { reviewedStarter } from './reviewedContent';
 import RoutineGraph, { scheduleLabel, type Apply } from './RoutineGraph';
@@ -31,7 +34,7 @@ void NativeSplash.preventAutoHideAsync().catch(() => {});
 if (!isRunningInExpoGo()) NativeSplash.setOptions({ fade: true, duration: 200 });
 
 type Route = { screen: Tab } | { screen: 'routine' | 'routine-edit'; id: number }
-  | { screen: 'recipe' | 'recipe-edit' | 'ingredients'; id: string } | { screen: 'occurrence'; id: number; date: string }
+  | { screen: 'recipe' | 'recipe-edit' | 'ingredients' | 'library' | 'library-copy'; id: string } | { screen: 'occurrence'; id: number; date: string }
   | { screen: 'guidance' } | { screen: 'reviewed-copy'; id: number; stepId: string };
 const home = { screen: 'today' } as const;
 const historyKey = (item: Occurrence) => `${item.routineId}:${item.date}`;
@@ -70,6 +73,9 @@ function Planner({ onReady }: { onReady: () => void }) {
   const t = usePalette();
   const wideNav = useWideNavigation();
   const { play } = useJournalSounds();
+  const tvacha = useLibrary();
+  // The library in the planner's shape.
+  const tvachaRecipes = useMemo(() => tvacha.recipes.map(asRecipe), [tvacha.recipes]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(undefined), 2400);
@@ -165,7 +171,10 @@ function Planner({ onReady }: { onReady: () => void }) {
       <Copy muted>Opening your plan…</Copy></View>}</Page>;
   const starter = approvedStarter(reviewedStarter);
   const starterRecipes = starter?.steps.flatMap(step => step.recipe ? [step.recipe] : []) ?? [];
-  const recipeFor = (id?: string) => plan.recipes.find(item => item.id === id) ?? starterRecipes.find(item => item.id === id);
+  const library = route.screen === 'library' || route.screen === 'library-copy' ? tvacha.recipes.find(item => item.id === route.id) : undefined;
+  // Recipes the app supplies, as opposed to the person's own.
+  const shared = [...starterRecipes, ...tvachaRecipes];
+  const recipeFor = (id?: string) => plan.recipes.find(item => item.id === id) ?? shared.find(item => item.id === id);
   const routine = route.screen === 'routine' || route.screen === 'routine-edit' || route.screen === 'reviewed-copy'
     ? plan.routines.find(item => item.id === route.id) : undefined;
   const recipe = route.screen === 'ingredients' ? recipeFor(route.id) : route.screen === 'recipe' || route.screen === 'recipe-edit'
@@ -183,7 +192,8 @@ function Planner({ onReady }: { onReady: () => void }) {
   const occurrenceFor = (id: number, date: string) => plan.history.find(item => item.routineId === id && item.date === date);
   const stepsFor = (item: Routine) => item.steps.flatMap(id => {
     const step = plan.steps.find(entry => entry.id === id);
-    return step ? [{ ...step, recipe: recipeFor(step.recipeId) }] : [];
+    const recipe = recipeFor(step?.recipeId);
+    return step ? [{ ...step, timer: stepTimer(step, recipe), recipe }] : [];
   });
   function record(item: Routine, status: Occurrence['status']) {
     if (!plan) return;
@@ -235,7 +245,7 @@ function Planner({ onReady }: { onReady: () => void }) {
       break;
     }
     case 'routine-edit':
-      body = <RoutineGraph key={route.id} id={route.id} plan={plan} reviewed={starterRecipes} saving={saving} apply={apply}
+      body = <RoutineGraph key={route.id} id={route.id} plan={plan} shared={shared} offered={tvachaRecipes} saving={saving} apply={apply}
         removed={() => navigate(current => [current[0]], false)} />;
       break;
     case 'routine': {
@@ -276,17 +286,35 @@ function Planner({ onReady }: { onReady: () => void }) {
       break;
     }
     case 'recipes':
-      body = <><ChapterTitle title="Recipes" hindi="विधियाँ" eyebrow="Preparations" color={t.sage} sprig="amla" detail="Personal preparations you can attach to any routine step." />
+      body = <><ChapterTitle title="Recipes" hindi="विधियाँ" eyebrow="Preparations" color={t.sage} sprig="amla"
+        detail={tvacha.recipes.length || tvacha.status !== 'ready' ? 'Fresh preparations from the kitchen, and your own recipes for any routine step.'
+          : 'Personal preparations you can attach to any routine step.'} />
+        {tvacha.recipes.length > 0 ? <>
+          <RecipeLibrary recipes={tvacha.recipes} now={now} open={id => go({ screen: 'library', id })} />
+          <SectionTitle label="Your notebook" title="Personal recipes" />
+        </> : tvacha.status === 'loading' ? <Copy muted>Loading Tvacha recipes…</Copy>
+          : tvacha.status === 'unavailable' && <>
+            <Notice>Could not load Tvacha recipes. Check your connection and try again. Your own recipes are below.</Notice>
+            <Row><Button label="Try again" onPress={tvacha.retry} /></Row>
+            <SectionTitle label="Your notebook" title="Personal recipes" />
+          </>}
         <Reveal delay={80}>{plan.recipes.length === 0
           ? <Card><EmptyState title="No personal recipes yet" sprig="amla" color={t.sage} body="Save a preparation once and reuse it in any routine." /></Card>
           : <List>{plan.recipes.map(item => <ListRow key={item.id} icon="recipes" color={t.sage} title={item.name}
             detail={`${item.ingredients.length} ${item.ingredients.length === 1 ? 'ingredient' : 'ingredients'} · Personal`}
             onPress={() => go({ screen: 'recipe', id: item.id })} />)}</List>}</Reveal>
-        <Row>
-          <Button label="Create personal recipe" primary="add" onPress={() => go({ screen: 'recipe-edit', id: personalId })} />
-          <Button label="Create my routine" icon="routines" onPress={createRoutine} />
-        </Row>
+        <Row><Button label="Create personal recipe" primary="add" onPress={() => go({ screen: 'recipe-edit', id: personalId })} /></Row>
       </>;
+      break;
+    case 'library':
+      body = library ? <LibraryRecipeDetail recipe={library} pick={() => pick(library.id)}
+        copy={() => go({ screen: 'library-copy', id: library.id })} /> : <Notice>This recipe is no longer available.</Notice>;
+      break;
+    case 'library-copy':
+      body = library ? <RecipeEditor saving={saving} copy recipe={personalCopy(asRecipe(library), personalId)}
+        save={item => commit({ ...plan, recipes: [...plan.recipes, item] }, () => replace({ screen: 'recipe', id: item.id }),
+          { toast: 'Personal copy saved' })} />
+        : <Notice>This recipe is no longer available.</Notice>;
       break;
     case 'recipe':
       body = recipe ? <>
@@ -333,10 +361,10 @@ function Planner({ onReady }: { onReady: () => void }) {
       const step = routine?.steps.includes(route.stepId) ? plan.steps.find(item => item.id === route.stepId) : undefined;
       const original = recipeFor(step?.recipeId);
       const sharedBy = plan.routines.filter(item => step && item.steps.includes(step.id)).map(item => item.name);
-      body = step && original && 'review' in original ? <>
+      body = step && original && recipeKind(original) === 'reviewed' ? <>
         {sharedBy.length > 1 && <Notice tone="info">{`The step ${step.name} is used in ${sharedBy.join(', ')}. The copy replaces the reviewed recipe in all of them.`}</Notice>}
         <RecipeEditor saving={saving} copy
-          recipe={{ id: personalId, name: `${original.name} (personal)`, ingredients: original.ingredients, instructions: original.instructions }}
+          recipe={personalCopy(original, personalId)}
           save={item => commit({ ...plan, recipes: [...plan.recipes, item],
             steps: plan.steps.map(entry => entry.id === step.id ? { ...entry, recipeId: item.id } : entry) }, back, { toast: 'Personal copy saved' })} />
       </> : <Notice>This reviewed recipe is no longer available.</Notice>;
@@ -376,7 +404,7 @@ function Planner({ onReady }: { onReady: () => void }) {
     {!!reminderWarning && <Notice>{reminderWarning}</Notice>}
   </>;
   // Editors keep focus: no tab bar while a form may hold unsaved changes.
-  const editing = route.screen === 'recipe-edit' || route.screen === 'routine-edit' && !routine;
+  const editing = route.screen === 'recipe-edit' || route.screen === 'library-copy' || route.screen === 'routine-edit' && !routine;
   return <Entrance.Provider value={entrance}><Page<Occurrence> bleed={bleed} contentKey={`${route.screen}:${'id' in route ? route.id : ''}:${stack.length}`}
     header={<Masthead active={stack[0].screen as Tab} open={open} back={stack.length > 1 ? back : undefined} saving={saving} />}
     footer={!wideNav && !editing && <TabBar active={stack[0].screen as Tab} open={open} disabled={saving} />}
