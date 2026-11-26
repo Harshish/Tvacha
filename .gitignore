@@ -3,3 +3,6 @@
 __pycache__/
 graphify-out/
 .env*.local
+.env
+.env.*
+!.env.example
