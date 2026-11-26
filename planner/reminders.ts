@@ -14,7 +14,7 @@ Notifications.setNotificationHandler({
 export async function syncReminders(plan: Plan, askPermission: boolean) {
   const desired = new Map<string, Omit<Notifications.NotificationRequestInput, 'identifier'>>();
   for (const routine of plan.routines) {
-    if (!routine.reminder) continue;
+    if (!routine.reminder || !routine.steps.length) continue;
     const [hour, minute] = routine.time.split(':').map(Number);
     for (const day of routine.days) {
       desired.set(`${prefix}routine:${routine.id}:${day}:${routine.time}`, {

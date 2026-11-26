@@ -18,6 +18,18 @@ const press = (name: string) => fireEvent.press(screen.getByRole('button', { nam
 const navigate = (name: string) => fireEvent.press(screen.getByRole('tab', { name }));
 const fill = (name: string, value: string) => fireEvent.changeText(screen.getByLabelText(name), value);
 const today = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()];
+const node = (position: number, name: string) => screen.getByRole('button', { name: `Step ${position}: ${name}` });
+
+// Adds a fresh step at the end of the open routine graph.
+async function addStep(name: string, details: (() => void) = () => {}) {
+  fireEvent.press(await screen.findByRole('button', { name: 'Add step' }));
+  fill('Step name', name);
+  details();
+  press('Save step');
+  await closed('Save step');
+}
+// Waits for a sheet to close without printing the whole tree on every retry.
+const closed = (button: string) => waitFor(() => { if (screen.queryByRole('button', { name: button })) throw new Error(`${button} still open`); });
 
 jest.mock('./reviewedContent', () => ({ __esModule: true, reviewedStarter: null }));
 
@@ -30,11 +42,11 @@ it('starts with personal planning and retains a scheduled routine after notifica
   expect(screen.queryByText('Start from a reviewed routine')).toBeNull();
   press('Create my routine');
   fill('Routine name', 'Sunday evening');
-  press('Add step');
-  fill('Step 1 name', 'Rinse');
   press(today);
   fireEvent(screen.getByRole('switch', { name: 'Routine reminder' }), 'valueChange', true);
   press('Save routine');
+  await addStep('Rinse');
+  expect(screen.getByRole('button', { name: 'Start: Sunday evening' })).toBeTruthy();
   await screen.findByText('Notifications are off in phone settings. Your schedule still works.');
   navigate('Today');
   press('Sunday evening');
@@ -169,8 +181,6 @@ it('applies schedule presets and saves individual overrides', async () => {
   await screen.findByRole('button', { name: 'Create my routine' });
   press('Create my routine');
   fill('Routine name', 'Morning');
-  press('Add step');
-  fill('Step 1 name', 'Rinse');
   press('Every day');
   expect(screen.getByRole('button', { name: 'Sun', selected: true })).toBeTruthy();
   press('Unscheduled');
@@ -181,8 +191,16 @@ it('applies schedule presets and saves individual overrides', async () => {
   expect(screen.getByRole('button', { name: 'Weekdays', selected: false })).toBeTruthy();
   press('Save routine');
   await screen.findByText('Mon, Tue, Thu, Fri · 20:00');
-  press('Edit routine');
+  press('Start: Morning');
   expect(screen.getByRole('button', { name: 'Wed', selected: false })).toBeTruthy();
+  fill('Routine name', ' morning ');
+  press('Close');
+  expect(screen.getByRole('button', { name: 'Start: Morning' })).toBeTruthy();
+  navigate('Routines');
+  press('Create my routine');
+  fill('Routine name', 'MORNING');
+  press('Save routine');
+  expect(screen.getByText('A routine named “MORNING” already exists.')).toBeTruthy();
 });
 
 async function createRecipe() {
@@ -199,35 +217,61 @@ async function createRecipe() {
   await screen.findByRole('button', { name: 'Family recipe' });
 }
 
-it('reuses recipe edits in new uses without changing recorded steps or leaking step notes', async () => {
+it('shares a step by name across routines, copies it as a template and keeps recorded steps as followed', async () => {
   const app = render(<App />);
   await screen.findByRole('button', { name: 'Create my routine' });
   await createRecipe();
   press('Create my routine');
   fill('Routine name', 'Evening plan');
-  press('Add step');
-  fill('Step 1 name', 'Prepare');
-  fill('Step 1 note', 'Evening only');
-  press('Choose recipe for step 1');
-  press('Family recipe');
-  press('Add step');
-  fill('Step 2 name', 'Rinse');
   press(today);
   press('Save routine');
-  await screen.findByText('1. Prepare');
+  await addStep('Prepare', () => {
+    fill('Step note', 'Evening only');
+    press('Family recipe');
+  });
+  await addStep('Rinse');
+  navigate('Today');
+  press('Evening plan');
   press('Complete today');
   await screen.findByText('Completed today');
 
-  navigate('Today');
+  navigate('Routines');
   press('Create my routine');
   fill('Routine name', 'Morning plan');
-  press('Add step');
-  fill('Step 1 name', 'Prepare again');
-  press('Choose recipe for step 1');
-  press('Family recipe');
   press('Save routine');
-  await screen.findByText('Mix gently.');
-  expect(screen.queryByText('Evening only')).toBeNull();
+  fireEvent.press(await screen.findByRole('button', { name: 'Add step' }));
+  fill('Step name', 'prep');
+  press('Existing step Prepare');
+  press('Use this step');
+  await screen.findByRole('button', { name: 'Step 1: Prepare' });
+
+  fireEvent(node(1, 'Prepare'), 'longPress');
+  press('Edit step');
+  expect(screen.getByText('Used in Evening plan and Morning plan. Saving changes it in all of them.')).toBeTruthy();
+  fill('Step note', 'Both routines');
+  press('Save step');
+  await closed('Save step');
+
+  fireEvent.press(await screen.findByRole('button', { name: 'Add step' }));
+  fill('Step name', 'Prepare');
+  press('Existing step Prepare');
+  press('Use as template');
+  expect(screen.getByDisplayValue('Both routines')).toBeTruthy();
+  fill('Step name', ' PREPARE ');
+  press('Save step');
+  expect(screen.getByText('A step named “Prepare” already exists.')).toBeTruthy();
+  fill('Step name', 'Prepare lightly');
+  fill('Step note', 'Morning only');
+  press('Save step');
+  await screen.findByRole('button', { name: 'Step 2: Prepare lightly' });
+
+  press('Insert step before step 1');
+  fill('Step name', 'rinse ');
+  press('Save step');
+  press('Use existing step');
+  await screen.findByRole('button', { name: 'Step 1: Rinse' });
+  expect(node(2, 'Prepare')).toBeTruthy();
+  expect(node(3, 'Prepare lightly')).toBeTruthy();
 
   navigate('Recipes');
   press('Family recipe');
@@ -236,21 +280,17 @@ it('reuses recipe edits in new uses without changing recorded steps or leaking s
   press('Save recipe');
   await screen.findByText('Stir slowly.');
   navigate('Routines');
-  press('Morning plan');
-  expect(screen.getByText('Stir slowly.')).toBeTruthy();
-  press('Back');
   press('Evening plan');
-  press('Edit routine');
-  press('Arrange steps');
-  expect(screen.queryByLabelText('Step 1 note')).toBeNull();
-  expect(screen.getByRole('button', { name: 'Move step 1 up', disabled: true })).toBeTruthy();
-  press('Move step 2 up');
-  press('Edit steps');
-  expect(screen.getByDisplayValue('Evening only')).toBe(screen.getByLabelText('Step 2 note'));
-  press('Save routine');
-  await screen.findByText('1. Rinse');
+  fireEvent(node(2, 'Rinse'), 'longPress');
+  press('Move up');
+  await screen.findByRole('button', { name: 'Step 1: Rinse' });
+  navigate('Today');
+  press('Evening plan');
+  expect(screen.getByText('1. Rinse')).toBeTruthy();
   expect(screen.getByText('2. Prepare')).toBeTruthy();
+  expect(screen.getByText('Both routines')).toBeTruthy();
   expect(screen.getByText('Stir slowly.')).toBeTruthy();
+  expect(screen.queryByText('Morning only')).toBeNull();
 
   app.unmount();
   render(<App />);
@@ -262,6 +302,108 @@ it('reuses recipe edits in new uses without changing recorded steps or leaking s
   expect(screen.getByText('Mix gently.')).toBeTruthy();
   expect(screen.getByText('Evening only')).toBeTruthy();
   expect(screen.queryByText('Stir slowly.')).toBeNull();
+  expect(screen.queryByText('Both routines')).toBeNull();
+});
+
+it('removes steps from one routine, forgets unused ones and deletes a routine without losing its history', async () => {
+  allowPhoneNotifications();
+  render(<App />);
+  await screen.findByRole('button', { name: 'Create my routine' });
+  press('Create my routine');
+  fill('Routine name', 'Night');
+  press(today);
+  fireEvent(screen.getByRole('switch', { name: 'Routine reminder' }), 'valueChange', true);
+  press('Save routine');
+  await addStep('Oil');
+  await addStep('Solo');
+  navigate('Routines');
+  press('Create my routine');
+  fill('Routine name', 'Day');
+  press('Save routine');
+  fireEvent.press(await screen.findByRole('button', { name: 'Add step' }));
+  fill('Step name', 'Oil');
+  press('Existing step Oil');
+  press('Use this step');
+  await screen.findByRole('button', { name: 'Step 1: Oil' });
+
+  navigate('Routines');
+  press('Night');
+  fireEvent(node(2, 'Solo'), 'longPress');
+  press('Remove from routine');
+  await waitFor(() => { if (screen.queryByRole('button', { name: 'Step 2: Solo' })) throw new Error('still there'); });
+  fireEvent(node(1, 'Oil'), 'longPress');
+  expect(screen.getByRole('button', { name: 'Move up', disabled: true })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Move down', disabled: true })).toBeTruthy();
+  press('Close');
+  press('Add step');
+  fill('Step name', 'So');
+  expect(screen.queryByRole('button', { name: 'Existing step Solo' })).toBeNull();
+  press('Close');
+
+  navigate('Today');
+  press('Night');
+  press('Complete today');
+  await screen.findByText('Completed today');
+  const time = new Date();
+  time.setHours(20, 0, 0, 0);
+  act(() => expect(tapPromptAt(time)).toBe(true));
+  press('Edit routine');
+  press('Delete routine');
+  press('Confirm delete routine');
+  await screen.findByText('Routine deleted');
+  expect(screen.queryByRole('button', { name: 'Night' })).toBeNull();
+  expect(tapPromptAt(time)).toBe(false);
+  navigate('Routines');
+  press('Day');
+  expect(node(1, 'Oil')).toBeTruthy();
+  navigate('History');
+  press('Night, Completed');
+  expect(screen.getByText('1. Oil')).toBeTruthy();
+});
+
+it('runs a step timer on the real clock, pauses and skips, with no rest after the last rep', async () => {
+  jest.useFakeTimers();
+  jest.setSystemTime(new Date(2027, 0, 4, 9)); // Monday, local time.
+  render(<App />);
+  await screen.findByRole('button', { name: 'Create my routine' });
+  press('Create my routine');
+  fill('Routine name', 'Mask');
+  press('Mon');
+  press('Save routine');
+  await addStep('Massage', () => {
+    fireEvent(screen.getByRole('switch', { name: 'Timer' }), 'valueChange', true);
+    expect(screen.queryByLabelText('Rest-time (m:ss)')).toBeNull();
+    fill('Reps', '2');
+    fill('On-time (m:ss)', '0:00');
+    press('Save step');
+    expect(screen.getByText('Enter an on-time in m:ss, longer than 0:00.')).toBeTruthy();
+    fill('On-time (m:ss)', '0:30');
+    fill('Rest-time (m:ss)', '0:10');
+  });
+  expect(screen.getByText('2 × 0:30 on, 0:10 rest')).toBeTruthy();
+  navigate('Today');
+  press('Mask');
+  press('Start Massage timer');
+  expect(screen.getByText('Rep 1 of 2 · On · 0:30')).toBeTruthy();
+  act(() => jest.advanceTimersByTime(33_000));
+  expect(screen.getByText('Rep 1 of 2 · Rest · 0:07')).toBeTruthy();
+  press('Pause Massage timer');
+  act(() => jest.advanceTimersByTime(60_000));
+  expect(screen.getByText('Rep 1 of 2 · Rest · 0:07')).toBeTruthy();
+  press('Resume Massage timer');
+  press('Skip Massage timer phase');
+  expect(screen.getByText('Rep 2 of 2 · On · 0:30')).toBeTruthy();
+  // Away from the app: the clock moves on without ticks.
+  act(() => {
+    jest.setSystemTime(Date.now() + 25_000);
+    jest.advanceTimersByTime(250);
+  });
+  expect(screen.getByText('Rep 2 of 2 · On · 0:05')).toBeTruthy();
+  act(() => jest.advanceTimersByTime(5_000));
+  expect(screen.getByText('Timer done')).toBeTruthy();
+  expect(screen.queryByText(/Rest/)).toBeNull();
+  press('Reset Massage timer');
+  expect(screen.getByRole('button', { name: 'Start Massage timer' })).toBeTruthy();
 });
 
 it('shops for only selected ingredients plus manual items and retains purchases after relaunch', async () => {
@@ -325,8 +467,12 @@ it('shows reviewed guidance only after suitability checks and makes substitution
   press('Use reviewed routine');
   await screen.findByRole('button', { name: 'Edit routine' });
   press('Edit routine');
-  fill('Step 1 note', 'My private note');
-  press('Save routine');
+  fireEvent(node(1, 'Fixture step'), 'longPress');
+  press('Edit step');
+  fill('Step note', 'My private note');
+  press('Save step');
+  await closed('Save step');
+  press('Back');
   await screen.findByText('My private note');
   expect(screen.getByText('Reviewed recipe')).toBeTruthy();
   press('Make a personal copy');
@@ -344,6 +490,38 @@ it('shows reviewed guidance only after suitability checks and makes substitution
   expect(screen.queryByText('My substitution')).toBeNull();
 });
 
+it('keeps a reviewed step intact under a free name when it clashes with a personal step', async () => {
+  jest.replaceProperty(reviewedContent, 'reviewedStarter', fixtureStarter);
+  render(<App />);
+  await screen.findByRole('button', { name: 'Create my routine' });
+  press('Create my routine');
+  fill('Routine name', 'Mine');
+  press('Save routine');
+  await addStep('fixture step', () => fill('Step note', 'My way'));
+  navigate('Routines');
+  press('Start from a reviewed routine');
+  press('Yes');
+  press('No');
+  press('No');
+  press('Use reviewed routine');
+  await screen.findByText('Routine added. Fixture step is Fixture step (2) here.');
+  expect(screen.getByText('1. Fixture step (2)')).toBeTruthy();
+  expect(screen.getByText('Reviewed recipe')).toBeTruthy();
+  expect(screen.queryByText('My way')).toBeNull();
+  navigate('Routines');
+  press('Mine');
+  expect(node(1, 'fixture step')).toBeTruthy();
+  navigate('Routines');
+  press('Start from a reviewed routine');
+  press('Yes');
+  press('No');
+  press('No');
+  press('Use reviewed routine');
+  await screen.findByRole('header', { name: 'Reviewed dry-feel fixture (2)' });
+  // Same reviewed step again, so it is reused rather than renamed.
+  expect(screen.getByText('1. Fixture step (2)')).toBeTruthy();
+});
+
 it('opens a closed planner from a routine reminder, keeps recurrence after skipping and replaces obsolete prompts', async () => {
   jest.useFakeTimers();
   jest.setSystemTime(new Date(2027, 0, 4, 9)); // Monday, local time.
@@ -352,13 +530,14 @@ it('opens a closed planner from a routine reminder, keeps recurrence after skipp
   await screen.findByRole('button', { name: 'Create my routine' });
   press('Create my routine');
   fill('Routine name', 'Weekday routine');
-  press('Add step');
-  fill('Step 1 name', 'Apply my usual cream');
   press('Mon');
   press('Tue');
   fireEvent(screen.getByRole('switch', { name: 'Routine reminder' }), 'valueChange', true);
   press('Save routine');
-  await screen.findByText('1. Apply my usual cream');
+  // No step yet, so nothing to remind about.
+  await screen.findByRole('button', { name: 'Add step' });
+  expect(tapPromptAt(new Date(2027, 0, 4, 20))).toBe(false);
+  await addStep('Apply my usual cream');
 
   app.unmount();
   jest.setSystemTime(new Date(2027, 0, 4, 20));
@@ -376,6 +555,7 @@ it('opens a closed planner from a routine reminder, keeps recurrence after skipp
   });
   expect(screen.getByRole('button', { name: 'Complete today' })).toBeTruthy();
   press('Edit routine');
+  press('Start: Weekday routine');
   fill('Routine time (HH:MM)', '21:00');
   press('Save routine');
   await screen.findByText('Mon, Tue · 21:00');
@@ -384,8 +564,9 @@ it('opens a closed planner from a routine reminder, keeps recurrence after skipp
     expect(tapPromptAt(new Date(2027, 0, 5, 21))).toBe(true);
   });
   press('Edit routine');
+  press('Start: Weekday routine');
   fireEvent(screen.getByRole('switch', { name: 'Routine reminder' }), 'valueChange', false);
   press('Save routine');
-  await waitFor(() => expect(screen.queryByRole('button', { name: 'Save routine' })).toBeNull());
+  await closed('Save routine');
   expect(tapPromptAt(new Date(2027, 0, 5, 21))).toBe(false);
 });

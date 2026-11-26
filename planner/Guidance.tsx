@@ -15,7 +15,7 @@ export function approvedStarter(starter: ReviewedStarter | null) {
 }
 
 export const starterSteps = (starter: ReviewedStarter): Occurrence['steps'] => starter.steps.map(({ name, recipe }, i) => ({
-  id: i + 1, name, note: '', recipeId: recipe?.id, recipe,
+  id: `starter:${i}`, name, note: '', recipeId: recipe?.id, recipe,
 }));
 
 export default function Guidance({ starter, saving, create, adopt, preview }: {

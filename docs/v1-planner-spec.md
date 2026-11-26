@@ -16,11 +16,13 @@ Give English-speaking adults in the Netherlands a private planner that works on 
 
 1. As a first-time user, I want to choose “Create my routine” immediately, so that I can plan without registering, taking a selfie, or answering skin questions.
 2. As a user with an established routine, I want to name multiple routines, so that I can distinguish my morning steps from my Sunday evening steps.
-3. As a routine author, I want to add, remove, and reorder step cards, so that the visual sequence matches what I actually do.
+3. As a routine author, I want to build the routine as a chain of steps from a Start node, pulling down to add a step, tapping an arrow to insert one between two others, and long-pressing a step to edit, move, or remove it, so that the visual sequence matches what I actually do.
 4. As a routine author, I want to save a step without a recipe, so that an ordinary action can sit alongside a preparation.
 5. As a recipe keeper, I want to save a personal recipe with its name, ingredients, amounts where known, and instructions, so that I can follow it and select ingredients for shopping.
 6. As a routine author, I want to attach a saved recipe to a step in more than one routine, so that I need not retype the same preparation.
-7. As a user, I want to add my own note to a step, so that a detail specific to Sunday does not change the recipe everywhere else.
+7. As a routine author, I want to reuse a step I already made by its name, or use it as a template for a new step with a different name, so that a shared step is corrected once and a variation stays separate.
+7a. As a routine author, I want editing a step to show which routines use it and to update all of them, so that I know what a change affects.
+7b. As a user, I want to give a step a timer of repeated on-time and rest-time, with no rest after the last rep, so that I can follow timed steps without a separate app.
 8. As a recipe keeper, I want an edit to my personal recipe to appear in future uses across routines, so that I need only make a correction once.
 9. As a returning user, I want a completed occurrence to show the recipe and steps I followed then, so that later edits do not rewrite my history.
 
@@ -33,6 +35,7 @@ Give English-speaking adults in the Netherlands a private planner that works on 
 14. As a user following a routine, I want to see the steps in order with their recipes and notes, so that I can follow them without leaving the routine.
 15. As a user, I want to mark today's occurrence complete or skipped, so that I can record what happened without changing the next occurrence.
 16. As a user whose availability changes, I want to reschedule or turn off a reminder, so that the old notification does not keep firing.
+16a. As a user, I want to delete a routine I no longer follow, so that it stops appearing and reminding me while its past records stay in History.
 
 **Shop and keep records**
 
@@ -53,7 +56,8 @@ Give English-speaking adults in the Netherlands a private planner that works on 
 ## Implementation Decisions
 
 - **Device boundary:** Keep planner data and reminders on the phone. No planner operation depends on a service, login, skin analysis, or external API. Personal recipes and notes are private; do not send their contents to telemetry. Do not promise backup or recovery.
-- **Routine builder:** A routine is a reusable, ordered sequence of step cards, not a branching workflow. Each step can have a recipe and its own note. An ingredient is individually selectable; instructions and notes remain free text. Quantities are descriptive, not a basis for automatic conversions or shopping totals.
+- **Routine builder:** A routine is a reusable, strictly linear sequence of steps, built as a graph from a Start node (the routine's name and schedule), not a branching workflow. A step is shared by its unique name (ignoring case and surrounding spaces): its note, recipe and timer are the same in every routine that uses it, and a routine-specific variation is a template copy under a new name (ADR 0002). Removing a step from a routine keeps it for other routines; a step no routine uses is discarded. Every change saves immediately. A routine without steps is not shown on Today and has no reminder. Routine names are unique.
+- **Timer:** A step's optional timer is a number of reps of on-time and rest-time; the last rep has no rest. It runs in the app on the real clock while following the routine, so it is correct after the app returns from the background, and gives a haptic at each change. It does not notify, keep the screen awake, or mark the step done. An ingredient is individually selectable; instructions and notes remain free text. Quantities are descriptive, not a basis for automatic conversions or shopping totals.
 - **History:** Distinguish the reusable routine from a dated occurrence. Completing or skipping changes only that occurrence. A completed occurrence must remain readable as followed even after a recipe edit or step reorder. The storage mechanism is not prescribed.
 - **Today and reminders:** Keep the schedule independent of notification permission. Request permission when the user enables a reminder, not on first launch. Use the phone’s local notifications. Updating or disabling a reminder replaces or cancels the old one; tapping a routine reminder opens that routine. Skipping one occurrence does not disable recurrence.
 - **Shopping:** Selected ingredients and manually added items go on the same persistent list. Checking off a purchase does not modify the recipe. A shopping reminder uses a chosen time, not the user’s location.
@@ -66,7 +70,10 @@ Give English-speaking adults in the Netherlands a private planner that works on 
 | Acceptance scenario | Observable result |
 |---|---|
 | Fresh install offline; no reviewed content; notifications declined | Personal creation is available immediately. No empty starter, camera prompt, or account wall. A scheduled routine appears in Today. |
-| Create a personal recipe, reuse it in two routines, complete one, then edit the recipe and reorder steps | Future uses show the edit. The completed occurrence still shows the original preparation and order. A note on one step does not appear on the other routine’s step. |
+| Create a personal recipe, reuse it in two routines, complete one, then edit the recipe and reorder steps | Future uses show the edit. The completed occurrence still shows the original preparation and order. |
+| Reuse a step in a second routine by name, edit it, then make a template copy under a new name and edit that | Both routines show the first edit and the edit screen lists both. The copy changes only where it is used. A taken name is refused. |
+| Follow a step with a timer of 2 reps, then background the app mid-rep | Phases run on, rest, on, then done, with no final rest. On return the timer shows the phase the clock has reached. |
+| Delete a routine with a reminder and a completed occurrence | The routine and its reminder are gone; the occurrence remains in History. |
 | Schedule, tap a reminder, skip today, then reschedule or disable | The prompt opens the correct routine. The next scheduled day still exists after skipping. The obsolete reminder does not fire after rescheduling or disabling. |
 | Select one of two ingredients, add a manual item, set a timed shopping reminder, and check an item off offline | Only the selected ingredient and manual item appear. The reminder is available without location access. After relaunch, the checkmark persists and the recipe is unchanged. |
 | Supply an approved starter fixture, then try an excluded profile, an eligible profile, a note, and an ingredient substitution | Exclusion yields no recommendation. An eligible user sees the evidence and safety information. A note leaves the reviewed recipe intact; the substitution creates an unreviewed personal copy. |
@@ -75,7 +82,7 @@ Give English-speaking adults in the Netherlands a private planner that works on 
 
 ## Out of Scope
 
-Skin analysis, before/after verdicts, diagnoses, treatment or efficacy claims, generated recipes, dosha quizzes, and recruiting people to validate an image engine. Also excluded: branching flowcharts, per-step alarms, location-triggered shopping, inventory estimates, public recipe sharing, accounts, and cloud sync. A private photo journal is a possible follow-up, not part of the launch acceptance test; if added, it is a dated visual record for the user to interpret, not a skin assessment.
+Skin analysis, before/after verdicts, diagnoses, treatment or efficacy claims, generated recipes, dosha quizzes, and recruiting people to validate an image engine. Also excluded: branching flowcharts, per-step alarms or timer notifications, location-triggered shopping, inventory estimates, public recipe sharing, accounts, and cloud sync. A private photo journal is a possible follow-up, not part of the launch acceptance test; if added, it is a dated visual record for the user to interpret, not a skin assessment.
 
 ## Further Notes
 

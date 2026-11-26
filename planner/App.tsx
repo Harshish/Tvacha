@@ -7,11 +7,14 @@ import { DisplayFace, displayFamily, serif, usePalette } from './brand';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Guidance, { approvedStarter, starterSteps } from './Guidance';
 import { readPlan, writeOccurrence, writePlan } from './planStorage';
-import { dateKey, days, streak, weekOrder, type Occurrence, type Plan, type Routine } from './planner';
+import StepTimer from './StepTimer';
+import {
+  dateKey, days, nameKey, newStepId, nextRoutineId, stepNamed, streak, timerLabel, weekOrder, type Occurrence, type Plan, type Routine, type Step,
+} from './planner';
 import { RecipeDetails, RecipeEditor } from './Recipes';
 import { syncReminders, watchReminderTaps } from './reminders';
 import { reviewedStarter } from './reviewedContent';
-import RoutineEditor from './RoutineEditor';
+import RoutineGraph, { scheduleLabel, type Apply } from './RoutineGraph';
 import Shopping, { IngredientPicker } from './Shopping';
 import { Button, Card, Copy, Heading, Label, List, ListRow, Meta, Notice, Page, Pill, Row, Section, SectionTitle } from './ui';
 import { EmptyState, HistoryRow, RoutineRow, TimelineItem, Toast } from './Widgets';
@@ -28,28 +31,27 @@ if (!isRunningInExpoGo()) NativeSplash.setOptions({ fade: true, duration: 200 })
 
 type Route = { screen: Tab } | { screen: 'routine' | 'routine-edit'; id: number }
   | { screen: 'recipe' | 'recipe-edit' | 'ingredients'; id: string } | { screen: 'occurrence'; id: number; date: string }
-  | { screen: 'guidance' } | { screen: 'reviewed-copy'; id: number; stepId: number };
+  | { screen: 'guidance' } | { screen: 'reviewed-copy'; id: number; stepId: string };
 const home = { screen: 'today' } as const;
 // Compact app-bar titles on phones.
 const titles: Record<Route['screen'], string> = {
   today: 'Today', routines: 'Routines', recipes: 'Recipes', shopping: 'Shopping', history: 'History', routine: 'Routine',
-  'routine-edit': 'Edit routine', recipe: 'Recipe', 'recipe-edit': 'Edit recipe', ingredients: 'Ingredients',
+  'routine-edit': 'Build routine', recipe: 'Recipe', 'recipe-edit': 'Edit recipe', ingredients: 'Ingredients',
   occurrence: 'Journal record', guidance: 'Reviewed routines', 'reviewed-copy': 'Personal copy',
 };
 const historyKey = (item: Occurrence) => `${item.routineId}:${item.date}`;
 type CommitOptions = { occurrence?: Occurrence; reminders?: 'refresh' | 'enable'; toast?: string };
 const dayLabel = (routine: Routine) => routine.days.length
   ? weekOrder.filter(day => routine.days.includes(day)).map(day => days[day]).join(', ') : 'Not scheduled';
-const scheduleLabel = (routine: Routine) => routine.days.length
-  ? `${weekOrder.filter(day => routine.days.includes(day)).map(day => days[day]).join(', ')} · ${routine.time}`
-  : 'Not scheduled';
 
-function RoutineSteps({ steps, pick, copy }: {
-  steps: Occurrence['steps']; pick?: (id: string) => void; copy?: (stepId: number) => void;
+// `timers` runs step timers: only while following a routine, never in a record.
+function RoutineSteps({ steps, pick, copy, timers }: {
+  steps: Occurrence['steps']; pick?: (id: string) => void; copy?: (stepId: string) => void; timers?: boolean;
 }) {
-  return <View>{steps.map((step, index) => <TimelineItem key={step.id} last={index === steps.length - 1}><Reveal delay={60 + index * 40}><Card>
+  return <View>{steps.map((step, index) => <TimelineItem key={`${index}:${step.id}`} last={index === steps.length - 1}><Reveal delay={60 + index * 40}><Card>
     <Heading size="md">{index + 1}. {step.name}</Heading>
     {!!step.note && <View style={{ gap: 2 }}><Label icon="edit">Your step note</Label><Copy>{step.note}</Copy></View>}
+    {step.timer && (timers ? <StepTimer name={step.name} timer={step.timer} /> : <Meta icon="clock">{timerLabel(step.timer)}</Meta>)}
     {step.recipe ? <RecipeDetails recipe={step.recipe} nested /> : step.recipeId && <Copy muted>Recipe unavailable.</Copy>}
     {(pick && step.recipe && step.recipe.ingredients.length > 0 || copy && step.recipe && 'review' in step.recipe) && <Row>
       {pick && step.recipe && step.recipe.ingredients.length > 0 && <Button label="Select ingredients for shopping" variant="accent"
@@ -172,7 +174,8 @@ function Planner({ onReady }: { onReady: () => void }) {
   const recipe = route.screen === 'ingredients' ? recipeFor(route.id) : route.screen === 'recipe' || route.screen === 'recipe-edit'
     ? plan.recipes.find(item => item.id === route.id) : undefined;
   const personalId = `personal:${plan.recipes.length + 1}`;
-  const createRoutine = () => go({ screen: 'routine-edit', id: plan.routines.length + 1 });
+  const createRoutine = () => go({ screen: 'routine-edit', id: nextRoutineId(plan) });
+  const apply: Apply = (next, { done = () => {}, ...options } = {}) => { void commit(next, done, options); };
   const pick = (id: string) => go({ screen: 'ingredients', id });
   function addShopping(labels: string[], done: () => void) {
     if (!plan) return;
@@ -181,7 +184,10 @@ function Planner({ onReady }: { onReady: () => void }) {
     }))] }, done, { toast: labels.length === 1 ? 'Added to your list' : `${labels.length} items added to your list` });
   }
   const occurrenceFor = (id: number, date: string) => plan.history.find(item => item.routineId === id && item.date === date);
-  const stepsFor = (item: Routine) => item.steps.map(step => ({ ...step, recipe: recipeFor(step.recipeId) }));
+  const stepsFor = (item: Routine) => item.steps.flatMap(id => {
+    const step = plan.steps.find(entry => entry.id === id);
+    return step ? [{ ...step, recipe: recipeFor(step.recipeId) }] : [];
+  });
   function record(item: Routine, status: Occurrence['status']) {
     if (!plan) return;
     const current = new Date();
@@ -194,7 +200,9 @@ function Planner({ onReady }: { onReady: () => void }) {
     void commit({ ...plan, history: [occurrence, ...plan.history] }, () => setNow(current),
       { occurrence, toast: status === 'Completed' ? 'Marked complete for today' : 'Skipped for today' });
   }
-  const scheduled = plan.routines.filter(item => item.days.includes(now.getDay())).sort((a, b) => a.time.localeCompare(b.time));
+  // A routine without steps has nothing to follow yet.
+  const active = plan.routines.filter(item => item.steps.length > 0);
+  const scheduled = active.filter(item => item.days.includes(now.getDay())).sort((a, b) => a.time.localeCompare(b.time));
   const open = (screen: Tab) => navigate(() => [{ screen }], false);
   let body;
   switch (route.screen) {
@@ -208,7 +216,7 @@ function Planner({ onReady }: { onReady: () => void }) {
           : <EmptyState title="No routines yet" color={t.accent} body="Add steps, pick days and a time, and Tvacha records each day." />}</Card>
         : <List>{list.map(item => <RoutineRow key={item.id} routine={item} schedule={dayLabel(item)}
           status={isToday ? occurrenceFor(item.id, dateKey(now))?.status ?? 'Planned' : undefined}
-          onPress={() => go({ screen: 'routine', id: item.id })} />)}</List>;
+          onPress={() => go({ screen: isToday ? 'routine' : 'routine-edit', id: item.id })} />)}</List>;
       const extras = (starter || !plan.routines.length) && <>
         {starter && <Row><Button label="Start from a reviewed routine" variant="accent" icon="book" onPress={() => go({ screen: 'guidance' })} /></Row>}
         {!plan.routines.length && <Notice tone="info">{Platform.OS === 'web'
@@ -217,7 +225,7 @@ function Planner({ onReady }: { onReady: () => void }) {
       </>;
       const done = scheduled.filter(item => occurrenceFor(item.id, dateKey(now))?.status === 'Completed').length;
       body = isToday ? <Journal now={now} schedule={entries} count={scheduled.length} create={createRoutine}
-        createRecipe={() => go({ screen: 'recipe-edit', id: personalId })} open={open} routines={plan.routines} history={plan.history}
+        createRecipe={() => go({ screen: 'recipe-edit', id: personalId })} open={open} routines={active} history={plan.history}
         done={done} total={scheduled.length} streak={streak(plan.history, now)} extras={extras || undefined}
         recipeCount={plan.recipes.length} shoppingCount={plan.shopping.filter(item => !item.checked).length} />
         : <><ChapterTitle title="Routines" hindi="दिनचर्या" eyebrow="Daily practice" color={t.accent} detail="Each routine with its steps, days and time." />
@@ -227,20 +235,17 @@ function Planner({ onReady }: { onReady: () => void }) {
       break;
     }
     case 'routine-edit':
-      body = <RoutineEditor key={route.id} saving={saving} recipes={plan.recipes} reviewed={starterRecipes} routine={routine ?? {
-        id: route.id, name: '', steps: [], days: [], time: '20:00', reminder: false,
-      }} save={(item, ask) => commit({ ...plan, routines: routine
-        ? plan.routines.map(old => old.id === item.id ? item : old) : [...plan.routines, item],
-      }, routine ? back : () => replace({ screen: 'routine', id: item.id }), { reminders: ask ? 'enable' : 'refresh', toast: 'Routine saved' })} />;
+      body = <RoutineGraph key={route.id} id={route.id} plan={plan} reviewed={starterRecipes} saving={saving} apply={apply}
+        removed={() => navigate(current => [current[0]], false)} />;
       break;
     case 'routine': {
       const recorded = routine && occurrenceFor(routine.id, dateKey(now));
-      const nextDay = routine?.days.length && Array.from({ length: 8 }, (_, offset) => {
+      const nextDay = routine?.days.length && routine.steps.length > 0 && Array.from({ length: 8 }, (_, offset) => {
         const date = new Date(now);
         date.setDate(date.getDate() + offset);
         return date;
       }).find(date => routine.days.includes(date.getDay()) && !occurrenceFor(routine.id, dateKey(date)));
-      const due = !recorded && routine?.days.includes(now.getDay());
+      const due = !recorded && !!routine?.steps.length && routine.days.includes(now.getDay());
       body = routine ? <>
         <View style={{ gap: 10 }}>
           <Eyebrow label="Routine" />
@@ -264,7 +269,8 @@ function Planner({ onReady }: { onReady: () => void }) {
           </Row>
         </Card>}
         <SectionTitle label={`${routine.steps.length} ${routine.steps.length === 1 ? 'step' : 'steps'}`} title="Sequence" />
-        <RoutineSteps steps={stepsFor(routine)} pick={pick} copy={stepId => go({ screen: 'reviewed-copy', id: routine.id, stepId })} />
+        {routine.steps.length === 0 && <Copy muted>No steps yet. Edit the routine to add one.</Copy>}
+        <RoutineSteps timers steps={stepsFor(routine)} pick={pick} copy={stepId => go({ screen: 'reviewed-copy', id: routine.id, stepId })} />
         <Row><Button label="Edit routine" icon="edit" disabled={saving} onPress={() => go({ screen: 'routine-edit', id: routine.id })} /></Row>
       </> : <Notice>This routine is no longer available.</Notice>;
       break;
@@ -301,18 +307,39 @@ function Planner({ onReady }: { onReady: () => void }) {
       body = starter ? <Guidance starter={starter} saving={saving} create={createRoutine}
         preview={<RoutineSteps steps={starterSteps(starter)} />}
         adopt={() => {
-          const item: Routine = { id: plan.routines.length + 1, name: starter.name, days: [], time: '20:00', reminder: false,
-            steps: starterSteps(starter).map(({ id, name, note, recipeId }) => ({ id, name, note, recipeId })) };
-          void commit({ ...plan, routines: [...plan.routines, item] }, () => replace({ screen: 'routine', id: item.id }), { toast: 'Routine added' });
+          // Reuse an identical library step; otherwise keep the reviewed step intact under a free name.
+          let steps = plan.steps;
+          const renamed: string[] = [];
+          const ids = starter.steps.map(({ name, recipe }) => {
+            for (let n = 1; ; n++) {
+              const label = n === 1 ? name : `${name} (${n})`;
+              const same = stepNamed(steps, label);
+              if (same && !same.note && !same.timer && same.recipeId === recipe?.id) return same.id;
+              if (same) continue;
+              if (n > 1) renamed.push(`${name} is ${label}`);
+              const step: Step = { id: newStepId(), name: label, note: '', recipeId: recipe?.id };
+              steps = [...steps, step];
+              return step.id;
+            }
+          });
+          let name = starter.name;
+          for (let n = 2; plan.routines.some(item => nameKey(item.name) === nameKey(name)); n++) name = `${starter.name} (${n})`;
+          const item: Routine = { id: nextRoutineId(plan), name, days: [], time: '20:00', reminder: false, steps: ids };
+          void commit({ ...plan, steps, routines: [...plan.routines, item] }, () => replace({ screen: 'routine', id: item.id }),
+            { toast: renamed.length ? `Routine added. ${renamed.join('; ')} here.` : 'Routine added' });
         }} /> : <Notice>No reviewed starter is available.</Notice>;
       break;
     case 'reviewed-copy': {
-      const original = recipeFor(routine?.steps.find(step => step.id === route.stepId)?.recipeId);
-      body = routine && original && 'review' in original ? <RecipeEditor saving={saving} copy
-        recipe={{ id: personalId, name: `${original.name} (personal)`, ingredients: original.ingredients, instructions: original.instructions }}
-        save={item => commit({ ...plan, recipes: [...plan.recipes, item], routines: plan.routines.map(r => r.id !== routine.id ? r : {
-          ...r, steps: r.steps.map(step => step.id === route.stepId ? { ...step, recipeId: item.id } : step),
-        }) }, back, { toast: 'Personal copy saved' })} /> : <Notice>This reviewed recipe is no longer available.</Notice>;
+      const step = routine?.steps.includes(route.stepId) ? plan.steps.find(item => item.id === route.stepId) : undefined;
+      const original = recipeFor(step?.recipeId);
+      const sharedBy = plan.routines.filter(item => step && item.steps.includes(step.id)).map(item => item.name);
+      body = step && original && 'review' in original ? <>
+        {sharedBy.length > 1 && <Notice tone="info">{`The step ${step.name} is used in ${sharedBy.join(', ')}. The copy replaces the reviewed recipe in all of them.`}</Notice>}
+        <RecipeEditor saving={saving} copy
+          recipe={{ id: personalId, name: `${original.name} (personal)`, ingredients: original.ingredients, instructions: original.instructions }}
+          save={item => commit({ ...plan, recipes: [...plan.recipes, item],
+            steps: plan.steps.map(entry => entry.id === step.id ? { ...entry, recipeId: item.id } : entry) }, back, { toast: 'Personal copy saved' })} />
+      </> : <Notice>This reviewed recipe is no longer available.</Notice>;
       break;
     }
     case 'ingredients':
@@ -349,7 +376,7 @@ function Planner({ onReady }: { onReady: () => void }) {
     {!!reminderWarning && <Notice>{reminderWarning}</Notice>}
   </>;
   // Editors keep focus: no tab bar while a form may hold unsaved changes.
-  const editing = route.screen === 'routine-edit' || route.screen === 'recipe-edit';
+  const editing = route.screen === 'recipe-edit' || route.screen === 'routine-edit' && !routine;
   return <Entrance.Provider value={entrance}><Page<Occurrence> bleed={bleed} contentKey={`${route.screen}:${'id' in route ? route.id : ''}:${stack.length}`}
     header={<Masthead active={stack[0].screen as Tab} open={open} back={stack.length > 1 ? back : undefined} saving={saving}
       title={titles[route.screen]} />}

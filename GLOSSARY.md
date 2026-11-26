@@ -4,8 +4,24 @@ Tvacha helps adults choose and follow Ayurvedic cosmetic skincare routines.
 
 ## Language
 
+### Planning
+
 **Routine**:
-A reusable sequence of skincare steps in the order a person plans to follow them. Skipping it today does not change the plan.
+A reusable, strictly linear sequence of steps in the order a person plans to follow them, with its own days and time. Skipping it today does not change the plan.
+
+**Step**:
+A named skincare action that can appear in many routines, or more than once in one. Its name is unique ignoring case and surrounding spaces, and its content (note, recipe, timer) is the same wherever it appears.
+_Avoid_: Node, card, task
+
+**Timer**:
+An optional part of a step: a number of reps, each an on-time followed by a rest-time, except the last rep, which has no rest.
+_Avoid_: Alarm, countdown
+
+**Occurrence**:
+One dated instance of a routine being completed or skipped. It keeps the steps as they were then, so later edits to a step do not rewrite it.
+_Avoid_: Session, log entry
+
+### Recipes and review
 
 **Reviewed recipe**:
 A specific preparation that has safety sign-off for its stated use. The review does not extend to substitutions or changed instructions.

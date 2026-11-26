@@ -1,6 +1,6 @@
 import { Children, createContext, Fragment, useContext, useEffect, useState, type ReactNode } from 'react';
 import {
-  Animated, type FlatListProps, Platform, Pressable, StatusBar, StyleSheet, Switch, Text, TextInput, View,
+  Animated, type FlatListProps, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text, TextInput, View,
   type StyleProp, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,7 +8,7 @@ import { colors, radius, space, tint, usePalette } from './brand';
 import { BotanicalMargins } from './BotanicalMargins';
 import { Icon, type IconName } from './Icons';
 import { IconBadge } from './Ornaments';
-import { driver, usePop, usePressMotion } from './motion';
+import { driver, Entrance, Reveal, useMotionEnabled, usePop, usePressMotion } from './motion';
 
 const ScrollY = createContext<Animated.Value>(new Animated.Value(0));
 export const useScrollY = () => useContext(ScrollY);
@@ -220,7 +220,39 @@ export function SectionTitle({ label, title, action }: { label: string; title: s
   </View>;
 }
 
+// Bottom sheet for short tasks over the current screen. The card rises in; the scrim closes it.
+export function Sheet({ open, title, close, children }: { open: boolean; title: string; close: () => void; children: ReactNode }) {
+  const t = usePalette();
+  const motion = useMotionEnabled();
+  return <Modal transparent visible={open} animationType={motion ? 'fade' : 'none'} onRequestClose={close} statusBarTranslucent>
+    <Entrance.Provider value><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.sheetOverlay}>
+      <Pressable accessible={false} tabIndex={-1} style={[StyleSheet.absoluteFill, { backgroundColor: t.scrim }]} onPress={close} />
+      <Reveal distance={32} style={[styles.sheet, { backgroundColor: t.canvas, boxShadow: t.lift }]}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} accessibilityViewIsModal onAccessibilityEscape={close} style={{ flexShrink: 1 }}>
+          <View aria-hidden style={[styles.sheetHandle, { backgroundColor: t.border }]} />
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.sheetContent}>
+            <View style={styles.sheetHead}>
+              <View style={{ flex: 1 }}><Heading size="md">{title}</Heading></View>
+              <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={close}
+                style={({ pressed }) => [styles.sheetClose, { backgroundColor: pressed ? tint(t.sky, 0.25) : t.fill }]}>
+                <Icon name="close" size={18} strokeWidth={2} />
+              </Pressable>
+            </View>
+            {children}
+          </ScrollView>
+        </SafeAreaView>
+      </Reveal>
+    </KeyboardAvoidingView></Entrance.Provider>
+  </Modal>;
+}
+
 const styles = StyleSheet.create({
+  sheetOverlay: { flex: 1, justifyContent: 'flex-end' },
+  sheet: { maxHeight: '92%', width: '100%', maxWidth: 720, alignSelf: 'center', borderTopLeftRadius: 32, borderTopRightRadius: 32, overflow: 'hidden' },
+  sheetHandle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginTop: 10, opacity: 0.5 },
+  sheetContent: { padding: 20, paddingBottom: 28, gap: 16 },
+  sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  sheetClose: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   content: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 20, paddingTop: space.md, paddingBottom: 112, gap: space.lg },
   wide: { maxWidth: 1100 }, section: { gap: space.lg, marginBottom: space.md },
   bleed: { paddingBottom: 0 },
