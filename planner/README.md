@@ -1,0 +1,30 @@
+# Tvacha offline planner
+
+This Expo app is separate from the Python image benchmark. It has no account, camera, location, or network-dependent planner operations. Release builds include the JavaScript bundle. Recipes, routines, dated records, and shopping items stay on the device; there is no restore feature.
+
+## Build and check
+
+From `planner/`, with Node 22 or newer supported by Expo SDK 58:
+
+```sh
+npm ci
+npm run typecheck
+npm test -- --runInBand
+npx expo run:android --variant release
+# Or, on macOS with Xcode and device signing configured:
+npx expo run:ios --configuration Release --device
+```
+
+Android release builds need the Android 37 SDK and a JDK supported by the generated Gradle project. Follow Expo's native environment setup. The commands build and install on a connected device or supported simulator; do not use a Metro-dependent development build for the offline test. For local development use `npm run android` or `npm run ios` instead.
+
+## Release acceptance on a phone
+
+Reset Tvacha's app data or install fresh. Keep the phone offline for these checks. The UI tests run with simulated storage and notifications; they do not prove native delivery or persistence.
+
+1. **Fresh install:** Today offers **Create my routine** immediately, with no reviewed starter, permission dialog, account wall or camera prompt. Add a routine with a step and today's weekday. Enable its reminder and decline the permission request. Return to Today and open the routine. Relaunch; it is still there.
+2. **Recipes and history:** Create a personal recipe with two ingredients, an amount and instructions. Attach it to a step in two routines. Give one step its own note. Complete a scheduled occurrence with two steps, then edit the shared recipe and reorder the completed routine's steps. Check both routines use the edit, the other step has no note, and History still shows the original order, recipe, and note after relaunch.
+3. **Routine reminders:** Allow notifications in phone settings. Schedule a routine for a near-future time today and another weekday. Background or close Tvacha (do not use Android's **Force stop**). Tap the notification; it should open that routine. Skip today and check the next occurrence. Reschedule a near-future reminder before it fires, verify only the new time fires, then disable a pending reminder and verify it does not fire. Repeat the tap check from a closed app. Android may defer delivery under battery or exact-alarm restrictions; allow for the OS delivery window when checking cancellation.
+4. **Shopping:** Open a recipe and send only one of its two ingredients to Shopping. Add a free-text item. Set a shopping reminder for a near-future time without granting location access, and tap it to open Shopping. Check off an item offline. Relaunch and verify the checkmark, list contents, and unchanged recipe.
+5. **Reviewed QA build:** For a separate QA build, replace the contents of `reviewedContent.ts` with `export { fixtureStarter as reviewedStarter } from './fixtures/reviewedStarter';`. Rebuild and install with fresh data. Choose the starter; answers **Yes / No / Yes** should show no preparation. **Yes / Yes** should direct you to professional care. **Yes / No / No** should show separate traditional use, human evidence, and stop instructions. Adopt the routine, then edit its step note: the recipe remains reviewed. Make a personal copy and change an ingredient: only the personal copy changes and it has no review label. Reopen the starter and verify the original is unchanged. Restore the empty production content module after QA.
+
+`reviewedContent.ts` is empty in production until the specific preparation has verified sources and qualified safety sign-off. Keep reviewed recipe IDs versioned; don't reuse an old ID for a changed preparation. Never ship the fictional QA fixture.

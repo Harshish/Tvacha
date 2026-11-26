@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Tvacha",
+    "slug": "tvacha-planner",
+    "version": "1.0.0",
+    "ios": {
+      "bundleIdentifier": "app.tvacha.planner",
+      "infoPlist": { "RCTAsyncStorageExcludeFromBackup": true }
+    },
+    "android": { "package": "app.tvacha.planner", "allowBackup": false },
+    "plugins": ["expo-notifications"]
+  }
+}

@@ -1,0 +1,247 @@
+/// <reference types="jest" />
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import storage from '@react-native-async-storage/async-storage';
+import App from './App';
+import * as reviewedContent from './reviewedContent';
+import { fixtureStarter } from './fixtures/reviewedStarter';
+import { allowPhoneNotifications, resetPhoneNotifications, tapPromptAt } from './fixtures/phoneNotifications';
+
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('expo-notifications', () => require('./fixtures/phoneNotifications'));
+jest.mock('react-native-safe-area-context', () =>
+  require('react-native-safe-area-context/jest/mock').default);
+
+const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+const fill = (name: string, value: string) => fireEvent.changeText(screen.getByLabelText(name), value);
+const today = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()];
+
+jest.mock('./reviewedContent', () => ({ __esModule: true, reviewedStarter: null }));
+
+beforeEach(async () => { resetPhoneNotifications(); await storage.clear(); });
+afterEach(() => { jest.restoreAllMocks(); jest.useRealTimers(); });
+
+it('starts with personal planning and retains a scheduled routine after notification denial and relaunch', async () => {
+  const app = render(<App />);
+  await screen.findByRole('button', { name: 'Create my routine' });
+  expect(screen.queryByText('Start from a reviewed routine')).toBeNull();
+  press('Create my routine');
+  fill('Routine name', 'Sunday evening');
+  press('Add step');
+  fill('Step 1 name', 'Rinse');
+  press(today);
+  fireEvent(screen.getByRole('switch', { name: 'Routine reminder' }), 'valueChange', true);
+  press('Save routine');
+  await screen.findByText('Notifications are off in phone settings. Your schedule still works.');
+  press('Today');
+  press('Sunday evening');
+  expect(screen.getByText('1. Rinse')).toBeTruthy();
+
+  app.unmount();
+  render(<App />);
+  await screen.findByRole('button', { name: 'Sunday evening' });
+  press('Sunday evening');
+  expect(screen.getByText('1. Rinse')).toBeTruthy();
+});
+
+async function createRecipe() {
+  press('Recipes');
+  press('Create personal recipe');
+  fill('Recipe name', 'Family recipe');
+  press('Add ingredient');
+  fill('Ingredient 1 name', 'Ingredient A');
+  fill('Ingredient 1 amount', 'one spoon');
+  press('Add ingredient');
+  fill('Ingredient 2 name', 'Ingredient B');
+  fill('Instructions', 'Mix gently.');
+  press('Save recipe');
+  await screen.findByRole('button', { name: 'Family recipe' });
+}
+
+it('reuses recipe edits in new uses without changing recorded steps or leaking step notes', async () => {
+  const app = render(<App />);
+  await screen.findByRole('button', { name: 'Create my routine' });
+  await createRecipe();
+  press('Create my routine');
+  fill('Routine name', 'Evening plan');
+  press('Add step');
+  fill('Step 1 name', 'Prepare');
+  fill('Step 1 note', 'Evening only');
+  press('Choose recipe for step 1');
+  press('Family recipe');
+  press('Add step');
+  fill('Step 2 name', 'Rinse');
+  press(today);
+  press('Save routine');
+  await screen.findByText('1. Prepare');
+  press('Complete today');
+  await screen.findByText('Completed today');
+
+  press('Today');
+  press('Create my routine');
+  fill('Routine name', 'Morning plan');
+  press('Add step');
+  fill('Step 1 name', 'Prepare again');
+  press('Choose recipe for step 1');
+  press('Family recipe');
+  press('Save routine');
+  await screen.findByText('Mix gently.');
+  expect(screen.queryByText('Evening only')).toBeNull();
+
+  press('Today');
+  press('Recipes');
+  press('Family recipe');
+  press('Edit personal recipe');
+  fill('Instructions', 'Stir slowly.');
+  press('Save recipe');
+  await screen.findByText('Stir slowly.');
+  press('Today');
+  press('Routines');
+  press('Morning plan');
+  expect(screen.getByText('Stir slowly.')).toBeTruthy();
+  press('Back');
+  press('Evening plan');
+  press('Edit routine');
+  press('Move step 2 up');
+  press('Save routine');
+  await screen.findByText('1. Rinse');
+  expect(screen.getByText('2. Prepare')).toBeTruthy();
+  expect(screen.getByText('Stir slowly.')).toBeTruthy();
+
+  app.unmount();
+  render(<App />);
+  await screen.findByRole('button', { name: 'History' });
+  press('History');
+  press('Evening plan, Completed');
+  expect(screen.getByText('1. Prepare')).toBeTruthy();
+  expect(screen.getByText('2. Rinse')).toBeTruthy();
+  expect(screen.getByText('Mix gently.')).toBeTruthy();
+  expect(screen.getByText('Evening only')).toBeTruthy();
+  expect(screen.queryByText('Stir slowly.')).toBeNull();
+});
+
+it('shops for only selected ingredients plus manual items and retains purchases after relaunch', async () => {
+  const app = render(<App />);
+  await screen.findByRole('button', { name: 'Create my routine' });
+  await createRecipe();
+  press('Family recipe');
+  press('Select ingredients for shopping');
+  fireEvent.press(screen.getByRole('checkbox', { name: 'Ingredient A · one spoon' }));
+  press('Add selected to shopping list');
+  await screen.findByRole('checkbox', { name: 'Ingredient A · one spoon' });
+  expect(screen.queryByRole('checkbox', { name: 'Ingredient B' })).toBeNull();
+  fill('Shopping item', 'Towel');
+  press('Add item');
+  await screen.findByRole('checkbox', { name: 'Towel' });
+  allowPhoneNotifications();
+  press('Set shopping reminder');
+  fill('Shopping date (YYYY-MM-DD)', '2099-01-01');
+  fill('Shopping time (HH:MM)', '10:30');
+  press('Save shopping reminder');
+  await screen.findByText('Shopping reminder: 2099-01-01 · 10:30');
+  await screen.findByRole('button', { name: 'Change shopping reminder' });
+  press('Today');
+  act(() => expect(tapPromptAt(new Date(2099, 0, 1, 10, 30))).toBe(true));
+  expect(screen.getByText('Shopping list')).toBeTruthy();
+  fireEvent.press(screen.getByRole('checkbox', { name: 'Towel' }));
+  await screen.findByRole('checkbox', { name: 'Towel', checked: true });
+
+  app.unmount();
+  render(<App />);
+  await screen.findByRole('button', { name: 'Shopping' });
+  press('Shopping');
+  expect(screen.getByRole('checkbox', { name: 'Towel', checked: true })).toBeTruthy();
+  expect(screen.getByRole('checkbox', { name: 'Ingredient A · one spoon', checked: false })).toBeTruthy();
+  expect(screen.getByText('Shopping reminder: 2099-01-01 · 10:30')).toBeTruthy();
+  press('Recipes');
+  press('Family recipe');
+  expect(screen.getByText('Ingredient B')).toBeTruthy();
+});
+
+it('shows reviewed guidance only after suitability checks and makes substitutions personal', async () => {
+  jest.replaceProperty(reviewedContent, 'reviewedStarter', fixtureStarter);
+  render(<App />);
+  await screen.findByRole('button', { name: 'Start from a reviewed routine' });
+  const start = () => { press('Start from a reviewed routine'); press('Yes'); };
+  start();
+  press('Yes');
+  expect(screen.getByText('No preparation is recommended. Talk with a healthcare professional about your symptoms.')).toBeTruthy();
+  press('Back');
+  start();
+  press('No');
+  press('Yes');
+  expect(screen.getByText('No reviewed preparation fits your answers. You can still make a personal routine.')).toBeTruthy();
+  press('Back');
+  start();
+  press('No');
+  press('No');
+  expect(screen.getByText('Traditional use')).toBeTruthy();
+  expect(screen.getByText('Evidence in humans')).toBeTruthy();
+  expect(screen.getByText('When to stop')).toBeTruthy();
+  press('Use reviewed routine');
+  await screen.findByRole('button', { name: 'Edit routine' });
+  press('Edit routine');
+  fill('Step 1 note', 'My private note');
+  press('Save routine');
+  await screen.findByText('My private note');
+  expect(screen.getByText('Reviewed recipe')).toBeTruthy();
+  press('Make a personal copy');
+  fill('Ingredient 1 name', 'My substitution');
+  press('Save recipe');
+  await screen.findByText('My substitution');
+  expect(screen.getByText('Personal recipe · Not reviewed by Tvacha')).toBeTruthy();
+  expect(screen.queryByText('Evidence in humans')).toBeNull();
+  press('Today');
+  start();
+  press('No');
+  press('No');
+  expect(screen.getByText('Fixture ingredient')).toBeTruthy();
+  expect(screen.queryByText('My private note')).toBeNull();
+  expect(screen.queryByText('My substitution')).toBeNull();
+});
+
+it('opens a closed planner from a routine reminder, keeps recurrence after skipping and replaces obsolete prompts', async () => {
+  jest.useFakeTimers();
+  jest.setSystemTime(new Date(2027, 0, 4, 9)); // Monday, local time.
+  allowPhoneNotifications();
+  const app = render(<App />);
+  await screen.findByRole('button', { name: 'Create my routine' });
+  press('Create my routine');
+  fill('Routine name', 'Weekday routine');
+  press('Add step');
+  fill('Step 1 name', 'Apply my usual cream');
+  press('Mon');
+  press('Tue');
+  fireEvent(screen.getByRole('switch', { name: 'Routine reminder' }), 'valueChange', true);
+  press('Save routine');
+  await screen.findByText('1. Apply my usual cream');
+
+  app.unmount();
+  jest.setSystemTime(new Date(2027, 0, 4, 20));
+  expect(tapPromptAt(new Date())).toBe(true);
+  render(<App />);
+  await screen.findByText('1. Apply my usual cream');
+  press('Skip today');
+  await screen.findByText('Skipped today');
+  expect(screen.getByText('Next occurrence: 2027-01-05 · 20:00')).toBeTruthy();
+
+  act(() => {
+    jest.setSystemTime(new Date(2027, 0, 5, 20));
+    jest.advanceTimersByTime(15_000);
+    expect(tapPromptAt(new Date())).toBe(true);
+  });
+  expect(screen.getByRole('button', { name: 'Complete today' })).toBeTruthy();
+  press('Edit routine');
+  fill('Routine time (HH:MM)', '21:00');
+  press('Save routine');
+  await screen.findByText('Mon, Tue · 21:00');
+  act(() => {
+    expect(tapPromptAt(new Date(2027, 0, 5, 20))).toBe(false);
+    expect(tapPromptAt(new Date(2027, 0, 5, 21))).toBe(true);
+  });
+  press('Edit routine');
+  fireEvent(screen.getByRole('switch', { name: 'Routine reminder' }), 'valueChange', false);
+  press('Save routine');
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Save routine' })).toBeNull());
+  expect(tapPromptAt(new Date(2027, 0, 5, 21))).toBe(false);
+});

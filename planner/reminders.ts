@@ -1,0 +1,74 @@
+import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
+import type { Plan } from './planner';
+
+const prefix = 'tvacha:';
+const channelId = 'planner';
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false,
+  }),
+});
+
+export async function syncReminders(plan: Plan, askPermission: boolean) {
+  const desired = new Map<string, Omit<Notifications.NotificationRequestInput, 'identifier'>>();
+  for (const routine of plan.routines) {
+    if (!routine.reminder) continue;
+    const [hour, minute] = routine.time.split(':').map(Number);
+    for (const day of routine.days) {
+      desired.set(`${prefix}routine:${routine.id}:${day}:${routine.time}`, {
+        content: { title: 'Routine reminder', body: 'Open Tvacha to follow your routine.', data: { routineId: routine.id } },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, channelId, weekday: day + 1, hour, minute },
+      });
+    }
+  }
+  if (plan.shoppingReminder !== undefined && plan.shoppingReminder > Date.now()) {
+    desired.set(`${prefix}shopping:${plan.shoppingReminder}`, {
+      content: { title: 'Shopping reminder', body: 'Your shopping list is ready in Tvacha.' },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, channelId, date: plan.shoppingReminder },
+    });
+  }
+  const pending = (await Notifications.getAllScheduledNotificationsAsync())
+    .filter(({ identifier }) => identifier.startsWith(prefix));
+  for (const { identifier } of pending) {
+    if (!desired.has(identifier)) await Notifications.cancelScheduledNotificationAsync(identifier);
+  }
+  if (desired.size === 0) return '';
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync(channelId, {
+      name: 'Planner reminders', importance: Notifications.AndroidImportance.DEFAULT,
+    });
+  }
+  let permission = await Notifications.getPermissionsAsync();
+  if (askPermission && !permission.granted && permission.canAskAgain) {
+    permission = await Notifications.requestPermissionsAsync();
+  }
+  if (!permission.granted && permission.ios?.status !== Notifications.IosAuthorizationStatus.PROVISIONAL) {
+    return 'Notifications are off in phone settings. Your schedule still works.';
+  }
+  // iOS only retains 64 pending local notifications per app.
+  if (Platform.OS === 'ios' && desired.size > 64) {
+    return 'Too many reminder days for this phone. Turn off another reminder to make room.';
+  }
+  const existing = new Set(pending.map(({ identifier }) => identifier));
+  for (const [identifier, request] of desired) {
+    if (!existing.has(identifier)) await Notifications.scheduleNotificationAsync({ ...request, identifier });
+  }
+  return '';
+}
+
+export function watchReminderTaps(openRoutine: (id: number) => void, openShopping: () => void) {
+  function handle(response: Notifications.NotificationResponse | null) {
+    if (!response) return;
+    const { identifier, content } = response.notification.request;
+    if (!identifier.startsWith(prefix) || response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+    Notifications.clearLastNotificationResponse();
+    const id = content.data?.routineId;
+    if (typeof id === 'number') openRoutine(id);
+    else if (identifier.startsWith(`${prefix}shopping:`)) openShopping();
+  }
+  const subscription = Notifications.addNotificationResponseReceivedListener(handle);
+  handle(Notifications.getLastNotificationResponse());
+  return () => subscription.remove();
+}
