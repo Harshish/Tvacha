@@ -5,7 +5,7 @@
 - A skincare routine planner for English-speaking adults in the Netherlands, including beginners. Users can create routines with reminders, Ayurvedic recipes and personal notes, and keep a shopping list of ingredients. No skin analysis.
 - The first concern for app-provided guidance is self-reported dry feel. The planner itself is not limited to that concern.
 - Show the routine before asking for a photo, an account or reminder permission. The private photo journal is optional and does not interpret results.
-- Explain the traditional source separately from evidence in humans. No dosha quiz. No app-recommended preparation without qualified safety sign-off (see [ADR 0001](adr/0001-routine-first-v1.md)).
+- Explain the traditional source separately from evidence in humans. No dosha quiz. App-recommended preparations come only from published knowledge-base entries; expert sign-off is not required in beta (see [ADR 0004](adr/0004-no-expert-sign-off-for-beta.md)).
 
 ## Planner behavior
 
