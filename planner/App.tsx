@@ -1,25 +1,45 @@
-import { useEffect, useRef, useState } from 'react';
-import { AppState, BackHandler, Platform, StatusBar, View } from 'react-native';
+import { startTransition, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, BackHandler, Platform, View } from 'react-native';
 import { useFonts } from 'expo-font';
-import { DisplayFace, displayFamily, serif } from './brand';
+import { isRunningInExpoGo } from 'expo';
+import * as NativeSplash from 'expo-splash-screen';
+import { DisplayFace, displayFamily, serif, usePalette } from './brand';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Guidance, { approvedStarter, starterSteps } from './Guidance';
 import { readPlan, writeOccurrence, writePlan } from './planStorage';
-import { dateKey, days, weekOrder, type Occurrence, type Plan, type Routine } from './planner';
+import { dateKey, days, streak, weekOrder, type Occurrence, type Plan, type Routine } from './planner';
 import { RecipeDetails, RecipeEditor } from './Recipes';
 import { syncReminders, watchReminderTaps } from './reminders';
 import { reviewedStarter } from './reviewedContent';
 import RoutineEditor from './RoutineEditor';
 import Shopping, { IngredientPicker } from './Shopping';
-import { Button, Card, Copy, Heading, Notice, Page, Row } from './ui';
+import { Button, Card, Copy, Heading, Label, List, ListRow, Meta, Notice, Page, Pill, Row, Section, SectionTitle } from './ui';
+import { EmptyState, HistoryRow, RoutineRow, TimelineItem, Toast } from './Widgets';
+import { Entrance, Reveal } from './motion';
+import { BrandSplash, LogoLoader } from './LogoMotion';
 
-import { ChapterTitle, Journal, Masthead, type Tab } from './Journal';
-import { MotionProvider, Reveal } from './motion';
+import { ChapterTitle, Eyebrow, Journal } from './Journal';
+import { Masthead, TabBar, useWideNavigation, type Tab } from './Navigation';
+import { ThemeProvider } from './Theme';
+import { MotionProvider } from './motion';
+// Keep the native bindu up until BrandSplash has drawn its first frame over it.
+void NativeSplash.preventAutoHideAsync().catch(() => {});
+if (!isRunningInExpoGo()) NativeSplash.setOptions({ fade: true, duration: 200 });
+
 type Route = { screen: Tab } | { screen: 'routine' | 'routine-edit'; id: number }
   | { screen: 'recipe' | 'recipe-edit' | 'ingredients'; id: string } | { screen: 'occurrence'; id: number; date: string }
   | { screen: 'guidance' } | { screen: 'reviewed-copy'; id: number; stepId: number };
-const home: Route = { screen: 'today' };
-type CommitOptions = { occurrence?: Occurrence; reminders?: 'refresh' | 'enable' };
+const home = { screen: 'today' } as const;
+// Compact app-bar titles on phones.
+const titles: Record<Route['screen'], string> = {
+  today: 'Today', routines: 'Routines', recipes: 'Recipes', shopping: 'Shopping', history: 'History', routine: 'Routine',
+  'routine-edit': 'Edit routine', recipe: 'Recipe', 'recipe-edit': 'Edit recipe', ingredients: 'Ingredients',
+  occurrence: 'Journal record', guidance: 'Reviewed routines', 'reviewed-copy': 'Personal copy',
+};
+const historyKey = (item: Occurrence) => `${item.routineId}:${item.date}`;
+type CommitOptions = { occurrence?: Occurrence; reminders?: 'refresh' | 'enable'; toast?: string };
+const dayLabel = (routine: Routine) => routine.days.length
+  ? weekOrder.filter(day => routine.days.includes(day)).map(day => days[day]).join(', ') : 'Not scheduled';
 const scheduleLabel = (routine: Routine) => routine.days.length
   ? `${weekOrder.filter(day => routine.days.includes(day)).map(day => days[day]).join(', ')} · ${routine.time}`
   : 'Not scheduled';
@@ -27,17 +47,19 @@ const scheduleLabel = (routine: Routine) => routine.days.length
 function RoutineSteps({ steps, pick, copy }: {
   steps: Occurrence['steps']; pick?: (id: string) => void; copy?: (stepId: number) => void;
 }) {
-  return <>{steps.map((step, index) => <Card key={step.id}>
-    <Heading>{index + 1}. {step.name}</Heading>
-    {step.recipe ? <RecipeDetails recipe={step.recipe} /> : step.recipeId && <Copy>Recipe unavailable.</Copy>}
-    {pick && step.recipe && step.recipe.ingredients.length > 0 && <Button label="Select ingredients for shopping"
-      onPress={() => { if (step.recipe) pick(step.recipe.id); }} />}
-    {!!step.note && <><Copy>Your step note</Copy><Copy>{step.note}</Copy></>}
-    {copy && step.recipe && 'review' in step.recipe && <Button label="Make a personal copy" onPress={() => copy(step.id)} />}
-  </Card>)}</>;
+  return <View>{steps.map((step, index) => <TimelineItem key={step.id} last={index === steps.length - 1}><Reveal delay={60 + index * 40}><Card>
+    <Heading size="md">{index + 1}. {step.name}</Heading>
+    {!!step.note && <View style={{ gap: 2 }}><Label icon="edit">Your step note</Label><Copy>{step.note}</Copy></View>}
+    {step.recipe ? <RecipeDetails recipe={step.recipe} nested /> : step.recipeId && <Copy muted>Recipe unavailable.</Copy>}
+    {(pick && step.recipe && step.recipe.ingredients.length > 0 || copy && step.recipe && 'review' in step.recipe) && <Row>
+      {pick && step.recipe && step.recipe.ingredients.length > 0 && <Button label="Select ingredients for shopping" variant="accent"
+        onPress={() => { if (step.recipe) pick(step.recipe.id); }} />}
+      {copy && step.recipe && 'review' in step.recipe && <Button label="Make a personal copy" icon="edit" onPress={() => copy(step.id)} />}
+    </Row>}
+  </Card></Reveal></TimelineItem>)}</View>;
 }
 
-function Planner() {
+function Planner({ onReady }: { onReady: () => void }) {
   const [plan, setPlan] = useState<Plan>();
   const saved = useRef<Plan>(undefined);
   const [stack, setStack] = useState<Route[]>([home]);
@@ -47,10 +69,27 @@ function Planner() {
   const [saveError, setSaveError] = useState('');
   const [reminderWarning, setReminderWarning] = useState('');
   const reminderQueue = useRef(Promise.resolve());
+  const [toast, setToast] = useState<{ text: string; id: number }>();
+  const t = usePalette();
+  const wideNav = useWideNavigation();
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(undefined), 2400);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  const opened = !!plan || !!saveError;
+  useEffect(() => { if (opened) onReady(); }, [opened]);
   const route = stack[stack.length - 1];
-  const go = (next: Route) => setStack(current => [...current, next]);
+  const records = plan?.history;
+  const history = useMemo(() => route.screen === 'history' && records ? [...records].sort((a, b) => b.date.localeCompare(a.date)) : [],
+    [route.screen, records]);
+  // Navigation renders the next screen as a transition, so press feedback, the tab pill and haptics land first.
+  // Only pushed screens play their entrance; tab switches and Back show the screen at rest.
+  const [entrance, setEntrance] = useState(true);
+  const navigate = (update: (current: Route[]) => Route[], rise: boolean) => startTransition(() => { setEntrance(rise); setStack(update); });
+  const go = (next: Route) => navigate(current => [...current, next], true);
   const replace = (next: Route) => setStack(current => [...current.slice(0, -1), next]);
-  const back = () => setStack(current => current.length > 1 ? current.slice(0, -1) : current);
+  const back = () => navigate(current => current.length > 1 ? current.slice(0, -1) : current, false);
 
   function refreshReminders(next: Plan, askPermission = false) {
     reminderQueue.current = reminderQueue.current.then(async () => {
@@ -73,7 +112,11 @@ function Planner() {
     }).catch(() => {
       if (active) setSaveError('Could not open your saved plan. Reopen Tvacha to retry. No data was changed.');
     });
-    const timer = setInterval(() => setNow(new Date()), 15_000);
+    const timer = setInterval(() => {
+      const next = new Date();
+      const reminder = saved.current?.shoppingReminder;
+      setNow(prev => dateKey(prev) !== dateKey(next) || (reminder !== undefined && +prev < reminder && +next >= reminder) ? next : prev);
+    }, 15_000);
     const state = AppState.addEventListener('change', status => {
       if (status !== 'active') return;
       setNow(new Date());
@@ -86,37 +129,41 @@ function Planner() {
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
       if (writing.current) return true;
-      if (stack.length === 1) return false;
+      // Android convention: back from another tab returns to Today before leaving the app.
+      if (stack.length === 1) { if (stack[0].screen === 'today') return false; setStack([home]); return true; }
       back();
       return true;
     });
     return () => listener.remove();
-  }, [stack.length]);
+  }, [stack]);
 
-  async function commit(next: Plan, done: () => void, { occurrence, reminders }: CommitOptions = {}) {
+  // No try/finally here: the React Compiler can't yet lower `finally`, and it would skip this whole component.
+  async function commit(next: Plan, done: () => void, options: CommitOptions = {}) {
     if (writing.current) return;
     writing.current = true;
     setSaving(true);
     setSaveError('');
-    try {
-      const written = await (occurrence ? writeOccurrence(occurrence) : writePlan(next));
-      if (!written) {
-        setSaveError('This change is too large to save. Your previous plan is unchanged.');
-        return;
-      }
-      saved.current = next;
-      setPlan(next);
-      if (reminders) await refreshReminders(next, reminders === 'enable');
-      done();
-    } catch {
-      setSaveError('Could not save. Your previous plan is unchanged. Try again.');
-    } finally {
-      writing.current = false;
-      setSaving(false);
-    }
+    const error = await persist(next, done, options).catch(() => 'Could not save. Your previous plan is unchanged. Try again.');
+    writing.current = false;
+    setSaving(false);
+    if (error) setSaveError(error);
   }
 
-  if (!plan) return <Page><Heading>Tvacha</Heading>{saveError ? <Notice>{saveError}</Notice> : <Copy>Opening your plan…</Copy>}</Page>;
+  // Resolves to an error message when nothing was written.
+  async function persist(next: Plan, done: () => void, { occurrence, reminders, toast: message }: CommitOptions) {
+    const written = await (occurrence ? writeOccurrence(occurrence) : writePlan(next));
+    if (!written) return 'This change is too large to save. Your previous plan is unchanged.';
+    saved.current = next;
+    setPlan(next);
+    if (reminders) await refreshReminders(next, reminders === 'enable');
+    done();
+    if (message) setToast({ text: message, id: Date.now() });
+    return undefined;
+  }
+
+  if (!plan) return <Page><Heading>Tvacha</Heading>{saveError ? <Notice>{saveError}</Notice>
+    : <View style={{ alignItems: 'center', gap: 16, paddingVertical: 48 }}><LogoLoader size={89} label="Opening your plan" />
+      <Copy muted>Opening your plan…</Copy></View>}</Page>;
   const starter = approvedStarter(reviewedStarter);
   const starterRecipes = starter?.steps.flatMap(step => step.recipe ? [step.recipe] : []) ?? [];
   const recipeFor = (id?: string) => plan.recipes.find(item => item.id === id) ?? starterRecipes.find(item => item.id === id);
@@ -131,7 +178,7 @@ function Planner() {
     if (!plan) return;
     void commit({ ...plan, shopping: [...plan.shopping, ...labels.map((label, i) => ({
       id: plan.shopping.length + i + 1, label, checked: false,
-    }))] }, done);
+    }))] }, done, { toast: labels.length === 1 ? 'Added to your list' : `${labels.length} items added to your list` });
   }
   const occurrenceFor = (id: number, date: string) => plan.history.find(item => item.routineId === id && item.date === date);
   const stepsFor = (item: Routine) => item.steps.map(step => ({ ...step, recipe: recipeFor(step.recipeId) }));
@@ -144,32 +191,39 @@ function Planner() {
       return;
     }
     const occurrence: Occurrence = { routineId: item.id, date, time: item.time, name: item.name, status, steps: stepsFor(item) };
-    void commit({ ...plan, history: [occurrence, ...plan.history] }, () => setNow(current), { occurrence });
+    void commit({ ...plan, history: [occurrence, ...plan.history] }, () => setNow(current),
+      { occurrence, toast: status === 'Completed' ? 'Marked complete for today' : 'Skipped for today' });
   }
   const scheduled = plan.routines.filter(item => item.days.includes(now.getDay())).sort((a, b) => a.time.localeCompare(b.time));
-  const open = (screen: Tab) => setStack([{ screen }]);
+  const open = (screen: Tab) => navigate(() => [{ screen }], false);
   let body;
   switch (route.screen) {
     case 'today':
     case 'routines': {
       const list = route.screen === 'today' ? scheduled : plan.routines;
-      const entries = <>
-        {list.length === 0 && <Copy>{route.screen === 'today' ? 'No routines scheduled for today.' : 'No routines yet.'}</Copy>}
-        {list.map(item => <Card key={item.id}>
-          <Button label={item.name} onPress={() => go({ screen: 'routine', id: item.id })} />
-          <Copy>{scheduleLabel(item)}</Copy>
-          {route.screen === 'today' && <Copy>{occurrenceFor(item.id, dateKey(now))?.status ?? 'Planned for today'}</Copy>}
-        </Card>)}
-      </>;
-      body = <>
-        {route.screen === 'today' ? <Journal now={now} schedule={entries} create={createRoutine} open={open}
-          recipeCount={plan.recipes.length} shoppingCount={plan.shopping.filter(item => !item.checked).length} />
-          : <><ChapterTitle title="Routines" folio="02" />{entries}<Button label="Create my routine" primary="add" onPress={createRoutine} /></>}
-        {starter && <Button label="Start from a reviewed routine" onPress={() => go({ screen: 'guidance' })} />}
-        {!plan.routines.length && <Copy>{Platform.OS === 'web'
+      const isToday = route.screen === 'today';
+      const entries = list.length === 0
+        ? <Card>{isToday
+          ? <EmptyState title="Nothing scheduled today" body="Routines scheduled for this weekday appear here." />
+          : <EmptyState title="No routines yet" color={t.accent} body="Add steps, pick days and a time, and Tvacha records each day." />}</Card>
+        : <List>{list.map(item => <RoutineRow key={item.id} routine={item} schedule={dayLabel(item)}
+          status={isToday ? occurrenceFor(item.id, dateKey(now))?.status ?? 'Planned' : undefined}
+          onPress={() => go({ screen: 'routine', id: item.id })} />)}</List>;
+      const extras = (starter || !plan.routines.length) && <>
+        {starter && <Row><Button label="Start from a reviewed routine" variant="accent" icon="book" onPress={() => go({ screen: 'guidance' })} /></Row>}
+        {!plan.routines.length && <Notice tone="info">{Platform.OS === 'web'
           ? 'Saved only in this browser. Clearing site data can permanently erase your plan and recipes.'
-          : 'Saved only on this phone. Clearing app data or losing this phone can permanently erase your plan and recipes.'}</Copy>}
+          : 'Saved only on this phone. Clearing app data or losing this phone can permanently erase your plan and recipes.'}</Notice>}
       </>;
+      const done = scheduled.filter(item => occurrenceFor(item.id, dateKey(now))?.status === 'Completed').length;
+      body = isToday ? <Journal now={now} schedule={entries} count={scheduled.length} create={createRoutine}
+        createRecipe={() => go({ screen: 'recipe-edit', id: personalId })} open={open} routines={plan.routines} history={plan.history}
+        done={done} total={scheduled.length} streak={streak(plan.history, now)} extras={extras || undefined}
+        recipeCount={plan.recipes.length} shoppingCount={plan.shopping.filter(item => !item.checked).length} />
+        : <><ChapterTitle title="Routines" hindi="दिनचर्या" eyebrow="Daily practice" color={t.accent} detail="Each routine with its steps, days and time." />
+          <Reveal delay={80}>{entries}</Reveal>
+          <Row><Button label="Create my routine" primary="add" onPress={createRoutine} /></Row>
+          {extras}</>;
       break;
     }
     case 'routine-edit':
@@ -177,7 +231,7 @@ function Planner() {
         id: route.id, name: '', steps: [], days: [], time: '20:00', reminder: false,
       }} save={(item, ask) => commit({ ...plan, routines: routine
         ? plan.routines.map(old => old.id === item.id ? item : old) : [...plan.routines, item],
-      }, routine ? back : () => replace({ screen: 'routine', id: item.id }), { reminders: ask ? 'enable' : 'refresh' })} />;
+      }, routine ? back : () => replace({ screen: 'routine', id: item.id }), { reminders: ask ? 'enable' : 'refresh', toast: 'Routine saved' })} />;
       break;
     case 'routine': {
       const recorded = routine && occurrenceFor(routine.id, dateKey(now));
@@ -186,42 +240,62 @@ function Planner() {
         date.setDate(date.getDate() + offset);
         return date;
       }).find(date => routine.days.includes(date.getDay()) && !occurrenceFor(routine.id, dateKey(date)));
+      const due = !recorded && routine?.days.includes(now.getDay());
       body = routine ? <>
-        <Heading>{routine.name}</Heading>
-        <Copy>{scheduleLabel(routine)}</Copy>
-        {!!nextDay && <Copy>Next occurrence: {dateKey(nextDay)} · {routine.time}</Copy>}
-        {recorded && <Card><Copy>{recorded.status} today</Copy>
-          <Button label="View today's record" onPress={() => go({ screen: 'occurrence', id: routine.id, date: recorded.date })} />
+        <View style={{ gap: 10 }}>
+          <Eyebrow label="Routine" />
+          <Reveal delay={50}><Heading size="xl">{routine.name}</Heading></Reveal>
+          <Row>
+            <Meta icon="calendar">{scheduleLabel(routine)}</Meta>
+            {routine.reminder && <Pill tone="planned" icon="bell" label="Reminder on" />}
+          </Row>
+          {!!nextDay && <Meta icon="clock">Next occurrence: {dateKey(nextDay)} · {routine.time}</Meta>}
+        </View>
+        {recorded && <Card style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <Pill tone={recorded.status === 'Completed' ? 'done' : 'skipped'} icon={recorded.status === 'Completed' ? 'check' : 'skip'} label="Today" />
+          <View style={{ flex: 1, minWidth: 140 }}><Copy>{recorded.status} today</Copy></View>
+          <Button label="View today's record" variant="accent" onPress={() => go({ screen: 'occurrence', id: routine.id, date: recorded.date })} />
         </Card>}
+        {due && <Card style={{ gap: 12 }}>
+          <Label icon="today">Due today</Label>
+          <Row>
+            <Button label="Complete today" icon="check" variant="solid" disabled={saving} onPress={() => record(routine, 'Completed')} />
+            <Button label="Skip today" icon="skip" disabled={saving} onPress={() => record(routine, 'Skipped')} />
+          </Row>
+        </Card>}
+        <SectionTitle label={`${routine.steps.length} ${routine.steps.length === 1 ? 'step' : 'steps'}`} title="Sequence" />
         <RoutineSteps steps={stepsFor(routine)} pick={pick} copy={stepId => go({ screen: 'reviewed-copy', id: routine.id, stepId })} />
-        {!recorded && routine.days.includes(now.getDay()) && <Row>
-          <Button label="Complete today" disabled={saving} onPress={() => record(routine, 'Completed')} />
-          <Button label="Skip today" disabled={saving} onPress={() => record(routine, 'Skipped')} />
-        </Row>}
-        <Button label="Edit routine" disabled={saving} onPress={() => go({ screen: 'routine-edit', id: routine.id })} />
+        <Row><Button label="Edit routine" icon="edit" disabled={saving} onPress={() => go({ screen: 'routine-edit', id: routine.id })} /></Row>
       </> : <Notice>This routine is no longer available.</Notice>;
       break;
     }
     case 'recipes':
-      body = <><ChapterTitle title="Recipes" folio="03" />
-        {plan.recipes.length === 0 && <Copy>No personal recipes yet.</Copy>}
-        {plan.recipes.map(item => <Button key={item.id} label={item.name} onPress={() => go({ screen: 'recipe', id: item.id })} />)}
-        <Button label="Create personal recipe" onPress={() => go({ screen: 'recipe-edit', id: personalId })} />
-        <Button label="Create my routine" onPress={createRoutine} />
+      body = <><ChapterTitle title="Recipes" hindi="विधियाँ" eyebrow="Preparations" color={t.sage} detail="Personal preparations you can attach to any routine step." />
+        <Reveal delay={80}>{plan.recipes.length === 0
+          ? <Card><EmptyState title="No personal recipes yet" sprig="amla" color={t.sage} body="Save a preparation once and reuse it in any routine." /></Card>
+          : <List>{plan.recipes.map(item => <ListRow key={item.id} icon="recipes" color={t.sage} title={item.name}
+            detail={`${item.ingredients.length} ${item.ingredients.length === 1 ? 'ingredient' : 'ingredients'} · Personal`}
+            onPress={() => go({ screen: 'recipe', id: item.id })} />)}</List>}</Reveal>
+        <Row>
+          <Button label="Create personal recipe" primary="add" onPress={() => go({ screen: 'recipe-edit', id: personalId })} />
+          <Button label="Create my routine" icon="routines" onPress={createRoutine} />
+        </Row>
       </>;
       break;
     case 'recipe':
       body = recipe ? <>
         <RecipeDetails recipe={recipe} />
-        {recipe.ingredients.length > 0 && <Button label="Select ingredients for shopping" onPress={() => pick(recipe.id)} />}
-        <Button label="Edit personal recipe" onPress={() => go({ screen: 'recipe-edit', id: recipe.id })} />
+        <Row>
+          {recipe.ingredients.length > 0 && <Button label="Select ingredients for shopping" variant="accent" onPress={() => pick(recipe.id)} />}
+          <Button label="Edit personal recipe" icon="edit" onPress={() => go({ screen: 'recipe-edit', id: recipe.id })} />
+        </Row>
       </> : <Notice>This recipe is no longer available.</Notice>;
       break;
     case 'recipe-edit':
       body = <RecipeEditor key={route.id} recipe={recipe ?? { id: route.id, name: '', ingredients: [], instructions: '' }}
         saving={saving} save={item => commit({ ...plan, recipes: recipe
           ? plan.recipes.map(old => old.id === item.id ? item : old) : [...plan.recipes, item],
-        }, back)} />;
+        }, back, { toast: 'Recipe saved' })} />;
       break;
     case 'guidance':
       body = starter ? <Guidance starter={starter} saving={saving} create={createRoutine}
@@ -229,7 +303,7 @@ function Planner() {
         adopt={() => {
           const item: Routine = { id: plan.routines.length + 1, name: starter.name, days: [], time: '20:00', reminder: false,
             steps: starterSteps(starter).map(({ id, name, note, recipeId }) => ({ id, name, note, recipeId })) };
-          void commit({ ...plan, routines: [...plan.routines, item] }, () => replace({ screen: 'routine', id: item.id }));
+          void commit({ ...plan, routines: [...plan.routines, item] }, () => replace({ screen: 'routine', id: item.id }), { toast: 'Routine added' });
         }} /> : <Notice>No reviewed starter is available.</Notice>;
       break;
     case 'reviewed-copy': {
@@ -238,7 +312,7 @@ function Planner() {
         recipe={{ id: personalId, name: `${original.name} (personal)`, ingredients: original.ingredients, instructions: original.instructions }}
         save={item => commit({ ...plan, recipes: [...plan.recipes, item], routines: plan.routines.map(r => r.id !== routine.id ? r : {
           ...r, steps: r.steps.map(step => step.id === route.stepId ? { ...step, recipeId: item.id } : step),
-        }) }, back)} /> : <Notice>This reviewed recipe is no longer available.</Notice>;
+        }) }, back, { toast: 'Personal copy saved' })} /> : <Notice>This reviewed recipe is no longer available.</Notice>;
       break;
     }
     case 'ingredients':
@@ -251,36 +325,52 @@ function Planner() {
         check={id => commit({ ...plan, shopping: plan.shopping.map(item => item.id === id ? { ...item, checked: !item.checked } : item) }, () => {})}
         setReminder={(date, done) => commit({ ...plan, shoppingReminder: date }, done, {
           reminders: date !== undefined && (plan.shoppingReminder ?? 0) <= Date.now() ? 'enable' : 'refresh',
+          toast: date === undefined ? 'Shopping reminder off' : 'Shopping reminder set',
         })} />;
       break;
     case 'history':
-      body = <><ChapterTitle title="History" folio="05" />
-        {plan.history.length === 0 && <Copy>Completed and skipped occurrences will appear here.</Copy>}
-        {[...plan.history].sort((a, b) => b.date.localeCompare(a.date)).map(item => <Card key={`${item.routineId}:${item.date}`}>
-          <Copy>{item.date} · {item.time}</Copy>
-          <Button label={`${item.name}, ${item.status}`} onPress={() => go({ screen: 'occurrence', id: item.routineId, date: item.date })} />
-        </Card>)}
+      body = <><ChapterTitle title="History" hindi="इतिहास" eyebrow="Journal" color={t.sand} detail="Each day you completed or skipped a routine." />
+        {plan.history.length === 0 && <Card><EmptyState title="No history yet" sprig="turmeric" color={t.sand}
+          body="Completed and skipped occurrences will appear here." /></Card>}
       </>;
       break;
     case 'occurrence': {
       const item = occurrenceFor(route.id, route.date);
-      body = item ? <><Heading>{item.name}</Heading><Copy>{item.date} · {item.time} · {item.status}</Copy>
+      body = item ? <><View style={{ gap: 10 }}><Eyebrow label="Journal record" /><Heading size="xl">{item.name}</Heading>
+        <Row><Meta icon="calendar">{item.date} · {item.time}</Meta>
+          <Pill tone={item.status === 'Completed' ? 'done' : 'skipped'} icon={item.status === 'Completed' ? 'check' : 'skip'} label={item.status} /></Row></View>
         <RoutineSteps steps={item.steps} />
       </> : <Notice>This occurrence is no longer available.</Notice>;
     }
   }
-  return <Page wide={stack.length === 1} key={`${route.screen}:${'id' in route ? route.id : ''}`}>
-    <StatusBar barStyle="dark-content" />
-    <Masthead active={stack.length === 1 ? route.screen as Tab : undefined} open={open} back={back} saving={saving} />
+  const bleed = route.screen === 'today';
+  const notices = (saveError || reminderWarning) && <>
     {!!saveError && <Notice>{saveError}</Notice>}
     {!!reminderWarning && <Notice>{reminderWarning}</Notice>}
-    <Reveal><View style={{ gap: 18 }}>{body}</View></Reveal>
-  </Page>;
+  </>;
+  // Editors keep focus: no tab bar while a form may hold unsaved changes.
+  const editing = route.screen === 'routine-edit' || route.screen === 'recipe-edit';
+  return <Entrance.Provider value={entrance}><Page<Occurrence> bleed={bleed} contentKey={`${route.screen}:${'id' in route ? route.id : ''}:${stack.length}`}
+    header={<Masthead active={stack[0].screen as Tab} open={open} back={stack.length > 1 ? back : undefined} saving={saving}
+      title={titles[route.screen]} />}
+    footer={!wideNav && !editing && <TabBar active={stack[0].screen as Tab} open={open} disabled={saving} />}
+    overlay={<Toast message={toast?.text ?? ''} />}
+    list={route.screen === 'history' ? { data: history, keyExtractor: historyKey, renderItem: ({ item, index }) =>
+      <HistoryRow item={item} first={index === 0} last={index === history.length - 1}
+        onPress={() => go({ screen: 'occurrence', id: item.routineId, date: item.date })} /> } : undefined}>
+    {bleed ? <>{notices && <Section style={{ paddingTop: 8 }}>{notices}</Section>}{body}</>
+      : <View style={{ gap: 20 }}>{notices}{body}</View>}
+  </Page></Entrance.Provider>;
 }
 
 export default function App() {
-  const [loaded] = useFonts({ [displayFamily]: require('./assets/brand/fonts/TiroDevanagariSanskrit-Regular.ttf') });
+  const [loaded, fontError] = useFonts({ [displayFamily]: require('./assets/brand/fonts/TiroDevanagariSanskrit-Regular.ttf') });
+  const [opened, setOpened] = useState(false);
+  const [splash, setSplash] = useState(true);
   return <SafeAreaProvider><DisplayFace.Provider value={loaded ? displayFamily : serif}>
-    <MotionProvider><Planner /></MotionProvider>
+    <ThemeProvider><MotionProvider><View style={{ flex: 1 }}>
+      <Planner onReady={() => setOpened(true)} />
+      {splash && <BrandSplash ready={opened && (loaded || !!fontError)} onDone={() => setSplash(false)} />}
+    </View></MotionProvider></ThemeProvider>
   </DisplayFace.Provider></SafeAreaProvider>;
 }

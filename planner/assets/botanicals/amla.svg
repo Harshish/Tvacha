@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="104 190 106 96">
+  <title>Amla</title>
+  <defs>
+    <g id="berry" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="none" d="M0-28C9-33 25-26 29-15C38 0 30 19 18 25C7 32-9 30-20 23C-34 14-37-4-29-17C-24-29-10-32 0-28Z" />
+      <g fill="none" stroke-width="1.15">
+        <path d="M-2-26C-26-23-35 5-18 23M0-25C-17-12-15 15-4 27M2-25C11-15 16 12 7 27M4-26C25-20 31 4 18 22M-29 5l4 8m-5-4 4 8m5 1 6 5m24-2 4-5m0 6 4-7" />
+        <path d="M-6-28l4 3 4-1 5-4m-6 4q-3-8 1-12" />
+      </g>
+    </g>
+  </defs>
+  <g stroke="#234386" stroke-width="1.8">
+    <use xlink:href="#berry" transform="translate(139 231) rotate(-18) scale(.83)" />
+    <use xlink:href="#berry" transform="translate(169 247) rotate(14)" />
+  </g>
+</svg>

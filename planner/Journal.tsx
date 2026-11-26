@@ -1,80 +1,172 @@
-import { useContext, type ReactNode } from 'react';
-import { Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { colors, DisplayFace, midnight, navy, paper, white } from './brand';
-import { Reveal } from './motion';
-import { Button, Heading, Label, Row } from './ui';
+import type { ReactNode } from 'react';
+import { Animated, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { tint, useDisplayFace, usePalette } from './brand';
+import { Icon } from './Icons';
+import { Reveal, usePressMotion } from './motion';
+import type { Tab } from './Navigation';
+import { Blob, IconBadge, Wave } from './Ornaments';
+import type { Occurrence, Routine } from './planner';
+import { Card, Copy, Heading, Section } from './ui';
+import { ProgressRing, QuickAction, WeekStrip } from './Widgets';
 
-export const tabs = { today: 'Today', routines: 'Routines', recipes: 'Recipes', shopping: 'Shopping', history: 'History' } as const;
-export type Tab = keyof typeof tabs;
+const journalDate = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+const greeting = (hour: number) => hour >= 5 && hour < 12 ? ['सुप्रभात', 'Good morning'] : hour >= 12 && hour < 17 ? ['नमस्ते', 'Good afternoon']
+  : hour >= 17 && hour < 21 ? ['शुभ संध्या', 'Good evening'] : ['शुभ रात्रि', 'Good night'];
+const white = '#ffffff';
 
-export function Masthead({ active, back, open, saving }: { active?: Tab; back: () => void; open: (tab: Tab) => void; saving: boolean }) {
-  return <View style={s.header}>
-    <Image accessible accessibilityRole="image" accessibilityLabel="Tvacha" resizeMode="contain"
-      source={require('./assets/brand/tvacha-logo.png')} style={{ width: 164, height: 40 }} />
-    <View style={s.nav}>{active ? (Object.keys(tabs) as Tab[]).map(tab => <Button key={tab} label={tabs[tab]} nav
-      selected={active === tab} disabled={saving} onPress={() => open(tab)} />) : <>
-      <Button label="Back" nav disabled={saving} onPress={back} /><Button nav label="Today" disabled={saving} onPress={() => open('today')} /></>}</View>
+// Small two-part eyebrow: an optional Hindi word, then an English label.
+export function Eyebrow({ hindi, label }: { hindi?: string; label: string }) {
+  const t = usePalette();
+  const fontFamily = useDisplayFace();
+  return <View style={s.eyebrow}>
+    {hindi && <Text accessibilityLanguage="hi" style={[s.hindi, { fontFamily, color: t.accentText }]}>{hindi}</Text>}
+    <Text style={[s.eyebrowText, { color: t.muted }]}>{label}</Text>
   </View>;
 }
 
-const botanicalStudy = require('./assets/botanical-study.png');
-
-export function ChapterTitle({ title, folio }: { title: string; folio: string }) {
-  const fontFamily = useContext(DisplayFace);
-  return <View style={s.chapter}><View style={{ flex: 1, gap: 6 }}><Text style={s.kicker}>FIELD NOTES　/　{folio}</Text>
-    <Text accessibilityRole="header" style={{ fontFamily, fontSize: 34, color: paper }}>{title}</Text></View>
-    <Image accessible={false} source={botanicalStudy} resizeMode="contain" style={{ width: '30%', maxWidth: 180, height: 90 }} />
+// Page title with a colour splash bleeding off the right edge.
+export function ChapterTitle({ title, hindi, eyebrow, detail, color }: { title: string; hindi?: string; eyebrow: string; detail?: string; color?: string }) {
+  const t = usePalette();
+  return <View style={s.chapter}>
+    <Blob color={color ?? t.gold} size={220} variant={2} opacity={t.dark ? 0.18 : 0.5} style={{ right: -110, top: -70 }} />
+    <Blob color={t.sage} size={90} variant={1} opacity={t.dark ? 0.16 : 0.45} style={{ right: 70, top: 60 }} />
+    <Eyebrow hindi={hindi} label={eyebrow} />
+    <Reveal delay={50}><Heading size="xl">{title}</Heading></Reveal>
+    {detail && <Copy muted>{detail}</Copy>}
   </View>;
 }
 
-export function Journal({ now, schedule, create, open, recipeCount, shoppingCount }: {
-  now: Date; schedule: ReactNode; create: () => void; open: (tab: Tab) => void; recipeCount: number; shoppingCount: number;
+export function Journal({ now, schedule, count, create, createRecipe, open, recipeCount, shoppingCount, routines, history, done, total, streak, extras }: {
+  now: Date; schedule: ReactNode; count: number; create: () => void; createRecipe: () => void; open: (tab: Tab) => void;
+  recipeCount: number; shoppingCount: number; routines: Routine[]; history: Occurrence[]; done: number; total: number; streak: number; extras?: ReactNode;
 }) {
-  const wide = useWindowDimensions().width >= 760;
-  const fontFamily = useContext(DisplayFace);
+  const { width, fontScale } = useWindowDimensions();
+  const wide = width / fontScale >= 760;
+  const t = usePalette();
+  const [hindi, hello] = greeting(now.getHours());
+  const summary = !total ? 'Nothing scheduled' : done >= total ? 'All done for today' : `${total - done} left today`;
   return <>
-    <View style={[s.hero, wide && [s.horizontal, { padding: 36 }]]}>
-      <View style={[s.intro, wide && { flex: 1 }]}>
-        <Row><Text style={{ fontFamily, fontSize: 23, color: paper }}>त्वच्</Text><Text style={s.kicker}>SKIN　/　THE SKINCARE PLANNER</Text></Row>
-        <Text accessibilityRole="header" style={[s.title, { fontFamily }, wide && { fontSize: 86, lineHeight: 100 }]}>The daily{'\n'}ritual.</Text>
-        <Text style={s.heroCopy}>Your skincare routines, recipes, and little reminders in one place.</Text>
-        <Row><Button label="Create my routine" onPress={create} /></Row>
-      </View>
-      <View style={[s.plate, wide && { flex: 1 }]}><Reveal delay={70}>
-        <Image accessible={false} resizeMode="contain" source={botanicalStudy}
-          style={{ width: '100%', height: wide ? 288 : 176 }} />
-      </Reveal><Text style={s.caption}>I. TULSI　 ·　 II. AMLA　 ·　 III. TURMERIC</Text></View>
+    <View style={s.clip}>
+      <Blob color={t.gold} size={wide ? 420 : 300} opacity={t.dark ? 0.16 : 0.55} style={{ right: wide ? -60 : -130, top: wide ? -120 : -90 }} />
+      <Blob color={t.sage} size={wide ? 160 : 110} variant={1} opacity={t.dark ? 0.16 : 0.55} style={{ right: wide ? 340 : 120, top: wide ? -40 : -50 }} />
+      <Section style={[s.hero, wide && s.heroWide]}>
+        <View style={[s.intro, wide && { flex: 1.1 }]}>
+          <Eyebrow hindi={hindi} label={hello} />
+          <Reveal delay={50}><Text accessibilityRole="header" style={[s.title, wide && s.titleWide, { color: t.ink }]}>The daily ritual.</Text></Reveal>
+          <Copy muted>{journalDate.format(now)}</Copy>
+          <Reveal delay={110} style={s.actions}>
+            <QuickAction solid icon="plus" label="Routine" accessibilityLabel="Create my routine" onPress={create} />
+            <QuickAction icon="recipes" label="Recipe" accessibilityLabel="Create personal recipe" onPress={createRecipe} />
+            <QuickAction icon="shopping" label="Shopping" accessibilityLabel="Add shopping item" onPress={() => open('shopping')} />
+            <QuickAction icon="history" label="History" accessibilityLabel="Journal history" onPress={() => open('history')} />
+          </Reveal>
+        </View>
+        <Reveal delay={140} style={wide && { flex: 1 }}>
+          <Card style={{ gap: 18 }}>
+            <View style={s.progress}>
+              <ProgressRing done={done} total={total} />
+              <View style={{ flex: 1, gap: 4, minWidth: 140 }}>
+                <Text style={[s.overline, { color: t.muted }]}>Today</Text>
+                <Heading size="md">{summary}</Heading>
+                <View style={s.streak}>
+                  <Icon name="sparkle" size={14} color={t.accentText} />
+                  <Copy small muted>{streak ? `${streak}-day streak` : 'Complete a routine to start a streak'}</Copy>
+                </View>
+              </View>
+            </View>
+            <View style={[s.rule, { backgroundColor: t.line }]} />
+            <WeekStrip routines={routines} history={history} now={now} />
+            <View aria-hidden style={s.legend}>
+              <Legend color={t.sage} text="Done" />
+              <Legend ring={t.border} text="Planned" />
+              <Legend color={tint(t.sand, 0.7)} text="Skipped" />
+            </View>
+          </Card>
+        </Reveal>
+      </Section>
     </View>
-    <View style={[s.sections, wide && s.horizontal]}>
-      <View style={[s.panel, wide && { flex: 1.35 }]}><Label>01　/　Agenda</Label><Heading>Today's schedule</Heading>
-        <Text style={[s.dateline, { fontFamily }]}>{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</Text>
-        <View style={s.entries}>{schedule}</View>
-      </View>
-      <View style={[s.panel, wide && { flex: 1 }]}><Label>02　/　Collection</Label><Heading>Your notebook</Heading>
-        <IndexLink title="Recipe box" detail={`${recipeCount} personal ${recipeCount === 1 ? 'recipe' : 'recipes'}`} onPress={() => open('recipes')} />
-        <IndexLink title="Shopping list" detail={`${shoppingCount} left to pick up`} onPress={() => open('shopping')} />
-      </View>
+
+    <Wave color={t.band} />
+    <View style={[s.clip, { backgroundColor: t.band }]}>
+      <Blob color={t.gold} size={180} variant={1} opacity={0.9} style={{ right: -70, bottom: -90 }} />
+      <Section style={s.band}>
+        <View style={s.bandHead}>
+          <Heading size="lg" color={white}>Today's schedule</Heading>
+          <View style={s.count}><Text style={s.countText}>{count} planned</Text></View>
+        </View>
+        <Reveal delay={180}>{schedule}</Reveal>
+      </Section>
+    </View>
+    <Wave color={t.band} flip />
+
+    {extras && <Section style={s.extras}>{extras}</Section>}
+
+    <Wave color={t.deep} />
+    <View style={[s.clip, { backgroundColor: t.deep }]}>
+      <Blob color={t.sage} size={150} variant={2} opacity={t.dark ? 0.2 : 0.35} style={{ right: -50, top: -60 }} />
+      <Section style={s.notebook}>
+        <Heading size="lg" color={white}>Your notebook</Heading>
+        <View style={s.tiles}>
+          <NotebookTile icon="recipes" title="Recipe box" detail={`${recipeCount} personal ${recipeCount === 1 ? 'recipe' : 'recipes'}`} onPress={() => open('recipes')} />
+          <NotebookTile icon="shopping" title="Shopping list" detail={`${shoppingCount} left to pick up`} onPress={() => open('shopping')} />
+        </View>
+      </Section>
     </View>
   </>;
 }
-function IndexLink({ title, detail, onPress }: { title: string; detail: string; onPress: () => void }) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress}
-    style={({ pressed }) => [s.link, pressed && { opacity: 0.7 }]}><View style={{ flex: 1 }}>
-      <Text style={s.linkTitle}>{title}</Text><Text style={s.detail}>{detail}</Text></View><Text style={s.arrow}>↗</Text></Pressable>;
+
+function NotebookTile({ icon, title, detail, onPress }: { icon: 'recipes' | 'shopping'; title: string; detail: string; onPress: () => void }) {
+  const t = usePalette();
+  const { scale, ...events } = usePressMotion(0.97);
+  return <Animated.View style={{ flex: 1, minWidth: 150, transform: [{ scale }] }}>
+    <Pressable {...events} accessibilityRole="button" accessibilityLabel={title} onPress={onPress}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [s.tile, { backgroundColor: pressed || hovered ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.09)' }]}>
+      <IconBadge icon={icon} color={icon === 'recipes' ? t.sage : t.sky} />
+      <View style={{ gap: 2 }}>
+        <Text style={s.tileTitle}>{title}</Text>
+        <Text style={s.tileDetail}>{detail}</Text>
+      </View>
+      <View style={s.tileGo}><Icon name="arrow" size={16} color={white} /></View>
+    </Pressable>
+  </Animated.View>;
 }
+
+function Legend({ color, ring, text }: { color?: string; ring?: string; text: string }) {
+  const t = usePalette();
+  return <View style={s.legendItem}>
+    <View style={[s.key, color ? { backgroundColor: color } : { borderWidth: 1.5, borderStyle: 'dashed', borderColor: ring }]} />
+    <Text style={[s.legendText, { color: t.muted }]}>{text}</Text>
+  </View>;
+}
+
 const s = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12,
-    paddingBottom: 16, borderBottomWidth: 1, borderColor: navy },
-  nav: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: white, padding: 3, borderWidth: 1, borderColor: '#d5d7df', borderRadius: 26, maxWidth: '100%' },
-  chapter: { flexDirection: 'row', alignItems: 'center', backgroundColor: midnight, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8 },
-  hero: { alignItems: 'stretch', padding: 20, gap: 16, backgroundColor: midnight, borderRadius: 8 },
-  kicker: { fontSize: 12, lineHeight: 18, fontWeight: '600', letterSpacing: 1.4, color: paper },
-  heroCopy: { color: paper, fontSize: 16, lineHeight: 24, maxWidth: 350 }, horizontal: { flexDirection: 'row' },
-  intro: { gap: 16, justifyContent: 'center' }, title: { color: paper, letterSpacing: -1, fontSize: 60, lineHeight: 72 },
-  plate: { justifyContent: 'center' }, caption: { fontSize: 11, lineHeight: 18, letterSpacing: 1.3, color: paper, textAlign: 'center' },
-  sections: { gap: 16 }, panel: { gap: 8, borderRadius: 8, borderTopWidth: 2, borderColor: navy, backgroundColor: white, padding: 20 },
-  dateline: { color: navy, fontSize: 16 }, entries: { borderTopWidth: 1, borderColor: '#dadce0', marginTop: 8, paddingTop: 16, gap: 8 },
-  link: { flexDirection: 'row', gap: 12, alignItems: 'center', borderTopWidth: 1, borderColor: '#dadce0', paddingVertical: 10 },
-  linkTitle: { color: navy, fontSize: 19, fontWeight: '600' }, detail: { color: '#50596d', marginTop: 4, fontSize: 14 },
-  arrow: { borderWidth: 1, borderColor: colors['burnt-orange'], color: navy, width: 32, height: 32, borderRadius: 16, textAlign: 'center', lineHeight: 29, fontSize: 18 },
+  clip: { overflow: 'hidden' },
+  eyebrow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  hindi: { fontSize: 16, lineHeight: 26 },
+  eyebrowText: { fontSize: 13, lineHeight: 18, fontWeight: '600', letterSpacing: 0.2 },
+  chapter: { gap: 6, paddingTop: 8, paddingBottom: 4 },
+  hero: { paddingTop: 12, paddingBottom: 28, gap: 24 },
+  heroWide: { flexDirection: 'row', alignItems: 'center', paddingTop: 40, paddingBottom: 56, gap: 40 },
+  intro: { gap: 10 },
+  title: { fontSize: 44, lineHeight: 48, fontWeight: '800', letterSpacing: -1.6 },
+  titleWide: { fontSize: 72, lineHeight: 76, letterSpacing: -2.8 },
+  actions: { flexDirection: 'row', gap: 4, marginTop: 14, flexWrap: 'wrap' },
+  progress: { flexDirection: 'row', alignItems: 'center', gap: 18, flexWrap: 'wrap' },
+  overline: { fontSize: 13, fontWeight: '600' },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  rule: { height: StyleSheet.hairlineWidth * 2 },
+  legend: { flexDirection: 'row', gap: 16, justifyContent: 'center', flexWrap: 'wrap' },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  key: { width: 10, height: 10, borderRadius: 5 }, legendText: { fontSize: 12 },
+  band: { paddingTop: 8, paddingBottom: 20, gap: 18 },
+  bandHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' },
+  count: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.92)' },
+  countText: { fontSize: 13, fontWeight: '700', color: '#234386' },
+  extras: { paddingVertical: 24 },
+  notebook: { paddingTop: 8, paddingBottom: 120, gap: 18 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  tile: { borderRadius: 24, padding: 18, gap: 14, minHeight: 156 },
+  tileTitle: { fontSize: 17, lineHeight: 22, fontWeight: '700', color: white },
+  tileDetail: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.8)' },
+  tileGo: { position: 'absolute', right: 16, top: 18, width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.5)', alignItems: 'center', justifyContent: 'center' },
 });

@@ -1,8 +1,9 @@
 /// <reference types="jest" />
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import storage from '@react-native-async-storage/async-storage';
+import { AccessibilityInfo, Animated, useColorScheme } from 'react-native';
 import App from './App';
-import { colors } from './brand';
+import { colors, dark, light } from './brand';
 import * as reviewedContent from './reviewedContent';
 import { fixtureStarter } from './fixtures/reviewedStarter';
 import { allowPhoneNotifications, resetPhoneNotifications, tapPromptAt } from './fixtures/phoneNotifications';
@@ -14,13 +15,14 @@ jest.mock('react-native-safe-area-context', () =>
   require('react-native-safe-area-context/jest/mock').default);
 
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+const navigate = (name: string) => fireEvent.press(screen.getByRole('tab', { name }));
 const fill = (name: string, value: string) => fireEvent.changeText(screen.getByLabelText(name), value);
 const today = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()];
 
 jest.mock('./reviewedContent', () => ({ __esModule: true, reviewedStarter: null }));
 
 beforeEach(async () => { resetPhoneNotifications(); await storage.clear(); });
-afterEach(() => { jest.restoreAllMocks(); jest.useRealTimers(); });
+afterEach(() => { jest.mocked(useColorScheme).mockReturnValue('light'); jest.restoreAllMocks(); jest.useRealTimers(); });
 
 it('starts with personal planning and retains a scheduled routine after notification denial and relaunch', async () => {
   const app = render(<App />);
@@ -34,7 +36,7 @@ it('starts with personal planning and retains a scheduled routine after notifica
   fireEvent(screen.getByRole('switch', { name: 'Routine reminder' }), 'valueChange', true);
   press('Save routine');
   await screen.findByText('Notifications are off in phone settings. Your schedule still works.');
-  press('Today');
+  navigate('Today');
   press('Sunday evening');
   expect(screen.getByText('1. Rinse')).toBeTruthy();
 
@@ -50,6 +52,100 @@ it('keeps native brand colors in sync with the local reference', () => {
   for (const [name, value] of Object.entries(colors)) expect(value).toBe(source[name].$value);
 });
 
+it.each([['light', light], ['dark', dark]] as const)('uses the %s palette and collapses navigation after selection', async (scheme, palette) => {
+  jest.mocked(useColorScheme).mockReturnValue(scheme);
+  render(<App />);
+  const title = await screen.findByText(/The daily/);
+  expect(title).toHaveStyle({ color: palette.ink });
+  // Phones get a bottom tab bar, not a web menu.
+  expect(screen.queryByRole('button', { name: 'Navigation menu' })).toBeNull();
+  expect(screen.getByRole('tab', { name: 'Today', selected: true })).toBeTruthy();
+  navigate('History');
+  expect(screen.getByRole('header', { name: 'History' })).toHaveStyle({ color: palette.ink });
+  expect(screen.getByRole('tab', { name: 'History', selected: true })).toBeTruthy();
+  expect(screen.getByRole('tab', { name: 'Today', selected: false })).toBeTruthy();
+});
+
+it('keeps titles and navigation available without entrance animations under reduced motion', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  const timing = jest.spyOn(Animated, 'timing');
+  render(<App />);
+  await screen.findByRole('header', { name: 'The daily ritual.' });
+  navigate('Recipes');
+  expect(screen.getByRole('header', { name: 'Recipes' })).toBeTruthy();
+  expect(timing).not.toHaveBeenCalled();
+});
+
+it('lifts the brand splash once the plan opens, without movement under reduced motion', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  const timing = jest.spyOn(Animated, 'timing');
+  render(<App />);
+  await screen.findByRole('header', { name: 'The daily ritual.' });
+  // Splash and masthead both carry the logo until the splash leaves.
+  await act(() => new Promise<void>(resolve => setTimeout(resolve, 100)));
+  expect(screen.getAllByRole('image', { name: 'Tvacha' })).toHaveLength(1);
+  expect(timing).not.toHaveBeenCalled();
+});
+
+it('plays the splash intro and fades it out when motion is allowed', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+  render(<App />);
+  await screen.findByRole('header', { name: 'The daily ritual.' });
+  expect(screen.getAllByRole('image', { name: 'Tvacha' })).toHaveLength(2);
+  // Intro (~1.26 s), then the 280 ms fade. Separate acts so React flushes the intro's end before the fade timer starts.
+  const wait = (ms: number) => act(() => new Promise<void>(resolve => setTimeout(resolve, ms)));
+  await wait(1500);
+  expect(screen.getAllByRole('image', { name: 'Tvacha' })).toHaveLength(2);
+  await wait(500);
+  expect(screen.getAllByRole('image', { name: 'Tvacha' })).toHaveLength(1);
+});
+
+it('remembers a manual theme and can return to the system appearance', async () => {
+  jest.mocked(useColorScheme).mockReturnValue('dark');
+  const app = render(<App />);
+  await screen.findByRole('tab', { name: 'Today' });
+  press('Appearance');
+  press('Light theme');
+  press('Close appearance');
+  expect(screen.getByText('The daily ritual.')).toHaveStyle({ color: light.ink });
+  app.unmount();
+  render(<App />);
+  await waitFor(() => expect(screen.getByText('The daily ritual.')).toHaveStyle({ color: light.ink }));
+  press('Appearance');
+  press('System theme');
+  press('Close appearance');
+  expect(screen.getByText('The daily ritual.')).toHaveStyle({ color: dark.ink });
+});
+
+it('hides the tab bar in editors so a draft cannot be left by accident', async () => {
+  render(<App />);
+  await screen.findByRole('tab', { name: 'Today' });
+  navigate('Recipes');
+  press('Create personal recipe');
+  fill('Recipe name', 'Evening notes');
+  expect(screen.queryByRole('tablist')).toBeNull();
+  expect(screen.queryByRole('tab', { name: 'History' })).toBeNull();
+  expect(screen.getByDisplayValue('Evening notes')).toBeTruthy();
+  press('Back');
+  expect(screen.getByRole('tab', { name: 'Recipes', selected: true })).toBeTruthy();
+});
+
+it('returns a tab to its root when it is tapped again', async () => {
+  render(<App />);
+  await screen.findByRole('tab', { name: 'Today' });
+  navigate('Recipes');
+  press('Create personal recipe');
+  fill('Recipe name', 'Tap test');
+  press('Save recipe');
+  // Saving returns to the list; open the recipe to get a pushed detail screen.
+  await screen.findByRole('button', { name: 'Tap test' });
+  press('Tap test');
+  expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
+  navigate('Recipes');
+  expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+  expect(screen.getByRole('header', { name: 'Recipes' })).toBeTruthy();
+});
+
 it('opens notebook shortcuts and counts only unchecked shopping items', async () => {
   render(<App />);
   await screen.findByRole('button', { name: 'Shopping list' });
@@ -57,12 +153,12 @@ it('opens notebook shortcuts and counts only unchecked shopping items', async ()
   fill('Shopping item', 'Towel');
   press('Add item');
   await screen.findByRole('checkbox', { name: 'Towel' });
-  press('Today');
+  navigate('Today');
   expect(screen.getByText('1 left to pick up')).toBeTruthy();
   press('Shopping list');
   fireEvent.press(screen.getByRole('checkbox', { name: 'Towel' }));
   await screen.findByRole('checkbox', { name: 'Towel', checked: true });
-  press('Today');
+  navigate('Today');
   expect(screen.getByText('0 left to pick up')).toBeTruthy();
   press('Recipe box');
   expect(screen.getByRole('button', { name: 'Create personal recipe' })).toBeTruthy();
@@ -90,7 +186,7 @@ it('applies schedule presets and saves individual overrides', async () => {
 });
 
 async function createRecipe() {
-  press('Recipes');
+  navigate('Recipes');
   press('Create personal recipe');
   fill('Recipe name', 'Family recipe');
   press('Add ingredient');
@@ -122,7 +218,7 @@ it('reuses recipe edits in new uses without changing recorded steps or leaking s
   press('Complete today');
   await screen.findByText('Completed today');
 
-  press('Today');
+  navigate('Today');
   press('Create my routine');
   fill('Routine name', 'Morning plan');
   press('Add step');
@@ -133,15 +229,13 @@ it('reuses recipe edits in new uses without changing recorded steps or leaking s
   await screen.findByText('Mix gently.');
   expect(screen.queryByText('Evening only')).toBeNull();
 
-  press('Today');
-  press('Recipes');
+  navigate('Recipes');
   press('Family recipe');
   press('Edit personal recipe');
   fill('Instructions', 'Stir slowly.');
   press('Save recipe');
   await screen.findByText('Stir slowly.');
-  press('Today');
-  press('Routines');
+  navigate('Routines');
   press('Morning plan');
   expect(screen.getByText('Stir slowly.')).toBeTruthy();
   press('Back');
@@ -160,8 +254,8 @@ it('reuses recipe edits in new uses without changing recorded steps or leaking s
 
   app.unmount();
   render(<App />);
-  await screen.findByRole('button', { name: 'History' });
-  press('History');
+  await screen.findByRole('tab', { name: 'Today' });
+  navigate('History');
   press('Evening plan, Completed');
   expect(screen.getByText('1. Prepare')).toBeTruthy();
   expect(screen.getByText('2. Rinse')).toBeTruthy();
@@ -190,7 +284,7 @@ it('shops for only selected ingredients plus manual items and retains purchases 
   press('Save shopping reminder');
   await screen.findByText('Shopping reminder: 2099-01-01 · 10:30');
   await screen.findByRole('button', { name: 'Change shopping reminder' });
-  press('Today');
+  navigate('Today');
   act(() => expect(tapPromptAt(new Date(2099, 0, 1, 10, 30))).toBe(true));
   expect(screen.getByText('Shopping list')).toBeTruthy();
   fireEvent.press(screen.getByRole('checkbox', { name: 'Towel' }));
@@ -198,12 +292,12 @@ it('shops for only selected ingredients plus manual items and retains purchases 
 
   app.unmount();
   render(<App />);
-  await screen.findByRole('button', { name: 'Shopping' });
-  press('Shopping');
+  await screen.findByRole('tab', { name: 'Today' });
+  navigate('Shopping');
   expect(screen.getByRole('checkbox', { name: 'Towel', checked: true })).toBeTruthy();
   expect(screen.getByRole('checkbox', { name: 'Ingredient A · one spoon', checked: false })).toBeTruthy();
   expect(screen.getByText('Shopping reminder: 2099-01-01 · 10:30')).toBeTruthy();
-  press('Recipes');
+  navigate('Recipes');
   press('Family recipe');
   expect(screen.getByText('Ingredient B')).toBeTruthy();
 });
@@ -241,7 +335,7 @@ it('shows reviewed guidance only after suitability checks and makes substitution
   await screen.findByText('My substitution');
   expect(screen.getByText('Personal recipe · Not reviewed by Tvacha')).toBeTruthy();
   expect(screen.queryByText('Evidence in humans')).toBeNull();
-  press('Today');
+  navigate('Today');
   start();
   press('No');
   press('No');

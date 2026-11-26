@@ -31,3 +31,13 @@ export const dateKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMont
 export const timeKey = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 export const ingredientLabel = ({ name, amount }: Ingredient) => amount ? `${name} · ${amount}` : name;
 export const emptyPlan: Plan = { routines: [], recipes: [], history: [], shopping: [] };
+
+// Consecutive days with at least one completed routine, counting back from today (or yesterday if today has none yet).
+export function streak(history: Occurrence[], now: Date) {
+  const done = new Set(history.filter(item => item.status === 'Completed').map(item => item.date));
+  const day = new Date(now);
+  if (!done.has(dateKey(day))) day.setDate(day.getDate() - 1);
+  let count = 0;
+  while (done.has(dateKey(day))) { count++; day.setDate(day.getDate() - 1); }
+  return count;
+}

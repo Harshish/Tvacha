@@ -1,6 +1,10 @@
 import { useState, type ReactNode } from 'react';
+import { View } from 'react-native';
+import { tint, usePalette } from './brand';
+import { Eyebrow } from './Journal';
+import { Reveal } from './motion';
 import type { Occurrence, ReviewedStarter } from './planner';
-import { Button, Card, Copy, Heading, Notice, Row } from './ui';
+import { Button, Card, Copy, Heading, Label, Notice, Row } from './ui';
 
 export function approvedStarter(starter: ReviewedStarter | null) {
   if (!starter?.approved || !starter.name.trim() || !starter.sourceVerification.trim() || !starter.safetySignOff.trim() ||
@@ -19,6 +23,9 @@ export default function Guidance({ starter, saving, create, adopt, preview }: {
 }) {
   const [stage, setStage] = useState<'dry' | 'concerns' | 'exclusions' | 'preview' | 'no-fit' | 'care'>('dry');
   const [index, setIndex] = useState(0);
+  const t = usePalette();
+  const total = 2 + starter.exclusions.length;
+  const position = stage === 'dry' ? 0 : stage === 'concerns' ? 1 : stage === 'exclusions' ? 2 + index : total;
   const question = stage === 'dry' ? 'Are you looking for cosmetic guidance for dry-feeling skin?'
     : stage === 'concerns' ? 'Do you have symptoms you are concerned about, beyond dry feel alone?'
       : stage === 'exclusions' ? starter.exclusions[index] : undefined;
@@ -34,22 +41,34 @@ export default function Guidance({ starter, saving, create, adopt, preview }: {
   }
 
   return <>
-    <Heading>Reviewed routine</Heading>
-    {question !== undefined && <Card><Copy>{question}</Copy><Row>
-      <Button label="Yes" onPress={() => answer('yes')} />
-      <Button label="No" onPress={() => answer('no')} />
-      <Button label="Not sure" onPress={() => answer('unsure')} />
-    </Row></Card>}
+    <View style={{ gap: 8 }}>
+      <Eyebrow label="Suitability check" />
+      <Heading size="xl">Reviewed routine</Heading>
+    </View>
+    {question !== undefined && <Reveal key={`${stage}:${index}`}><Card>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+        <Label icon="book">{`Question ${position + 1} of ${total}`}</Label>
+        <View aria-hidden style={{ flexDirection: 'row', gap: 6 }}>{Array.from({ length: total }, (_, i) =>
+          <View key={i} style={{ width: i === position ? 18 : 8, height: 8, borderRadius: 4,
+            backgroundColor: i <= position ? t.ink : tint(t.sand, 0.6) }} />)}</View>
+      </View>
+      <Heading size="sm">{question}</Heading>
+      <Row>
+        <Button label="Yes" onPress={() => answer('yes')} />
+        <Button label="No" onPress={() => answer('no')} />
+        <Button label="Not sure" variant="ghost" onPress={() => answer('unsure')} />
+      </Row>
+    </Card></Reveal>}
     {stage === 'no-fit' && <Notice>No reviewed preparation fits your answers. You can still make a personal routine.</Notice>}
     {stage === 'care' && <Notice>No preparation is recommended. Talk with a healthcare professional about your symptoms.</Notice>}
-    {(stage === 'no-fit' || stage === 'care') && <Button label="Create my routine" onPress={create} />}
+    {(stage === 'no-fit' || stage === 'care') && <Row><Button label="Create my routine" primary="add" onPress={create} /></Row>}
     {stage === 'preview' && <>
-      <Heading>{starter.name}</Heading>
-      {starter.exclusions.length > 0 && <Card><Copy>Suitability questions for this preparation</Copy>
+      <Heading size="lg">{starter.name}</Heading>
+      {starter.exclusions.length > 0 && <Card><Label icon="alert">Suitability questions for this preparation</Label>
         {starter.exclusions.map((text, i) => <Copy key={i}>{text}</Copy>)}
       </Card>}
       {preview}
-      <Button label="Use reviewed routine" disabled={saving} onPress={adopt} />
+      <Button label="Use reviewed routine" icon="check" variant="solid" block disabled={saving} onPress={adopt} />
     </>}
   </>;
 }
