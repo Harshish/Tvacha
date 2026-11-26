@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import storage from '@react-native-async-storage/async-storage';
 import App from './App';
+import { colors } from './brand';
 import * as reviewedContent from './reviewedContent';
 import { fixtureStarter } from './fixtures/reviewedStarter';
 import { allowPhoneNotifications, resetPhoneNotifications, tapPromptAt } from './fixtures/phoneNotifications';
@@ -42,6 +43,50 @@ it('starts with personal planning and retains a scheduled routine after notifica
   await screen.findByRole('button', { name: 'Sunday evening' });
   press('Sunday evening');
   expect(screen.getByText('1. Rinse')).toBeTruthy();
+});
+
+it('keeps native brand colors in sync with the local reference', () => {
+  const source = require('../refs/tokens.json').color;
+  for (const [name, value] of Object.entries(colors)) expect(value).toBe(source[name].$value);
+});
+
+it('opens notebook shortcuts and counts only unchecked shopping items', async () => {
+  render(<App />);
+  await screen.findByRole('button', { name: 'Shopping list' });
+  press('Shopping list');
+  fill('Shopping item', 'Towel');
+  press('Add item');
+  await screen.findByRole('checkbox', { name: 'Towel' });
+  press('Today');
+  expect(screen.getByText('1 left to pick up')).toBeTruthy();
+  press('Shopping list');
+  fireEvent.press(screen.getByRole('checkbox', { name: 'Towel' }));
+  await screen.findByRole('checkbox', { name: 'Towel', checked: true });
+  press('Today');
+  expect(screen.getByText('0 left to pick up')).toBeTruthy();
+  press('Recipe box');
+  expect(screen.getByRole('button', { name: 'Create personal recipe' })).toBeTruthy();
+});
+
+it('applies schedule presets and saves individual overrides', async () => {
+  render(<App />);
+  await screen.findByRole('button', { name: 'Create my routine' });
+  press('Create my routine');
+  fill('Routine name', 'Morning');
+  press('Add step');
+  fill('Step 1 name', 'Rinse');
+  press('Every day');
+  expect(screen.getByRole('button', { name: 'Sun', selected: true })).toBeTruthy();
+  press('Unscheduled');
+  expect(screen.getByRole('button', { name: 'Mon', selected: false })).toBeTruthy();
+  press('Weekdays');
+  expect(screen.getByRole('button', { name: 'Sat', selected: false })).toBeTruthy();
+  press('Wed');
+  expect(screen.getByRole('button', { name: 'Weekdays', selected: false })).toBeTruthy();
+  press('Save routine');
+  await screen.findByText('Mon, Tue, Thu, Fri · 20:00');
+  press('Edit routine');
+  expect(screen.getByRole('button', { name: 'Wed', selected: false })).toBeTruthy();
 });
 
 async function createRecipe() {
@@ -102,7 +147,12 @@ it('reuses recipe edits in new uses without changing recorded steps or leaking s
   press('Back');
   press('Evening plan');
   press('Edit routine');
+  press('Arrange steps');
+  expect(screen.queryByLabelText('Step 1 note')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Move step 1 up', disabled: true })).toBeTruthy();
   press('Move step 2 up');
+  press('Edit steps');
+  expect(screen.getByDisplayValue('Evening only')).toBe(screen.getByLabelText('Step 2 note'));
   press('Save routine');
   await screen.findByText('1. Rinse');
   expect(screen.getByText('2. Prepare')).toBeTruthy();

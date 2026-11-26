@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="318" viewBox="0 0 500 318">
+  <!-- An original three-colour vanity still life for the Tvacha care journal. -->
+  <defs>
+    <path id="petal" d="M0 2C-14-6-22-36-13-46C-4-55 7-45 11-33C13-22 9-8 0 2Z"/>
+    <path id="spark" d="M0-14Q1-1 11 0Q1 1 0 14Q-1 1-11 0Q-1-1 0-14Z"/>
+  </defs>
+  <path d="M82 199Q48 133 112 102Q162 87 193 49Q244-9 296 40Q322 77 377 86Q442 94 427 166Q424 218 360 242Q294 274 251 245Q198 220 150 235Q101 248 82 199Z" fill="#ffc400" opacity=".25"/>
+  <g transform="translate(58 160) rotate(-12)" fill="none" stroke="#234386" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M47 96Q17 53 14 0M35 76Q12 67 5 49Q24 51 35 76ZM27 55Q7 49 0 30Q22 37 27 55ZM19 30Q4 20 6 4Q18 13 19 30ZM22 42Q24 23 36 15Q38 31 22 42ZM31 66Q31 47 43 39Q47 55 31 66Z"/>
+  </g>
+  <g stroke="#9ea98e" fill="none" stroke-width="1">
+    <ellipse cx="258" cy="245" rx="184" ry="31" transform="rotate(-5 258 245)" stroke-dasharray="3 7"/>
+    <path d="M55 272h367m-29 7h38"/>
+  </g>
+  <ellipse cx="246" cy="260" rx="144" ry="9" fill="#c1cead"/>
+  <g fill="none" stroke="#354932" stroke-width="4" stroke-linecap="round"><path d="M303 235Q353 151 363 66M323 189Q361 156 405 143M339 152Q318 117 305 106"/></g>
+  <path d="M344 144Q316 140 302 92Q341 99 344 144Z" fill="#65904c"/>
+  <path d="M337 179Q362 132 414 135Q389 176 337 179Z" fill="#80b956"/>
+  <path d="M350 124Q360 91 392 86Q387 113 350 124Z" fill="#47774a"/>
+  <g transform="translate(363 68) rotate(12)" fill="#ed7328">
+    <use href="#petal"/><use href="#petal" transform="rotate(45)"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(135)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(225)"/><use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(315)"/>
+    <ellipse rx="16" ry="14" fill="#ffc400"/><g fill="#333a29"><circle cx="-5" cy="-3" r="2"/><circle cx="4" cy="3" r="2"/><circle cx="6" cy="-5" r="1.5"/></g>
+  </g>
+  <!-- Amber dropper, with a folded paper label. -->
+  <g transform="translate(213 34) rotate(8 45 115)">
+    <path d="M28 58L30 21Q32-1 47 1Q63 2 62 24L63 58Z" fill="#313a30"/>
+    <path d="M36 18Q36 8 44 7" stroke="#73816f" fill="none" stroke-width="3" stroke-linecap="round"/>
+    <path d="M19 49Q44 45 72 50L70 77L18 76Z" fill="#82b85d"/>
+    <g stroke="#497341" stroke-width="2"><path d="M26 52v20m7-21v21m7-21v21m7-21v21m7-21v21m7-21v21"/></g>
+    <path d="M24 76L65 76L67 89Q93 96 92 115L91 203Q91 215 76 216L14 216Q0 214 0 201L1 112Q2 99 22 89Z" fill="#c67535"/>
+    <path d="M67 89Q83 94 83 108L81 202Q80 211 75 216Q91 217 92 205L93 112Q92 96 67 89Z" fill="#a7592c"/>
+    <path d="M9 105Q12 98 18 97" fill="none" stroke="#f7b475" stroke-width="4" stroke-linecap="round"/>
+    <path d="M0 123Q46 129 92 121L92 185Q46 192 0 184Z" fill="#fff5ce"/>
+    <g fill="#3c5738"><path d="M44 146Q28 146 31 136Q43 135 44 146M46 146Q45 133 57 133Q59 143 46 146"/><path d="M44 149h2v7h-2z"/></g>
+    <g stroke="#3c4736" stroke-width="2"><path d="M25 163h44m-37 6h29"/></g>
+  </g>
+  <!-- Soft blue cream tube. -->
+  <g transform="translate(97 94) rotate(-15 47 85)">
+    <path d="M0 0Q46 5 93 0L76 134Q73 142 64 144L31 144Q22 140 20 132Z" fill="#84b8ed"/>
+    <path d="M83 10L69 128Q67 139 60 144L67 144Q76 143 78 131L93 0Z" fill="#609bd5"/>
+    <path d="M0 0Q48 5 93 0L92 10Q46 15 1 10Z" fill="#aecff1"/>
+    <path d="M6 9L5 3m7 7-1-6m7 7-1-6m7 6-1-6m7 7-1-6m7 6-1-6m7 6-1-6m7 6-1-6m7 6-1-6m7 6-1-6m7 6-1-6m7 6-1-6m7 6-1-6" stroke="#6799c4"/>
+    <ellipse cx="46" cy="64" rx="22" ry="28" fill="#edeeda"/>
+    <path d="M45 46Q40 58 36 65Q32 78 45 79Q62 76 55 64Z" fill="#416380"/>
+    <path d="M30 104h34m-29 6h23" stroke="#3a5c78" stroke-width="2"/>
+    <path d="M26 142L72 142L71 161Q50 165 27 160Z" fill="#364638"/><path d="M30 147h38" stroke="#71816e" stroke-width="2"/>
+  </g>
+  <!-- Low green balm tin. -->
+  <g transform="translate(274 194) rotate(-5 49 40)">
+    <path d="M0 20L108 20L106 60Q99 76 53 76Q4 74 2 61Z" fill="#78a75a"/>
+    <path d="M13 41Q49 52 94 41L93 59Q54 71 14 59Z" fill="#dbe9b4"/>
+    <path d="M30 51Q51 56 77 51m-39 7q18 3 32-1" stroke="#4f7045" fill="none" stroke-width="2"/>
+    <path d="M-2 12Q51-2 110 12L110 27Q56 50-2 27Z" fill="#486a42"/>
+    <ellipse cx="54" cy="12" rx="56" ry="14" fill="#9bc277"/>
+    <ellipse cx="54" cy="12" rx="34" ry="7" fill="none" stroke="#73995e"/>
+  </g>
+  <g fill="#587549"><use href="#spark" transform="translate(105 59)"/><use href="#spark" transform="translate(420 208) scale(.65)"/></g>
+  <g fill="#e69b49"><use href="#spark" transform="translate(189 75) scale(.7)"/><circle cx="88" cy="72" r="2.5"/><circle cx="434" cy="199" r="2"/></g>
+</svg>

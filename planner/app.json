@@ -3,6 +3,8 @@
     "name": "Tvacha",
     "slug": "tvacha-planner",
     "version": "1.0.0",
+    "icon": "./assets/brand/app-icon.png",
+    "web": { "favicon": "./assets/brand/favicon.png" },
     "ios": {
       "bundleIdentifier": "app.tvacha.planner",
       "infoPlist": { "RCTAsyncStorageExcludeFromBackup": true }

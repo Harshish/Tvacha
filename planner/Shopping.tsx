@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Platform } from 'react-native';
+import { ChapterTitle } from './Journal';
 import { dateKey, ingredientLabel, timeKey, validTime, type Recipe, type ShoppingItem } from './planner';
 import { Button, Card, Check, Copy, Field, Heading, Notice, Row } from './ui';
 
@@ -47,14 +49,14 @@ export default function Shopping({ items, now, reminder, saving, add, check, set
   }
 
   return <>
-    <Heading>Shopping list</Heading>
+    <ChapterTitle title="Shopping list" folio="04" />
     {items.length === 0 && <Copy>No shopping items yet.</Copy>}
     {items.map(item => <Check key={item.id} label={item.label} checked={item.checked} disabled={saving} onPress={() => check(item.id)} />)}
     <Card>
       <Field label="Shopping item" value={label} onChange={setLabel} />
       <Button label="Add item" disabled={saving || !label.trim()} onPress={() => add(label.trim(), () => setLabel(''))} />
     </Card>
-    <Card>
+    {Platform.OS === 'web' ? <Copy>Phone reminders are not available in the browser.</Copy> : <Card>
       <Copy>{scheduled ? `Shopping reminder: ${dateKey(scheduled)} · ${timeKey(scheduled)}` : 'No upcoming shopping reminder'}</Copy>
       {editing ? <>
         <Field label="Shopping date (YYYY-MM-DD)" value={day} onChange={setDay} maxLength={10} />
@@ -66,6 +68,6 @@ export default function Shopping({ items, now, reminder, saving, add, check, set
         <Button label={scheduled ? 'Change shopping reminder' : 'Set shopping reminder'} disabled={saving} onPress={edit} />
         {scheduled && <Button label="Turn off shopping reminder" disabled={saving} onPress={() => setReminder(undefined, () => {})} />}
       </Row>}
-    </Card>
+    </Card>}
   </>;
 }

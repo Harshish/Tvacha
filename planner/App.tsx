@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppState, BackHandler, StatusBar } from 'react-native';
+import { AppState, BackHandler, Platform, StatusBar, View } from 'react-native';
+import { useFonts } from 'expo-font';
+import { DisplayFace, displayFamily, serif } from './brand';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Guidance, { approvedStarter, starterSteps } from './Guidance';
 import { readPlan, writeOccurrence, writePlan } from './planStorage';
@@ -11,8 +13,8 @@ import RoutineEditor from './RoutineEditor';
 import Shopping, { IngredientPicker } from './Shopping';
 import { Button, Card, Copy, Heading, Notice, Page, Row } from './ui';
 
-const tabs = { today: 'Today', routines: 'Routines', recipes: 'Recipes', shopping: 'Shopping', history: 'History' } as const;
-type Tab = keyof typeof tabs;
+import { ChapterTitle, Journal, Masthead, type Tab } from './Journal';
+import { MotionProvider, Reveal } from './motion';
 type Route = { screen: Tab } | { screen: 'routine' | 'routine-edit'; id: number }
   | { screen: 'recipe' | 'recipe-edit' | 'ingredients'; id: string } | { screen: 'occurrence'; id: number; date: string }
   | { screen: 'guidance' } | { screen: 'reviewed-copy'; id: number; stepId: number };
@@ -145,22 +147,28 @@ function Planner() {
     void commit({ ...plan, history: [occurrence, ...plan.history] }, () => setNow(current), { occurrence });
   }
   const scheduled = plan.routines.filter(item => item.days.includes(now.getDay())).sort((a, b) => a.time.localeCompare(b.time));
+  const open = (screen: Tab) => setStack([{ screen }]);
   let body;
   switch (route.screen) {
     case 'today':
     case 'routines': {
       const list = route.screen === 'today' ? scheduled : plan.routines;
-      body = <>
-        <Heading>{tabs[route.screen]}</Heading>
+      const entries = <>
         {list.length === 0 && <Copy>{route.screen === 'today' ? 'No routines scheduled for today.' : 'No routines yet.'}</Copy>}
         {list.map(item => <Card key={item.id}>
           <Button label={item.name} onPress={() => go({ screen: 'routine', id: item.id })} />
           <Copy>{scheduleLabel(item)}</Copy>
           {route.screen === 'today' && <Copy>{occurrenceFor(item.id, dateKey(now))?.status ?? 'Planned for today'}</Copy>}
         </Card>)}
-        <Button label="Create my routine" onPress={createRoutine} />
+      </>;
+      body = <>
+        {route.screen === 'today' ? <Journal now={now} schedule={entries} create={createRoutine} open={open}
+          recipeCount={plan.recipes.length} shoppingCount={plan.shopping.filter(item => !item.checked).length} />
+          : <><ChapterTitle title="Routines" folio="02" />{entries}<Button label="Create my routine" primary="add" onPress={createRoutine} /></>}
         {starter && <Button label="Start from a reviewed routine" onPress={() => go({ screen: 'guidance' })} />}
-        {!plan.routines.length && <Copy>Saved only on this phone. Clearing app data or losing this phone can permanently erase your plan and recipes.</Copy>}
+        {!plan.routines.length && <Copy>{Platform.OS === 'web'
+          ? 'Saved only in this browser. Clearing site data can permanently erase your plan and recipes.'
+          : 'Saved only on this phone. Clearing app data or losing this phone can permanently erase your plan and recipes.'}</Copy>}
       </>;
       break;
     }
@@ -195,7 +203,7 @@ function Planner() {
       break;
     }
     case 'recipes':
-      body = <><Heading>Recipes</Heading>
+      body = <><ChapterTitle title="Recipes" folio="03" />
         {plan.recipes.length === 0 && <Copy>No personal recipes yet.</Copy>}
         {plan.recipes.map(item => <Button key={item.id} label={item.name} onPress={() => go({ screen: 'recipe', id: item.id })} />)}
         <Button label="Create personal recipe" onPress={() => go({ screen: 'recipe-edit', id: personalId })} />
@@ -246,7 +254,7 @@ function Planner() {
         })} />;
       break;
     case 'history':
-      body = <><Heading>History</Heading>
+      body = <><ChapterTitle title="History" folio="05" />
         {plan.history.length === 0 && <Copy>Completed and skipped occurrences will appear here.</Copy>}
         {[...plan.history].sort((a, b) => b.date.localeCompare(a.date)).map(item => <Card key={`${item.routineId}:${item.date}`}>
           <Copy>{item.date} · {item.time}</Copy>
@@ -261,17 +269,18 @@ function Planner() {
       </> : <Notice>This occurrence is no longer available.</Notice>;
     }
   }
-  return <Page key={`${route.screen}:${'id' in route ? route.id : ''}`}>
+  return <Page wide={stack.length === 1} key={`${route.screen}:${'id' in route ? route.id : ''}`}>
     <StatusBar barStyle="dark-content" />
-    {stack.length === 1 ? <><Heading>Tvacha</Heading><Row>{Object.entries(tabs).map(([key, label]) =>
-      <Button key={key} label={label} disabled={saving} selected={route.screen === key} onPress={() => setStack([{ screen: key as Tab }])} />)}</Row></>
-      : <Row><Button label="Back" disabled={saving} onPress={back} /><Button label="Today" disabled={saving} onPress={() => setStack([home])} /></Row>}
+    <Masthead active={stack.length === 1 ? route.screen as Tab : undefined} open={open} back={back} saving={saving} />
     {!!saveError && <Notice>{saveError}</Notice>}
     {!!reminderWarning && <Notice>{reminderWarning}</Notice>}
-    {body}
+    <Reveal><View style={{ gap: 18 }}>{body}</View></Reveal>
   </Page>;
 }
 
 export default function App() {
-  return <SafeAreaProvider><Planner /></SafeAreaProvider>;
+  const [loaded] = useFonts({ [displayFamily]: require('./assets/brand/fonts/TiroDevanagariSanskrit-Regular.ttf') });
+  return <SafeAreaProvider><DisplayFace.Provider value={loaded ? displayFamily : serif}>
+    <MotionProvider><Planner /></MotionProvider>
+  </DisplayFace.Provider></SafeAreaProvider>;
 }

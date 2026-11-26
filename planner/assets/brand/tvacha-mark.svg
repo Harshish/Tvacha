@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 55 34" role="img" aria-labelledby="title">
+  <title id="title">Tvacha — folded leaf and seated figure</title>
+  <g fill="#234386">
+    <circle cx="27.5" cy="4" r="4"/>
+    <path d="M27.5 11C30 15 34 17.5 34 22C34 24.6 31 26.4 27.5 28C24 26.4 21 24.6 21 22C21 17.5 25 15 27.5 11Z"/>
+    <path d="M0 13C12 13 15.6 23 25 29.8C14.8 29.2 7.8 23.6 3.8 18.3C8.8 27.6 18 31.5 27.5 31.5C38.2 25.5 40.8 13 55 13C51.5 26.8 40 34 27.5 34C14 34 3.8 25.8 0 13Z"/>
+  </g>
+</svg>

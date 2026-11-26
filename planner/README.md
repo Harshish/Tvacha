@@ -1,6 +1,6 @@
 # Tvacha offline planner
 
-This Expo app is separate from the Python image benchmark. It has no account, camera, location, or network-dependent planner operations. Release builds include the JavaScript bundle. Recipes, routines, dated records, and shopping items stay on the device; there is no restore feature.
+This Expo app implements Tvacha v1. It has no account, camera, location, or network-dependent planner operations. Release builds include the JavaScript bundle. Recipes, routines, dated records, and shopping items stay on the device; there is no restore feature.
 
 ## Build and check
 
@@ -16,6 +16,10 @@ npx expo run:ios --configuration Release --device
 ```
 
 Android release builds need the Android 37 SDK and a JDK supported by the generated Gradle project. Follow Expo's native environment setup. The commands build and install on a connected device or supported simulator; do not use a Metro-dependent development build for the offline test. For local development use `npm run android` or `npm run ios` instead.
+
+## Browser preview
+
+From `planner/`, run `npm ci` and `npm run web`. Open the URL Expo prints. Planner data is stored in this browser for that URL and does not sync with the phone app. Phone reminders and offline page loading are not supported in the preview.
 
 ## Release acceptance on a phone
 
