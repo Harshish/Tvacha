@@ -1,22 +1,22 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, G } from 'react-native-svg';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 import { tint, usePalette } from './brand';
 import { Icon, type IconName } from './Icons';
 import { Blob, IconBadge, sprigs } from './Ornaments';
 import { dateKey, days, type Occurrence, type Routine } from './planner';
-import { driver, settle, useMotionEnabled, usePressMotion, useTween } from './motion';
+import { driver, exit, settle, useMotionEnabled, usePressMotion, useTween } from './motion';
 import { Copy, Pill } from './ui';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const longDate = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 
-export function ProgressRing({ done, total, size = 96 }: { done: number; total: number; size?: number }) {
+export function ProgressRing({ done, total, size = 80 }: { done: number; total: number; size?: number }) {
   const t = usePalette();
-  const stroke = 8;
+  const stroke = 5;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
-  const value = useTween(total ? done / total : 0, { native: false, delay: 120, mount: false });
+  const value = useTween(total ? done / total : 0, { native: false, duration: 320, mount: false });
   const offset = value.interpolate({ inputRange: [0, 1], outputRange: [c, 0] });
   return <View accessible accessibilityRole="progressbar" accessibilityLabel="Today's progress"
     accessibilityValue={{ min: 0, max: Math.max(total, 1), now: done, text: `${done} of ${total} routines done` }}
@@ -77,12 +77,12 @@ export function QuickAction({ icon, label, accessibilityLabel, onPress, solid }:
   icon: IconName; label: string; accessibilityLabel: string; onPress: () => void; solid?: boolean;
 }) {
   const t = usePalette();
-  const { scale, ...events } = usePressMotion(0.92);
+  const { scale, ...events } = usePressMotion();
   return <Pressable {...events} accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={s.quick}>
     {({ pressed }) => <>
       <Animated.View style={[s.quickCircle, { transform: [{ scale }], boxShadow: solid ? t.shadow : undefined,
         backgroundColor: solid ? t.ink : pressed ? tint(t.sky, 0.25) : t.fill }]}>
-        <Icon name={icon} size={22} color={solid ? t.onInk : t.ink} strokeWidth={1.8} />
+        <Icon name={icon} size={22} color={solid ? t.onInk : t.ink} />
       </Animated.View>
       <Text aria-hidden style={[s.quickLabel, { color: t.ink }]}>{label}</Text>
     </>}
@@ -165,8 +165,17 @@ export function Meter({ value, label }: { value: number; label: string }) {
   </View>;
 }
 
+const InkPath = Animated.createAnimatedComponent(Path);
+function InkTick() {
+  const ink = useTween(1, { duration: 260, native: false });
+  return <Svg aria-hidden accessible={false} width={16} height={16} viewBox="0 0 24 24">
+    <InkPath d="M4 12.5Q7 14 9 18Q13 12 20 6" fill="none" stroke="#1d3b24" strokeWidth={2.4} strokeLinecap="round"
+      strokeDasharray="24 24" strokeDashoffset={ink.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) as unknown as number} />
+  </Svg>;
+}
+
 // Save confirmation. Errors never go here; they stay in a Notice.
-export function Toast({ message }: { message: string }) {
+export function Toast({ message }: { message?: { text: string; id: number } }) {
   const t = usePalette();
   const enabled = useMotionEnabled();
   const [shown, setShown] = useState(message);
@@ -175,36 +184,37 @@ export function Toast({ message }: { message: string }) {
     if (message) setShown(message);
     if (!enabled) { progress.setValue(message ? 1 : 0); return; }
     const animation = message
-      ? Animated.spring(progress, { toValue: 1, stiffness: 260, damping: 22, mass: 0.8, useNativeDriver: driver })
-      : Animated.timing(progress, { toValue: 0, duration: 160, easing: settle, useNativeDriver: driver });
+      ? Animated.timing(progress, { toValue: 1, duration: 240, easing: settle, useNativeDriver: driver })
+      : Animated.timing(progress, { toValue: 0, duration: 160, easing: exit, useNativeDriver: driver });
     animation.start();
     return () => animation.stop();
   }, [message, enabled, progress]);
-  if (!shown) return null;
-  return <View pointerEvents="none" style={s.toastWrap}>
+  const notice = message ?? shown;
+  if (!notice) return null;
+  return <View aria-hidden={!message} pointerEvents="none" style={s.toastWrap}>
     <Animated.View accessibilityLiveRegion="polite" aria-live="polite" style={[s.toast, { backgroundColor: t.dark ? t.surface : '#14203a', boxShadow: t.lift, opacity: progress,
-      transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) }] }]}>
-      <View style={[s.toastIcon, { backgroundColor: t.sage }]}><Icon name="check" size={14} color="#1d3b24" strokeWidth={2.6} /></View>
-      <Text style={s.toastText}>{message || shown}</Text>
+      transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>
+      <View style={[s.toastIcon, { backgroundColor: t.sage }]}><InkTick key={notice.id} /></View>
+      <Text style={s.toastText}>{notice.text}</Text>
     </Animated.View>
   </View>;
 }
 
 const s = StyleSheet.create({
-  ringValue: { fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: -0.5 }, ringOf: { fontSize: 16, fontWeight: '600' },
+  ringValue: { fontSize: 26, lineHeight: 32, fontWeight: '600', letterSpacing: -0.5, fontVariant: ['tabular-nums'] }, ringOf: { fontSize: 16, fontWeight: '600' },
   week: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
   day: { flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, borderRadius: 18, maxWidth: 52 },
   dayName: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
-  dayNum: { fontSize: 17, lineHeight: 22, fontWeight: '700' },
+  dayNum: { fontSize: 16, lineHeight: 22, fontWeight: '600', fontVariant: ['tabular-nums'] },
   mark: { width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 4, height: 4, borderRadius: 2 }, dash: { width: 7, height: 1.6, borderRadius: 1 },
-  quick: { alignItems: 'center', gap: 8, width: 76 },
-  quickCircle: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  quick: { alignItems: 'center', gap: 8, flexGrow: 1, flexBasis: 56, maxWidth: 72 },
+  quickCircle: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   quickLabel: { fontSize: 13, lineHeight: 16, fontWeight: '600', textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14, minHeight: 72 },
   first: { borderTopLeftRadius: 24, borderTopRightRadius: 24 }, last: { borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: '600' },
-  time: { fontSize: 17, fontWeight: '700', letterSpacing: -0.3 },
+  time: { fontSize: 16, lineHeight: 22, fontWeight: '600', fontVariant: ['tabular-nums'] },
   date: { width: 44, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   dateNum: { fontSize: 17, lineHeight: 20, fontWeight: '700' }, dateMonth: { fontSize: 11, lineHeight: 14, fontWeight: '600' },
   timeline: { flexDirection: 'row', gap: 12 },

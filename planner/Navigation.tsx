@@ -8,7 +8,8 @@ import { LiveLogo } from './LogoMotion';
 import { themes, useThemePreference } from './Theme';
 import { driver, Entrance, exit, useMotionEnabled, usePressMotion, useTween } from './motion';
 import { Feather } from './Ornaments';
-import { Button, useScrollY } from './ui';
+import { Button, Toggle, useScrollY } from './ui';
+import { useJournalSounds } from './JournalSounds';
 
 type Accent = 'gold' | 'accent' | 'sage' | 'sky' | 'sand';
 const destinations = [
@@ -35,6 +36,7 @@ export function Masthead({ active, back, open, saving }: {
   const { width } = useWindowDimensions();
   const wide = width >= wideNavigation;
   const { theme } = useThemePreference();
+  const sounds = useJournalSounds();
   const t = usePalette();
   const motion = useMotionEnabled();
   const scrollY = useScrollY();
@@ -103,6 +105,9 @@ export function Masthead({ active, back, open, saving }: {
                 <Text style={[s.itemDetail, { color: t.muted }]}>Follow the device, or keep Tvacha light or dark.</Text>
                 <ThemeSwitch />
               </View>
+              <View style={{ borderTopWidth: StyleSheet.hairlineWidth, borderColor: t.line, paddingTop: 16 }}>
+                <Toggle label="Journal sounds" icon="book" hint="A soft page turn between sections and a pencil tap when you save." value={sounds.enabled} onChange={sounds.choose} />
+              </View>
             </ScrollView>
           </SafeAreaView>
         </Animated.View>
@@ -126,7 +131,7 @@ function BackButton({ onPress, disabled }: { onPress: () => void; disabled: bool
 
 function RoundButton({ icon, label, expanded, onPress }: { icon: IconName; label: string; expanded: boolean; onPress: () => void }) {
   const t = usePalette();
-  const { scale, ...events } = usePressMotion(0.92);
+  const { scale, ...events } = usePressMotion();
   return <Animated.View style={{ transform: [{ scale }] }}>
     <Pressable {...events} accessibilityRole="button" accessibilityLabel={label} aria-expanded={expanded} onPress={onPress} hitSlop={4}
       style={({ pressed }) => [s.round, { backgroundColor: pressed ? tint(t.sky, 0.25) : t.fill }]}>
@@ -166,17 +171,17 @@ function TabItem({ tab, label, color, current, disabled, onPress }: {
   tab: Tab; label: string; color: string; current: boolean; disabled: boolean; onPress: () => void;
 }) {
   const t = usePalette();
-  const on = useTween(current ? 1 : 0, { duration: 280 });
-  const { scale, ...events } = usePressMotion(0.9);
+  const on = useTween(current ? 1 : 0, { duration: 180, mount: false });
+  const { scale, ...events } = usePressMotion();
   // Paper: indigo ink on a strong wash. Midnight: the bright dark-palette accent on a faint wash of itself,
   // since a strong wash of gold or orange over midnight turns muddy.
   const selected = t.dark ? color : t.ink;
-  return <Pressable {...events} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: current, disabled }}
+  return <Pressable {...events} accessibilityRole="tab" accessibilityLabel={label} aria-selected={current} accessibilityState={{ selected: current, disabled }}
     disabled={disabled} onPress={onPress} style={s.tab}>
     <Animated.View style={[s.tabIcon, { transform: [{ scale }] }]}>
       <Animated.View aria-hidden style={[StyleSheet.absoluteFill, s.tabPill, { backgroundColor: tint(color, t.dark ? 0.22 : t.wash + 0.25), opacity: on,
-        transform: [{ scaleX: on.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] }]} />
-      <Icon name={tab} size={22} color={current ? selected : t.muted} strokeWidth={current ? 2 : 1.6} />
+        transform: [{ scaleX: on.interpolate({ inputRange: [0, 1], outputRange: [0.88, 1] }) }] }]} />
+      <Icon name={tab} size={22} color={current ? selected : t.muted} strokeWidth={current ? 2 : 1.75} />
     </Animated.View>
     <Text numberOfLines={1} style={[s.tabLabel, { color: current ? selected : t.muted, fontWeight: current ? '700' : '500' }]}>{label}</Text>
   </Pressable>;
@@ -216,7 +221,7 @@ function InlineLink({ tab, label, color, compact, current, disabled, onPress }: 
   const t = usePalette();
   const [hovered, setHovered] = useState(false);
   const wash = useTween(current ? 1 : hovered ? 0.6 : 0, { duration: 220 });
-  const tip = useTween(hovered && !current ? 1 : 0, { duration: 260 });
+  const tip = useTween(hovered && !current ? 1 : 0, { duration: 180 });
   const rule = useTween(current ? 1 : 0, { duration: 320 });
   const { scale, ...events } = usePressMotion(0.94);
   const on = current || hovered;
@@ -224,10 +229,10 @@ function InlineLink({ tab, label, color, compact, current, disabled, onPress }: 
     accessibilityLabel={`${label} section`} accessibilityState={{ selected: current, disabled }} disabled={disabled} onPress={onPress}
     style={[s.link, compact && s.linkCompact]}>
     <Animated.View aria-hidden style={[StyleSheet.absoluteFill, s.linkPill, { backgroundColor: tint(color, t.dark ? 0.2 : t.wash + 0.12), opacity: wash,
-      transform: [{ scale: wash.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1] }) }] }]} />
+      transform: [{ scale: wash.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) }] }]} />
     <Animated.View style={[s.linkBody, { transform: [{ scale }] }]}>
-      <Animated.View style={{ transform: [{ translateY: tip.interpolate({ inputRange: [0, 1], outputRange: [0, -2] }) },
-        { rotate: tip.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-10deg'] }) }] }}>
+      <Animated.View style={{ transform: [{ translateY: tip.interpolate({ inputRange: [0, 1], outputRange: [0, -1] }) },
+        { rotate: tip.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-3deg'] }) }] }}>
         <Icon name={tab} size={18} color={on ? (t.dark ? color : t.ink) : t.muted} strokeWidth={current ? 2 : 1.7} />
       </Animated.View>
       <Text numberOfLines={1} style={[s.linkText, compact && s.linkTextCompact, { color: on ? t.ink : t.muted, fontWeight: current ? '700' : '600' }]}>{label}</Text>
@@ -248,7 +253,7 @@ const s = StyleSheet.create({
   linkTextCompact: { fontSize: 14 },
   linkRule: { position: 'absolute', bottom: 2, height: 2, width: 16, borderRadius: 1 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  appBar: { minHeight: 52, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  appBar: { minHeight: 52, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   back: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2, paddingRight: 8 },
   backText: { fontSize: 17, lineHeight: 22, fontWeight: '500' },
   round: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
@@ -271,7 +276,7 @@ const s = StyleSheet.create({
   sheetContent: { padding: 20, paddingBottom: 28, gap: 20 },
   sheetHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingTop: 4 },
   navTitle: { fontSize: 30, lineHeight: 36, fontWeight: '700', letterSpacing: -0.8 },
-  close: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  close: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
 
 
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Animated, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { tint, useDisplayFace, usePalette } from './brand';
+import { tint, useDisplayFace, useHandwriting, usePalette } from './brand';
 import { Icon } from './Icons';
 import { Reveal, usePressMotion } from './motion';
 import type { Tab } from './Navigation';
@@ -44,7 +44,7 @@ export function ChapterTitle({ title, hindi, eyebrow, detail, color, sprig = 'tu
       style={atRight(length, 60, 16, 40, -10)} seed={0} />
     <Ribbon color={main === t.sage ? t.gold : t.sage} opacity={t.dark ? 0.24 : 0.55} length={length} thickness={22} amplitude={7} wavelength={180}
       angle={30} period={11000} reverse style={atRight(length, 22, 7, -60, 72)} seed={3} />
-    <Sprig kind={sprig} width={112} color={t.ink} opacity={t.dark ? 0.5 : 0.58} rotate={sprig === 'tulsi' ? 14 : -10} style={{ right: -18, top: -34 }} />
+    <Sprig kind={sprig} width={width < 440 ? 80 : 112} color={t.ink} opacity={t.dark ? 0.5 : 0.58} rotate={sprig === 'tulsi' ? 14 : -10} style={{ right: -18, top: -36 }} />
     <Eyebrow hindi={hindi} label={eyebrow} />
     <Reveal delay={50}><Heading size="xl">{title}</Heading></Reveal>
     {detail && <Copy muted>{detail}</Copy>}
@@ -58,7 +58,9 @@ export function Journal({ now, schedule, count, create, createRecipe, open, reci
   const { width, fontScale } = useWindowDimensions();
   const wide = width / fontScale >= 760;
   const t = usePalette();
+  const handwriting = useHandwriting();
   const [hindi, hello] = greeting(now.getHours());
+  const scheduleInk = t.dark ? white : '#182d54';
   const summary = !total ? 'Nothing scheduled' : done >= total ? 'All done for today' : `${total - done} left today`;
   // The hero reaches up behind the transparent top bar, so its splashes flow to the top of the screen instead of
   // stopping at the bar. It still clips sideways so the splashes can bleed off the right edge without scrolling.
@@ -69,7 +71,7 @@ export function Journal({ now, schedule, count, create, createRecipe, open, reci
       <Section style={[s.hero, wide && s.heroWide]}>
         <View style={[s.intro, wide && { flex: 1.1 }]}>
           <Eyebrow hindi={hindi} label={hello} />
-          <Reveal delay={50}><Text accessibilityRole="header" style={[s.title, wide && s.titleWide, { color: t.ink }]}>The daily ritual.</Text></Reveal>
+          <Reveal delay={50}><Text accessibilityRole="header" style={[s.title, wide && s.titleWide, handwriting, { color: t.ink }]}>The daily ritual.</Text></Reveal>
           <Copy muted>{journalDate.format(now)}</Copy>
           <Reveal delay={110} style={s.actions}>
             <QuickAction solid icon="plus" label="Routine" accessibilityLabel="Create my routine" onPress={create} />
@@ -79,16 +81,13 @@ export function Journal({ now, schedule, count, create, createRecipe, open, reci
           </Reveal>
         </View>
         <Reveal delay={140} style={wide && { flex: 1 }}>
-          <Card style={{ gap: 18 }}>
+          <Card style={{ gap: 16 }}>
             <View style={s.progress}>
               <ProgressRing done={done} total={total} />
               <View style={{ flex: 1, gap: 4, minWidth: 140 }}>
                 <Text style={[s.overline, { color: t.muted }]}>Today</Text>
                 <Heading size="md">{summary}</Heading>
-                <View style={s.streak}>
-                  <Icon name="sparkle" size={14} color={t.accentText} />
-                  <Copy small muted>{streak ? `${streak}-day streak` : 'Complete a routine to start a streak'}</Copy>
-                </View>
+                <Copy small muted>{streak ? `${streak}-day streak` : 'Complete a routine to start a streak'}</Copy>
               </View>
             </View>
             <View style={[s.rule, { backgroundColor: t.line }]} />
@@ -107,12 +106,12 @@ export function Journal({ now, schedule, count, create, createRecipe, open, reci
     <Band color={t.band} close decor={<>
       <Ribbon color={t.gold} opacity={0.95} length={width + 80} thickness={16} amplitude={6} wavelength={Math.max(240, width * 0.55)} angle={-2}
         period={12000} reverse style={{ left: -40, bottom: waveHeight * 0.45 - ribbonBox(16, 6) / 2 }} seed={1} />
-      <Sprig kind="turmeric" width={wide ? 200 : 128} color={white} opacity={0.6} rotate={-12} style={{ right: wide ? 260 : -28, top: wide ? 30 : 26 }} />
+      <Sprig kind="turmeric" width={wide ? 200 : 128} color={white} opacity={0.6} rotate={-12} style={wide ? { right: 260, top: 30 } : { right: -28, bottom: 16 }} />
     </>}>
       <Section style={s.band}>
         <View style={s.bandHead}>
-          <Heading size="lg" color={white}>Today's schedule</Heading>
-          <View style={s.count}><Text style={s.countText}>{count} planned</Text></View>
+          <Heading size="lg" color={scheduleInk}>Today's schedule</Heading>
+          <Text style={[s.countText, { color: scheduleInk }]}>{count} planned</Text>
         </View>
         <Reveal delay={180}>{schedule}</Reveal>
       </Section>
@@ -147,12 +146,12 @@ export function HeroDecor({ inset, wide, art = true }: { inset: number; wide: bo
   const [gold, sage] = wide ? [{ length: 1400, thickness: 150, amplitude: 34, wavelength: 420 }, { length: 1400, thickness: 54, amplitude: 14, wavelength: 300 }]
     : [{ length: 780, thickness: 90, amplitude: 22, wavelength: 240 }, { length: 780, thickness: 34, amplitude: 10, wavelength: 190 }];
   return <>
-    <Ribbon color={t.gold} opacity={t.dark ? 0.24 : 0.6} {...gold} angle={wide ? 28 : 34}
+    <Ribbon color={t.gold} opacity={t.dark ? 0.2 : 0.4} {...gold} angle={wide ? 28 : 34}
       style={{ left: width - (wide ? 140 : 40) - gold.length / 2, top: inset + (wide ? 0 : 10) - ribbonBox(gold.thickness, gold.amplitude) / 2 }} seed={0} />
-    <Ribbon color={t.sage} opacity={t.dark ? 0.26 : 0.6} {...sage} angle={wide ? 28 : 34} period={10000} reverse
+    <Ribbon color={t.sage} opacity={t.dark ? 0.22 : 0.42} {...sage} angle={wide ? 28 : 34} period={10000} reverse
       style={{ left: width + 20 - sage.length / 2, top: inset + (wide ? 190 : 110) - ribbonBox(sage.thickness, sage.amplitude) / 2 }} seed={1} />
-    {art && <Sprig kind="tulsi" width={wide ? 190 : 118} color={t.ink} opacity={t.dark ? 0.55 : 0.62} rotate={12}
-      style={{ right: wide ? 36 : -10, top: inset + (wide ? -4 : 2) }} />}
+    {art && <Sprig kind="tulsi" width={wide ? 160 : 88} color={t.ink} opacity={t.dark ? 0.55 : 0.62} rotate={12}
+      style={{ right: wide ? 36 : -24, top: inset - (wide ? 4 : 26) }} />}
   </>;
 }
 
@@ -183,7 +182,7 @@ function NotebookTile({ icon, title, detail, onPress }: { icon: 'recipes' | 'sho
         <Text style={s.tileTitle}>{title}</Text>
         <Text style={s.tileDetail}>{detail}</Text>
       </View>
-      <View style={s.tileGo}><Icon name="arrow" size={16} color={white} /></View>
+      <View style={s.tileGo}><Icon name="arrow" size={18} color={white} /></View>
     </Pressable>
   </Animated.View>;
 }
@@ -201,29 +200,27 @@ const s = StyleSheet.create({
   eyebrow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   hindi: { fontSize: 16, lineHeight: 26 },
   eyebrowText: { fontSize: 13, lineHeight: 18, fontWeight: '600', letterSpacing: 0.2 },
-  chapter: { gap: 6, paddingTop: 8, paddingBottom: 4 },
-  hero: { paddingTop: 12, paddingBottom: 28, gap: 24 },
+  chapter: { gap: 8, paddingTop: 12, paddingBottom: 4 },
+  hero: { paddingTop: 24, paddingBottom: 32, gap: 24 },
   heroWide: { flexDirection: 'row', alignItems: 'center', paddingTop: 40, paddingBottom: 56, gap: 40 },
-  intro: { gap: 10 },
-  title: { fontSize: 44, lineHeight: 48, fontWeight: '800', letterSpacing: -1.6 },
-  titleWide: { fontSize: 72, lineHeight: 76, letterSpacing: -2.8 },
-  actions: { flexDirection: 'row', gap: 4, marginTop: 14, flexWrap: 'wrap' },
-  progress: { flexDirection: 'row', alignItems: 'center', gap: 18, flexWrap: 'wrap' },
-  overline: { fontSize: 13, fontWeight: '600' },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-  rule: { height: StyleSheet.hairlineWidth * 2 },
+  intro: { gap: 8 },
+  title: { fontSize: 42, lineHeight: 56, fontWeight: '700', letterSpacing: -1.5 },
+  titleWide: { fontSize: 64, lineHeight: 82, letterSpacing: -2.4 },
+  actions: { flexDirection: 'row', gap: 8, marginTop: 12, flexWrap: 'wrap' },
+  progress: { flexDirection: 'row', alignItems: 'center', gap: 16, flexWrap: 'wrap' },
+  overline: { fontSize: 12, lineHeight: 16, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.2 },
+  rule: { height: StyleSheet.hairlineWidth },
   legend: { flexDirection: 'row', gap: 16, justifyContent: 'center', flexWrap: 'wrap' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   key: { width: 10, height: 10, borderRadius: 5 }, legendText: { fontSize: 12 },
   band: { paddingTop: 8, paddingBottom: 20, gap: 18 },
   bandHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' },
-  count: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.92)' },
-  countText: { fontSize: 13, fontWeight: '700', color: '#234386' },
+  countText: { fontSize: 14, lineHeight: 20, fontWeight: '600', fontVariant: ['tabular-nums'] },
   extras: { paddingVertical: 24 },
   notebook: { paddingTop: 8, paddingBottom: 120, gap: 18 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   tile: { borderRadius: 24, padding: 18, gap: 14, minHeight: 156 },
   tileTitle: { fontSize: 17, lineHeight: 22, fontWeight: '700', color: white },
   tileDetail: { fontSize: 14, lineHeight: 20, color: 'rgba(255,255,255,0.8)' },
-  tileGo: { position: 'absolute', right: 16, top: 18, width: 32, height: 32, borderRadius: 16, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.5)', alignItems: 'center', justifyContent: 'center' },
+  tileGo: { position: 'absolute', right: 20, top: 30 },
 });

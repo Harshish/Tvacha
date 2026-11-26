@@ -4,7 +4,7 @@ import {
   type StyleProp, type ViewStyle,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
-import { colors, radius, space, tint, usePalette } from './brand';
+import { colors, radius, space, tint, useHandwriting, usePalette } from './brand';
 import { BotanicalMargins } from './BotanicalMargins';
 import { Icon, type IconName } from './Icons';
 import { IconBadge } from './Ornaments';
@@ -12,6 +12,8 @@ import { driver, Entrance, Reveal, useMotionEnabled, usePop, usePressMotion } fr
 
 const ScrollY = createContext<Animated.Value>(new Animated.Value(0));
 export const useScrollY = () => useContext(ScrollY);
+const PageScroll = createContext<(enabled: boolean) => void>(() => {});
+export const usePageScroll = () => useContext(PageScroll);
 // Height of the floating header. A bleed section can extend up by this much to run behind it.
 const HeaderInset = createContext(0);
 export const useHeaderInset = () => useContext(HeaderInset);
@@ -26,6 +28,7 @@ export function Page<T>({ children, wide, bleed, header, overlay, footer, list, 
   const t = usePalette();
   const insets = useSafeAreaInsets();
   const [y] = useState(() => new Animated.Value(0));
+  const [scrollEnabled, setScrollEnabled] = useState(true);
   // Estimate until the header reports its height, so content never starts under it.
   const [top, setTop] = useState(header ? insets.top + 52 : 0);
   useEffect(() => { y.setValue(0); }, [contentKey, y]);
@@ -39,11 +42,11 @@ export function Page<T>({ children, wide, bleed, header, overlay, footer, list, 
     {/* Full-bleed screens (Today) place their own art per section. */}
     {!bleed && <BotanicalMargins />}
     <View style={{ flex: 1 }}>
-    {list ? <List key={contentKey} {...list} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={content}
+    {list ? <List key={contentKey} {...list} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={[content, { gap: 0 }]}
       scrollIndicatorInsets={{ top }} indicatorStyle={t.dark ? 'white' : 'black'} initialNumToRender={10} maxToRenderPerBatch={8} windowSize={7} removeClippedSubviews={Platform.OS === 'android'}
       ItemSeparatorComponent={RowSeparator} ListHeaderComponent={<View style={styles.section}>{children}</View>} />
-      : <Animated.ScrollView key={contentKey} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={content}
-        scrollIndicatorInsets={{ top }} indicatorStyle={t.dark ? 'white' : 'black'} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}>{children}</Animated.ScrollView>}
+      : <Animated.ScrollView key={contentKey} scrollEnabled={scrollEnabled} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={content}
+        scrollIndicatorInsets={{ top }} indicatorStyle={t.dark ? 'white' : 'black'} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}><PageScroll.Provider value={setScrollEnabled}>{children}</PageScroll.Provider></Animated.ScrollView>}
     {header && <View style={styles.header} pointerEvents="box-none" onLayout={e => setTop(e.nativeEvent.layout.height)}>{header}</View>}
     {overlay}
     </View>
@@ -82,11 +85,12 @@ export function Section({ children, band, style }: { children: ReactNode; band?:
   return <View style={{ backgroundColor: band }}><View style={[styles.sectionInner, style]}>{children}</View></View>;
 }
 
-const headingSizes = { xl: [36, 42, -1], lg: [28, 34, -0.6], md: [22, 28, -0.4], sm: [18, 24, -0.2] } as const;
+const headingSizes = { xl: [36, 48, -1], lg: [28, 38, -0.6], md: [22, 28, -0.4], sm: [18, 24, -0.2] } as const;
 export function Heading({ children, size = 'lg', color }: { children: ReactNode; size?: keyof typeof headingSizes; color?: string }) {
   const [fontSize, lineHeight, letterSpacing] = headingSizes[size];
   const t = usePalette();
-  return <Text accessibilityRole="header" style={[styles.heading, { fontSize, lineHeight, letterSpacing, color: color ?? t.ink }]}>{children}</Text>;
+  const handwriting = useHandwriting();
+  return <Text accessibilityRole="header" style={[styles.heading, { fontSize, lineHeight, letterSpacing, color: color ?? t.ink }, (size === 'xl' || size === 'lg') && handwriting]}>{children}</Text>;
 }
 export function Copy({ children, muted, small }: { children: ReactNode; muted?: boolean; small?: boolean }) {
   const t = usePalette();
@@ -169,7 +173,7 @@ export function Button({ label, accessibilityLabel = label, onPress, disabled, s
 export function Chip({ label, accessibilityLabel = label, selected, onPress, round }: {
   label: string; accessibilityLabel?: string; selected: boolean; onPress: () => void; round?: boolean;
 }) {
-  const { scale, ...events } = usePressMotion(0.92);
+  const { scale, ...events } = usePressMotion();
   const pop = usePop(selected);
   const t = usePalette();
   return <Animated.View style={[round && { flex: 1, maxWidth: 56 }, { transform: [{ scale: Animated.multiply(scale, pop) }] }]}>
@@ -197,7 +201,7 @@ export function Check({ label, checked, onPress, disabled }: {
 }) {
   const t = usePalette();
   const pop = usePop(checked);
-  return <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked, disabled }}
+  return <Pressable accessibilityRole="checkbox" accessibilityLabel={label} aria-checked={checked} accessibilityState={{ checked, disabled }}
     disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.check, pressed && { backgroundColor: t.fill }, disabled && styles.disabled]}>
     <Animated.View style={[styles.box, { borderColor: checked ? t.ink : t.border, backgroundColor: checked ? t.ink : 'transparent', transform: [{ scale: pop }] }]}>
       {checked && <Icon name="check" size={15} color={t.onInk} strokeWidth={2.6} />}
@@ -284,22 +288,22 @@ const styles = StyleSheet.create({
   sheetHandle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginTop: 10, opacity: 0.5 },
   sheetContent: { padding: 20, paddingBottom: 28, gap: 16 },
   sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  sheetClose: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  content: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 20, paddingTop: space.md, paddingBottom: 112, gap: space.lg },
-  wide: { maxWidth: 1100 }, section: { gap: space.lg, marginBottom: space.md },
+  sheetClose: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  content: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 20, paddingTop: space.md, paddingBottom: space.xxxl, gap: space.xl },
+  wide: { maxWidth: 1100 }, section: { gap: space.xl, marginBottom: space.xl },
   header: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 },
   bleed: { paddingBottom: 0 },
   sectionInner: { width: '100%', maxWidth: 1100, alignSelf: 'center', paddingHorizontal: 20, gap: space.lg },
   heading: { fontWeight: '700' },
   copy: { fontSize: 16, lineHeight: 24 }, small: { fontSize: 14, lineHeight: 20 },
-  label: { fontSize: 12, lineHeight: 16, letterSpacing: 1.4, textTransform: 'uppercase', fontWeight: '700' },
+  label: { fontSize: 12, lineHeight: 16, letterSpacing: 1.2, textTransform: 'uppercase', fontWeight: '600' },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   sectionHead: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 },
   notice: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', padding: space.lg, borderRadius: radius.lg },
   noticeText: { flex: 1 },
-  card: { gap: space.md, padding: 20, borderRadius: radius.card, borderWidth: 1 },
+  card: { gap: space.lg, padding: 20, borderRadius: radius.card, borderWidth: 1 },
   flush: { padding: 0, gap: 0, overflow: 'hidden' },
-  separator: { height: StyleSheet.hairlineWidth * 2, marginLeft: 74 },
+  separator: { height: StyleSheet.hairlineWidth, marginLeft: 74 },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 14, minHeight: 72 },
   rowTitle: { fontSize: 16, lineHeight: 22, fontWeight: '600' },
@@ -307,7 +311,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10, borderRadius: radius.pill, borderWidth: 1.5 },
   disabled: { opacity: 0.4 },
   buttonText: { fontSize: 15, lineHeight: 20, fontWeight: '600', flexShrink: 1 },
-  chip: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, borderRadius: radius.pill },
+  chip: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, borderRadius: radius.pill },
   chipText: { fontSize: 14, fontWeight: '600' },
   round: { height: 46, paddingHorizontal: 0, justifyContent: 'center' },
   roundText: { fontSize: 12 },

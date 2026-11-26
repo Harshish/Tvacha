@@ -1,16 +1,15 @@
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { usePalette } from './brand';
 
-// Outline icons on a 24-unit grid, 1.6 stroke, round caps.
+// Outline icons on a 24-unit grid, 1.75 stroke, round caps.
 // Routines use a diya, recipes a mortar and pestle, shopping a cloth bag.
 const paths = {
   today: <><Circle cx={12} cy={12} r={4} /><Path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></>,
   routines: <><Path d="M12 3.5c1.9 2.3 2.7 3.9 2.7 5.3A2.7 2.7 0 0 1 12 11.5a2.7 2.7 0 0 1-2.7-2.7c0-1.4.8-3 2.7-5.3z" />
     <Path d="M3 13.5h18c0 3.1-4 5.5-9 5.5s-9-2.4-9-5.5z" /><Path d="M9 19l-.8 2h7.6L15 19" /></>,
   recipes: <><Path d="M3.5 11h17c0 4.4-3.8 8-8.5 8s-8.5-3.6-8.5-8z" /><Path d="M9 19.2V21h6v-1.8" />
-    <Path d="M13 11l5.2-7" /><Circle cx={19} cy={3.2} r={1.2} /></>,
-  shopping: <><Path d="M5 9h14l-1.1 10.6a1.6 1.6 0 0 1-1.6 1.4H7.7a1.6 1.6 0 0 1-1.6-1.4z" /><Path d="M9 9V7a3 3 0 0 1 6 0v2" />
-    <Path d="M12 12.5c1.6 1.1 1.6 3.4 0 4.5-1.6-1.1-1.6-3.4 0-4.5z" /></>,
+    <Path d="m12 11 5.8-7.4a1.5 1.5 0 0 1 2.3 1.9L15.7 11" /></>,
+  shopping: <><Path d="M5 9h14l-1.1 10.6a1.6 1.6 0 0 1-1.6 1.4H7.7a1.6 1.6 0 0 1-1.6-1.4z" /><Path d="M9 11V7a3 3 0 0 1 6 0v4" /></>,
   history: <><Path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" /><Path d="M3.5 4v4h4" /><Path d="M12 7.5V12l3 2" /></>,
   plus: <Path d="M12 5v14M5 12h14" />,
   check: <Path d="M5 12.5l4.5 4.5L19 7.5" />,
@@ -40,9 +39,9 @@ const paths = {
 };
 export type IconName = keyof typeof paths;
 
-export function Icon({ name, size = 20, color, strokeWidth = 1.6 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
+export function Icon({ name, size = 20, color, strokeWidth = 1.75 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
   const t = usePalette();
   const ink = color ?? t.ink;
-  return <Svg aria-hidden accessible={false} pointerEvents="none" width={size} height={size} viewBox="0 0 24 24" fill="none"
+  return <Svg aria-hidden accessible={false} pointerEvents="none" style={{ flexShrink: 0 }} width={size} height={size} viewBox="0 0 24 24" fill="none"
     stroke={ink} color={ink} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">{paths[name]}</Svg>;
 }

@@ -10,6 +10,11 @@ import { allowPhoneNotifications, resetPhoneNotifications, tapPromptAt } from '.
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+const mockPlay = jest.fn();
+jest.mock('expo-audio', () => ({
+  setAudioModeAsync: jest.fn(async () => {}),
+  useAudioPlayer: () => ({ isLoaded: true, play: mockPlay, pause: () => {}, seekTo: async () => {} }),
+}));
 jest.mock('expo-notifications', () => require('./fixtures/phoneNotifications'));
 jest.mock('react-native-safe-area-context', () =>
   require('react-native-safe-area-context/jest/mock').default);
@@ -127,6 +132,31 @@ it('navigates wide windows with inline section links and keeps appearance in a p
   expect(screen.getByRole('header', { name: 'Recipes' })).toHaveStyle({ color: dark.ink });
 });
 
+it('keeps journal sounds opt-in, restores the choice silently and mutes future saves', async () => {
+  mockPlay.mockClear();
+  const app = render(<App />);
+  await screen.findByRole('tab', { name: 'Today' });
+  navigate('Recipes');
+  press('Appearance');
+  expect(mockPlay).not.toHaveBeenCalled();
+  fireEvent(screen.getByRole('switch', { name: 'Journal sounds' }), 'valueChange', true);
+  await waitFor(() => expect(mockPlay).toHaveBeenCalledTimes(1));
+  app.unmount();
+  render(<App />);
+  await screen.findByRole('tab', { name: 'Today' });
+  expect(mockPlay).toHaveBeenCalledTimes(1);
+  navigate('Shopping');
+  await waitFor(() => expect(mockPlay).toHaveBeenCalledTimes(2));
+  press('Appearance');
+  fireEvent(screen.getByRole('switch', { name: 'Journal sounds' }), 'valueChange', false);
+  press('Close appearance');
+  fill('Shopping item', 'Towel');
+  press('Add item');
+  await screen.findByRole('checkbox', { name: 'Towel' });
+  expect(await storage.getItem('tvacha.journalSounds')).toBe('off');
+  expect(mockPlay).toHaveBeenCalledTimes(2);
+});
+
 it('remembers a manual theme and can return to the system appearance', async () => {
   jest.mocked(useColorScheme).mockReturnValue('dark');
   const app = render(<App />);
@@ -231,6 +261,44 @@ async function createRecipe() {
   press('Save recipe');
   await screen.findByRole('button', { name: 'Family recipe' });
 }
+
+it('adds the next step when a node is pulled down and released, but not after backing off or cancelling', async () => {
+  render(<App />);
+  fireEvent.press(await screen.findByRole('button', { name: 'Create my routine' }));
+  fill('Routine name', 'Evening notes');
+  press('Save routine');
+  await addStep('First');
+  const pull = (target: ReturnType<typeof node>, event: string, dy: number) =>
+    fireEvent(target, event, { nativeEvent: { touches: [{}], pageX: 80, pageY: 200 + dy } });
+  const first = node(1, 'First');
+  pull(first, 'touchStart', 0);
+  pull(first, 'touchMove', 60);
+  expect(screen.getByText('Release to add', { includeHiddenElements: true })).toBeTruthy();
+  expect(screen.queryByLabelText('Step name')).toBeNull();
+  pull(first, 'touchMove', 16);
+  pull(first, 'touchEnd', 16);
+  expect(screen.queryByLabelText('Step name')).toBeNull();
+  pull(first, 'touchStart', 0);
+  pull(first, 'touchMove', 60);
+  pull(first, 'touchCancel', 60);
+  expect(screen.queryByText('Release to add', { includeHiddenElements: true })).toBeNull();
+  expect(screen.queryByLabelText('Step name')).toBeNull();
+  pull(first, 'touchStart', 0);
+  pull(first, 'touchMove', 60);
+  pull(first, 'touchEnd', 60);
+  fill('Step name', 'Last');
+  press('Save step');
+  await screen.findByRole('button', { name: 'Step 2: Last' });
+  // Pulling an earlier node inserts directly below it.
+  const again = node(1, 'First');
+  pull(again, 'touchStart', 0);
+  pull(again, 'touchMove', 60);
+  pull(again, 'touchEnd', 60);
+  fill('Step name', 'Middle');
+  press('Save step');
+  await screen.findByRole('button', { name: 'Step 2: Middle' });
+  expect(node(3, 'Last')).toBeTruthy();
+});
 
 it('shares a step by name across routines, copies it as a template and keeps recorded steps as followed', async () => {
   const app = render(<App />);

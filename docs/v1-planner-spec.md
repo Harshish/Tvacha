@@ -16,7 +16,7 @@ Give English-speaking adults in the Netherlands a private planner that works on 
 
 1. As a first-time user, I want to choose “Create my routine” immediately, so that I can plan without registering, taking a selfie, or answering skin questions.
 2. As a user with an established routine, I want to name multiple routines, so that I can distinguish my morning steps from my Sunday evening steps.
-3. As a routine author, I want to build the routine as a chain of steps from a Start node, pulling down to add a step, tapping an arrow to insert one between two others, and long-pressing a step to edit, move, or remove it, so that the visual sequence matches what I actually do.
+3. As a routine author, I want to build the routine as a chain of steps from a Start node, pulling a node down and releasing to add the next step after it, tapping the Add step node to append one, tapping an arrow to insert one between two others, and long-pressing a step to edit, move, or remove it, so that the visual sequence matches what I actually do.
 4. As a routine author, I want to save a step without a recipe, so that an ordinary action can sit alongside a preparation.
 5. As a recipe keeper, I want to save a personal recipe with its name, ingredients, amounts where known, and instructions, so that I can follow it and select ingredients for shopping.
 6. As a routine author, I want to attach a saved recipe to a step in more than one routine, so that I need not retype the same preparation.

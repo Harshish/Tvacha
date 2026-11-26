@@ -23,7 +23,7 @@ export const light: Tokens = {
   body: '#353e4e', muted: '#5d6878', border: '#8694ac', line: '#e3e1dc', onInk: colors['pure-white'], dark: false,
   accent: colors['burnt-orange'], accentText: '#b4531a', gold: colors['honey-gold'], sage: colors['mint-sage'], sky: colors['sky-blue'], sand: colors['warm-sand'],
   wash: 0.32, paper: colors['cream-paper'], scrim: 'rgba(20,32,60,0.45)',
-  shadow: '0px 12px 32px rgba(20,32,60,0.07)', lift: '0px 24px 60px rgba(20,32,60,0.16)',
+  shadow: '0px 6px 24px rgba(20,32,60,0.065)', lift: '0px 24px 60px rgba(20,32,60,0.16)',
   fill: 'rgba(35,67,134,0.07)', band: colors['burnt-orange'], deep: colors['deep-indigo'],
 };
 export const dark: Tokens = {
@@ -44,5 +44,8 @@ export const radius = { sm: 8, md: 12, lg: 16, card: 24, pill: 32 } as const;
 
 export const serif = Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' });
 export const displayFamily = 'Tiro Devanagari Sanskrit';
-export const DisplayFace = createContext(serif);
-export const useDisplayFace = () => useContext(DisplayFace);
+export const BrandFontsLoaded = createContext(false);
+export const useDisplayFace = () => useContext(BrandFontsLoaded) ? displayFamily : serif;
+export const journalFamily = 'Kalam';
+const handwriting = { fontFamily: journalFamily, fontWeight: '400', letterSpacing: 0 } as const;
+export const useHandwriting = () => useContext(BrandFontsLoaded) ? handwriting : undefined;

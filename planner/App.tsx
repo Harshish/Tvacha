@@ -3,7 +3,8 @@ import { AppState, BackHandler, Platform, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { isRunningInExpoGo } from 'expo';
 import * as NativeSplash from 'expo-splash-screen';
-import { DisplayFace, displayFamily, serif, usePalette } from './brand';
+import { BrandFontsLoaded, displayFamily, journalFamily, space, usePalette } from './brand';
+import { JournalSoundsProvider, useJournalSounds } from './JournalSounds';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Guidance, { approvedStarter, starterSteps } from './Guidance';
 import { readPlan, writeOccurrence, writePlan } from './planStorage';
@@ -68,6 +69,7 @@ function Planner({ onReady }: { onReady: () => void }) {
   const [toast, setToast] = useState<{ text: string; id: number }>();
   const t = usePalette();
   const wideNav = useWideNavigation();
+  const { play } = useJournalSounds();
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(undefined), 2400);
@@ -151,6 +153,7 @@ function Planner({ onReady }: { onReady: () => void }) {
     if (!written) return 'This change is too large to save. Your previous plan is unchanged.';
     saved.current = next;
     setPlan(next);
+    play('pencil');
     if (reminders) await refreshReminders(next, reminders === 'enable');
     done();
     if (message) setToast({ text: message, id: Date.now() });
@@ -197,7 +200,10 @@ function Planner({ onReady }: { onReady: () => void }) {
   // A routine without steps has nothing to follow yet.
   const active = plan.routines.filter(item => item.steps.length > 0);
   const scheduled = active.filter(item => item.days.includes(now.getDay())).sort((a, b) => a.time.localeCompare(b.time));
-  const open = (screen: Tab) => navigate(() => [{ screen }], false);
+  const open = (screen: Tab) => {
+    if (route.screen !== screen) play('page');
+    navigate(() => [{ screen }], false);
+  };
   let body;
   switch (route.screen) {
     case 'today':
@@ -374,23 +380,26 @@ function Planner({ onReady }: { onReady: () => void }) {
   return <Entrance.Provider value={entrance}><Page<Occurrence> bleed={bleed} contentKey={`${route.screen}:${'id' in route ? route.id : ''}:${stack.length}`}
     header={<Masthead active={stack[0].screen as Tab} open={open} back={stack.length > 1 ? back : undefined} saving={saving} />}
     footer={!wideNav && !editing && <TabBar active={stack[0].screen as Tab} open={open} disabled={saving} />}
-    overlay={<Toast message={toast?.text ?? ''} />}
+    overlay={<Toast message={toast} />}
     list={route.screen === 'history' ? { data: history, keyExtractor: historyKey, renderItem: ({ item, index }) =>
       <HistoryRow item={item} first={index === 0} last={index === history.length - 1}
         onPress={() => go({ screen: 'occurrence', id: item.routineId, date: item.date })} /> } : undefined}>
     {bleed ? <>{notices && <Section style={{ paddingTop: 8 }}>{notices}</Section>}{body}</>
-      : <View style={{ gap: 20 }}>{notices}{body}</View>}
+      : <View style={{ gap: space.xl }}>{notices}{body}</View>}
   </Page></Entrance.Provider>;
 }
 
 export default function App() {
-  const [loaded, fontError] = useFonts({ [displayFamily]: require('./assets/brand/fonts/TiroDevanagariSanskrit-Regular.ttf') });
+  const [loaded, fontError] = useFonts({
+    [displayFamily]: require('./assets/brand/fonts/TiroDevanagariSanskrit-Regular.ttf'),
+    [journalFamily]: require('./assets/brand/fonts/kalam/Kalam-Regular.ttf'),
+  });
   const [opened, setOpened] = useState(false);
   const [splash, setSplash] = useState(true);
-  return <SafeAreaProvider><DisplayFace.Provider value={loaded ? displayFamily : serif}>
+  return <SafeAreaProvider><BrandFontsLoaded.Provider value={loaded}><JournalSoundsProvider>
     <ThemeProvider><MotionProvider><View style={{ flex: 1 }}>
       <Planner onReady={() => setOpened(true)} />
       {splash && <BrandSplash ready={opened && (loaded || !!fontError)} onDone={() => setSplash(false)} />}
     </View></MotionProvider></ThemeProvider>
-  </DisplayFace.Provider></SafeAreaProvider>;
+  </JournalSoundsProvider></BrandFontsLoaded.Provider></SafeAreaProvider>;
 }

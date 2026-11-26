@@ -7,7 +7,7 @@ import { usePalette } from './brand';
 import { HeroDecor } from './Journal';
 import { foldMinHeight, useLogoInk, type LogoTone } from './Logo';
 import { driver, exit, settle, useMotionEnabled } from './motion';
-import { markBase, markBud, markFold, markHead, markHeight, markLeft, markRight, wordGlyphs, wordScale, wordWidth } from './logoPaths';
+import { markBase, markBud, markFold, markHead, markHeight, markLeft, markRight, wordGlyphs, wordWidth } from './logoPaths';
 
 // Pivots as percentages of the 55 x markHeight box: leaves turn on the base point, the bud grows from its own foot.
 const base = `50% ${(markBase.y / markHeight * 100).toFixed(2)}%`;
@@ -90,22 +90,21 @@ export function LiveLogo({ height = 34, busy = false }: { height?: number; busy?
       left={{ transform: m.left }} right={{ transform: m.right }} bud={{ transform: m.bud }}
       head={{ opacity: m.headOpacity, transform: m.head }} />
     <Svg width={(13 + wordWidth) * unit} height={height} viewBox={`55 0 ${13 + wordWidth} ${markHeight}`}>
-      <G fill={ink} transform={`translate(68 34) scale(${wordScale} ${-wordScale})`}>
-        {wordGlyphs.map(([x, d]) => <Path key={x} d={d} transform={`translate(${x} 0)`} />)}
+      <G fill={ink} transform="translate(68 0)">
+        {wordGlyphs.map((d, i) => <Path key={i} d={d} />)}
       </G>
     </Svg>
   </View>;
 }
 
 // Stacked lockup for the splash: mark, 13 units of air, then the wordmark with 13-unit capitals (width ≈ the mark's).
-const capScale = 13 / 700;
-const wordTop = 34 + 13 + 13 - 760 * capScale; // baseline at 60, ascender box 760 font units tall
-const wordBox = 775 * capScale;
-const lockupWidth = wordWidth / wordScale * capScale;
+const capScale = 13 / 21;
+const wordTop = 47 - 3 * capScale; // The T starts at y=13; leave room above it for the handwritten h.
+const wordBox = (markHeight - 10) * capScale;
+const lockupWidth = wordWidth * capScale;
 const lockupHeight = wordTop + wordBox;
 const glyphStart = 700;
 const introLength = glyphStart + (wordGlyphs.length - 1) * 40 + 360;
-const glyphWidth = (i: number) => (wordGlyphs[i + 1]?.[0] ?? wordWidth / wordScale) - wordGlyphs[i][0];
 
 /**
  * Brand splash on the theme's paper. Picks up from the native splash (a lone gold bindu at screen centre on the same
@@ -183,20 +182,19 @@ export function BrandSplash({ ready, onDone }: { ready: boolean; onDone: () => v
     onLayout={() => { void NativeSplash.hideAsync().catch(() => {}); }}
     style={[StyleSheet.absoluteFill, s.screen, { backgroundColor: t.canvas, opacity: v.fade }]}>
     <View aria-hidden pointerEvents="none" style={[StyleSheet.absoluteFill, s.clip]}><HeroDecor inset={inset} wide={width / fontScale >= 760} art={false} /></View>
-    <View style={{ width: lockupWidth * unit, height: lockupHeight * unit, alignItems: 'center' }}>
+    <View style={{ width: Math.max(55, lockupWidth) * unit, height: lockupHeight * unit, alignItems: 'center' }}>
       <MarkLayers unit={unit} ink={t.ink} gold={t.gold}
         left={leaf(1, breath.left)} right={leaf(-1, breath.right)}
         bud={{ opacity: v.bud.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }),
           transform: [{ scale: v.bud.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }, ...breath.bud] }}
         head={{ opacity: breath.headOpacity,
           transform: [{ translateY: v.head.interpolate({ inputRange: [0, 1], outputRange: [startDrop, 0] }) }, ...breath.head] }} />
-      {wordGlyphs.map(([x, d], i) => <Animated.View key={x} style={{
-        position: 'absolute', left: (x * capScale - 1) * unit, top: wordTop * unit, opacity: v.glyphs[i],
+      {wordGlyphs.map((d, i) => <Animated.View key={i} style={{
+        position: 'absolute', alignSelf: 'center', top: wordTop * unit, opacity: v.glyphs[i],
         transform: [{ translateY: v.glyphs[i].interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }],
       }}>
-        <Svg width={(glyphWidth(i) * capScale + 2) * unit} height={wordBox * unit}
-          viewBox={`${-1 / capScale} -760 ${glyphWidth(i) + 2 / capScale} 775`}>
-          <Path d={d} fill={t.ink} transform="scale(1 -1)" />
+        <Svg width={lockupWidth * unit} height={wordBox * unit} viewBox={`0 10 ${wordWidth} ${markHeight - 10}`}>
+          <Path d={d} fill={t.ink} />
         </Svg>
       </Animated.View>)}
     </View>

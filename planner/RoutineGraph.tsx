@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Animated, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Animated, Platform, Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { Path } from 'react-native-svg';
 import { radius, tint, usePalette } from './brand';
@@ -10,7 +10,7 @@ import {
   clock, days, nameKey, newStepId, parseClock, prune, stepNamed, timerLabel, validTime, weekOrder,
   type Plan, type Recipe, type Routine, type Step,
 } from './planner';
-import { Button, Card, Chip, Copy, Field, Heading, Label, Notice, Pill, Row, Sheet, Toggle } from './ui';
+import { Button, Card, Chip, Copy, Field, Heading, Label, Notice, Pill, Row, Sheet, Toggle, usePageScroll } from './ui';
 
 export type Apply = (next: Plan, options?: { toast?: string; reminders?: 'refresh' | 'enable'; done?: () => void }) => void;
 const schedules = { 'Every day': weekOrder, Weekdays: weekOrder.slice(0, 5), Unscheduled: [] };
@@ -41,6 +41,7 @@ export default function RoutineGraph({ id, plan, reviewed, saving, apply, remove
         { reminders: ask ? 'enable' : 'refresh', toast: 'Routine created' })} /></Card>
   </>;
 
+  const addAt = (at: number) => setSheet({ kind: 'add', at });
   const stepFor = (stepId: string) => plan.steps.find(step => step.id === stepId);
   const withRoutine = (next: Routine, extra: Partial<Plan> = {}) =>
     prune({ ...plan, ...extra, routines: plan.routines.map(item => item.id === id ? next : item) });
@@ -70,22 +71,21 @@ export default function RoutineGraph({ id, plan, reviewed, saving, apply, remove
   const editStep = sheet?.kind === 'edit' ? stepFor(sheet.stepId) : undefined;
   return <>
     <View style={{ gap: 8 }}><Eyebrow label="Routine" /><Reveal delay={50}><Heading size="xl">{routine.name}</Heading></Reveal></View>
-    <Copy small muted>Hold a step to edit, move or remove it. Tap an arrow to add a step there.</Copy>
+    <Copy small muted>{routine.steps.length ? 'Hold a step to edit, move or remove it. Tap an arrow to insert one there.' : 'Add the first step from Start.'}</Copy>
     <View style={s.canvas}>
-      <StartNode routine={routine} disabled={saving} onPress={() => setSheet({ kind: 'settings' })} />
+      <StartNode routine={routine} disabled={saving} add={() => addAt(0)} onPress={() => setSheet({ kind: 'settings' })} />
       {routine.steps.map((stepId, index) => {
         const step = stepFor(stepId);
         const grow = fresh?.index === index ? fresh.nonce : undefined;
         return <View key={`${index}:${stepId}:${grow ?? ''}`} style={s.link}>
-          <Edge label={`Insert step before step ${index + 1}`} grow={grow} disabled={saving} onPress={() => setSheet({ kind: 'add', at: index })} />
+          <Edge label={`Insert step before step ${index + 1}`} grow={grow} disabled={saving} onPress={() => addAt(index)} />
           <StepNode position={index + 1} step={step} recipe={[...plan.recipes, ...reviewed].find(r => r.id === step?.recipeId)} grow={grow}
-            disabled={saving} hold={() => setSheet({ kind: 'menu', index })} />
+            disabled={saving} add={() => addAt(index + 1)} hold={() => setSheet({ kind: 'menu', index })} />
         </View>;
       })}
       <Edge tail />
-      <PullToAdd disabled={saving} add={() => setSheet({ kind: 'add', at: routine.steps.length })} />
+      <AddNode position={routine.steps.length + 1} disabled={saving} onPress={() => addAt(routine.steps.length)} />
     </View>
-    <Row><Button label="Add step" primary="add" disabled={saving} onPress={() => setSheet({ kind: 'add', at: routine.steps.length })} /></Row>
     {routine.steps.length === 0 && <Notice tone="info">A routine appears on Today once it has a step.</Notice>}
 
     {deleting ? <Card>
@@ -245,11 +245,11 @@ function StepSummary({ step, recipe }: { step: Step; recipe?: Recipe }) {
   </Row>;
 }
 
-function StartNode({ routine, disabled, onPress }: { routine: Routine; disabled: boolean; onPress: () => void }) {
+function StartNode({ routine, disabled, onPress, add }: { routine: Routine; disabled: boolean; onPress: () => void; add: () => void }) {
   const t = usePalette();
   const { scale, ...events } = usePressMotion(0.96);
   return <Animated.View style={{ transform: [{ scale }], alignSelf: 'center' }}>
-    <Pressable {...events} accessibilityRole="button" accessibilityLabel={`Start: ${routine.name}`} accessibilityHint="Opens routine settings"
+    <PullNode {...events} add={add} accessibilityRole="button" accessibilityLabel={`Start: ${routine.name}`}  accessibilityHint="Opens routine settings"
       disabled={disabled} onPress={onPress} style={[s.start, { backgroundColor: t.ink, boxShadow: t.shadow }]}>
       <View style={[s.startDot, { backgroundColor: t.gold }]}><Icon name="routines" size={18} color={t.deep} strokeWidth={1.8} /></View>
       <View style={{ flexShrink: 1 }}>
@@ -257,7 +257,7 @@ function StartNode({ routine, disabled, onPress }: { routine: Routine; disabled:
         <Text style={[s.startTitle, { color: t.onInk }]}>{scheduleLabel(routine)}</Text>
       </View>
       <Icon name="edit" size={16} color={t.onInk} />
-    </Pressable>
+    </PullNode>
   </Animated.View>;
 }
 
@@ -274,8 +274,8 @@ function useGrow(grow?: number) {
   return value;
 }
 
-function StepNode({ position, step, recipe, grow, disabled, hold }: {
-  position: number; step?: Step; recipe?: Recipe; grow?: number; disabled: boolean; hold: () => void;
+function StepNode({ position, step, recipe, grow, disabled, hold, add }: {
+  position: number; step?: Step; recipe?: Recipe; grow?: number; disabled: boolean; hold: () => void; add: () => void;
 }) {
   const t = usePalette();
   const { scale, ...events } = usePressMotion(0.96);
@@ -284,7 +284,7 @@ function StepNode({ position, step, recipe, grow, disabled, hold }: {
   const name = step?.name ?? 'Missing step';
   return <Animated.View style={{ width: '100%', transform: [{ scale: Animated.multiply(scale, pop.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] })) }],
     opacity: pop.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 1, 1] }) }}>
-    <Pressable {...events} accessibilityRole="button" accessibilityLabel={`Step ${position}: ${name}`}
+    <PullNode {...events} add={add} accessibilityRole="button" accessibilityLabel={`Step ${position}: ${name}`}
       accessibilityHint="Hold to edit, move or remove" accessibilityActions={[{ name: 'longpress', label: 'Edit, move or remove' }]}
       onAccessibilityAction={() => hold()} disabled={disabled} delayLongPress={350}
       onLongPress={() => { void Haptics.selectionAsync().catch(() => {}); hold(); }} onPress={() => setHint(!hint)}
@@ -295,11 +295,11 @@ function StepNode({ position, step, recipe, grow, disabled, hold }: {
         {step && <StepSummary step={step} recipe={recipe} />}
         {hint && <Copy small muted>{step?.note || 'Hold to edit, move or remove.'}</Copy>}
       </View>
-    </Pressable>
+    </PullNode>
   </Animated.View>;
 }
 
-// Arrow between nodes. A pressable edge inserts a step at that point; the tail edge leads to the pull handle.
+// Arrow between nodes. A pressable edge inserts a step at that point; the tail leads to the append button.
 function Edge({ label, onPress, disabled, grow, tail }: { label?: string; onPress?: () => void; disabled?: boolean; grow?: number; tail?: boolean }) {
   const t = usePalette();
   const draw = useGrow(grow);
@@ -320,37 +320,90 @@ function Edge({ label, onPress, disabled, grow, tail }: { label?: string; onPres
   </Pressable>;
 }
 
-// Ghost node at the end of the chain. Pulling it down far enough opens a new step.
-function PullToAdd({ add, disabled }: { add: () => void; disabled: boolean }) {
+// Placeholder for the next node in the chain. Tapping it appends a step; pulling the node above does the same.
+function AddNode({ position, disabled, onPress }: { position: number; disabled: boolean; onPress: () => void }) {
   const t = usePalette();
-  const [pull] = useState(() => new Animated.Value(0));
-  const ready = useRef(false);
-  const latest = useRef({ add, disabled });
-  latest.current = { add, disabled };
-  const [responder] = useState(() => PanResponder.create({
-    onMoveShouldSetPanResponderCapture: (_, { dy, dx }) => !latest.current.disabled && dy > 6 && Math.abs(dy) > Math.abs(dx),
-    onPanResponderTerminationRequest: () => false,
-    onPanResponderMove: (_, { dy }) => {
-      const distance = Math.max(0, Math.min(dy, 120));
-      pull.setValue(distance);
-      if (distance > 64 !== ready.current) {
-        ready.current = distance > 64;
-        if (ready.current) void Haptics.selectionAsync().catch(() => {});
-      }
-    },
-    onPanResponderRelease: () => {
-      if (ready.current) latest.current.add();
-      ready.current = false;
-      Animated.spring(pull, { toValue: 0, stiffness: 320, damping: 22, useNativeDriver: driver }).start();
-    },
-    onPanResponderTerminate: () => { ready.current = false; pull.setValue(0); },
-  }));
-  return <Animated.View {...responder.panHandlers} aria-hidden
-    style={[s.ghost, { borderColor: t.border, transform: [{ translateY: pull.interpolate({ inputRange: [0, 120], outputRange: [0, 48] }) },
-      { scale: pull.interpolate({ inputRange: [0, 64, 120], outputRange: [1, 1.04, 1.06] }) }] }]}>
-    <Icon name="down" size={18} color={t.muted} />
-    <Text style={[s.ghostText, { color: t.muted }]}>Pull down to add a step</Text>
+  const { scale, ...events } = usePressMotion();
+  return <Animated.View style={{ width: '100%', transform: [{ scale }] }}>
+    <Pressable {...events} accessibilityRole="button" accessibilityLabel="Add step" accessibilityHint={`Adds step ${position} at the end`}
+      disabled={disabled} onPress={onPress}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [s.node, s.add, (pressed || hovered)
+        ? { borderColor: t.ink, backgroundColor: tint(t.sky, t.dark ? 0.2 : 0.16) } : { borderColor: t.border, backgroundColor: 'transparent' },
+        disabled && { opacity: 0.4 }]}>
+      <View style={[s.number, { backgroundColor: t.ink }]}><Icon name="plus" size={18} color={t.onInk} strokeWidth={2.2} /></View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[s.nodeTitle, { color: t.ink }]}>Add step</Text>
+        <Text style={[s.addHint, { color: t.muted }]}>{position === 1 ? 'Or pull down on Start' : 'Or pull down on the step above'}</Text>
+      </View>
+      <Text aria-hidden style={[s.numberText, { color: t.muted }]}>{String(position).padStart(2, '0')}</Text>
+    </Pressable>
   </Animated.View>;
+}
+
+const pullThreshold = 48;
+function PullNode({ add, disabled, onPress, onLongPress, children, ...props }: Omit<PressableProps, 'children'> & { add: () => void; children: ReactNode }) {
+  const t = usePalette();
+  const setScroll = usePageScroll();
+  const motion = useMotionEnabled();
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const dragged = useRef(false);
+  const [armed, setArmed] = useState(false);
+  const [pull] = useState(() => new Animated.Value(0));
+  useEffect(() => () => { if (start.current) setScroll(true); }, [setScroll]);
+  useEffect(() => { if (armed) void Haptics.selectionAsync().catch(() => {}); }, [armed]);
+
+  function reset() {
+    start.current = null;
+    setScroll(true);
+    setArmed(false);
+    pull.setValue(0);
+  }
+  function begin(x: number, y: number) {
+    if (disabled) return;
+    dragged.current = false;
+    start.current = { x, y };
+    if (Platform.OS !== 'web') setScroll(false);
+  }
+  function measure(x: number, y: number) {
+    if (!start.current) return false;
+    const dx = Math.abs(x - start.current.x), dy = y - start.current.y;
+    if (Math.max(dx, Math.abs(dy)) > 8) dragged.current = true;
+    if (dy < -8 || (dx > 8 && dx > Math.abs(dy))) { reset(); return false; }
+    if (motion) pull.setValue(Math.min(1, Math.max(0, dy / pullThreshold)) * 8);
+    return dy >= pullThreshold && dy > dx;
+  }
+  function end(x: number, y: number) {
+    const insert = measure(x, y);
+    reset();
+    if (insert && !disabled) add();
+  }
+  function cancel() { dragged.current = true; reset(); }
+  const gesture: PressableProps = Platform.OS === 'web' ? {
+    onPointerDown: e => {
+      const p = e.nativeEvent;
+      if (!p.isPrimary) { cancel(); return; }
+      if (p.button !== 0) return;
+      if (typeof e.currentTarget === 'object' && 'setPointerCapture' in e.currentTarget) e.currentTarget.setPointerCapture(p.pointerId);
+      begin(p.clientX, p.clientY);
+    },
+    onPointerMove: ({ nativeEvent: p }) => { if (start.current) setArmed(measure(p.clientX, p.clientY)); },
+    onPointerUp: ({ nativeEvent: p }) => end(p.clientX, p.clientY), onPointerCancel: cancel,
+  } : {
+    onTouchStart: ({ nativeEvent: p }) => p.touches.length === 1 ? begin(p.pageX, p.pageY) : cancel(),
+    onTouchMove: ({ nativeEvent: p }) => setArmed(measure(p.pageX, p.pageY)),
+    onTouchEnd: ({ nativeEvent: p }) => end(p.pageX, p.pageY), onTouchCancel: cancel,
+  };
+  return <View style={Platform.OS === 'web' && ({ touchAction: 'pan-down pinch-zoom', userSelect: 'none' } as object)}>
+    <Pressable {...props} {...gesture} disabled={disabled} onLongPress={onLongPress && (e => {
+      if (!dragged.current) { reset(); onLongPress(e); }
+    })} onPress={e => {
+      if (!dragged.current || (e?.nativeEvent && 'detail' in e.nativeEvent && !e.nativeEvent.detail)) onPress?.(e);
+    }}>{children}</Pressable>
+    <Animated.View aria-hidden pointerEvents="none" style={[s.pullCue, { transform: [{ translateY: pull }] }]}>
+      {armed ? <Text style={[s.release, { color: t.onInk, backgroundColor: t.ink }]}>Release to add</Text>
+        : <View style={[s.grip, { backgroundColor: t.border }]} />}
+    </Animated.View>
+  </View>;
 }
 
 const s = StyleSheet.create({
@@ -366,8 +419,10 @@ const s = StyleSheet.create({
   nodeTitle: { fontSize: 17, lineHeight: 22, fontWeight: '700' },
   edge: { alignItems: 'center', justifyContent: 'center', minWidth: 48 },
   insert: { position: 'absolute', width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  ghost: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 64,
-    borderRadius: radius.card, borderWidth: 1.5, borderStyle: 'dashed' },
-  ghostText: { fontSize: 14, fontWeight: '600' },
+  add: { borderWidth: 1.5, borderStyle: 'dashed' },
+  addHint: { fontSize: 13, lineHeight: 18 },
+  pullCue: { position: 'absolute', alignSelf: 'center', bottom: 4 },
+  grip: { width: 20, height: 3, borderRadius: 2, opacity: 0.65 },
+  release: { fontSize: 12, lineHeight: 16, fontWeight: '600', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 11 },
   days: { flexDirection: 'row', gap: 6 },
 });

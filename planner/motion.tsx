@@ -110,8 +110,8 @@ export function usePop(on: boolean) {
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     if (!enabled || !on) { scale.setValue(1); return; }
-    scale.setValue(0.6);
-    Animated.spring(scale, { toValue: 1, stiffness: 420, damping: 14, mass: 0.6, useNativeDriver: driver, isInteraction: false }).start();
+    scale.setValue(0.94);
+    Animated.spring(scale, { toValue: 1, stiffness: 420, damping: 32, mass: 0.6, overshootClamping: true, useNativeDriver: driver, isInteraction: false }).start();
   }, [on, enabled, scale]);
   return scale;
 }

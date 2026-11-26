@@ -1,6 +1,6 @@
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { colors, usePalette } from './brand';
-import { markBud, markFold, markHead, markHeight, markLeft, markRight, wordGlyphs, wordScale, wordWidth } from './logoPaths';
+import { markBud, markFold, markHead, markHeight, markLeft, markRight, wordGlyphs, wordWidth } from './logoPaths';
 
 export type LogoTone = 'ink' | 'reverse';
 // Below this height the 1.7-unit fold cut blurs into the leaf, so the small optical size drops it.
@@ -28,8 +28,8 @@ export function Logo({ height = 34, mark = false, tone = 'ink' }: { height?: num
     viewBox={`0 0 ${width} ${markHeight}`}>
     <MarkShapes fill={ink} fold={height >= foldMinHeight} />
     <Circle cx={markHead.cx} cy={markHead.cy} r={markHead.r} fill={gold} />
-    {!mark && <G fill={ink} transform={`translate(68 34) scale(${wordScale} ${-wordScale})`}>
-      {wordGlyphs.map(([x, d]) => <Path key={x} d={d} transform={`translate(${x} 0)`} />)}
+    {!mark && <G fill={ink} transform="translate(68 0)">
+      {wordGlyphs.map((d, i) => <Path key={i} d={d} />)}
     </G>}
   </Svg>;
 }
