@@ -30,7 +30,11 @@
           "image": "./assets/brand/splash-bindu.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#234386"
+          "backgroundColor": "#fbf9f6",
+          "dark": {
+            "image": "./assets/brand/splash-bindu.png",
+            "backgroundColor": "#152235"
+          }
         }
       ]
     ],

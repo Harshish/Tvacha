@@ -3,7 +3,7 @@ import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native
 import Svg, { Circle, G } from 'react-native-svg';
 import { tint, usePalette } from './brand';
 import { Icon, type IconName } from './Icons';
-import { Blob, IconBadge } from './Ornaments';
+import { Blob, IconBadge, sprigs } from './Ornaments';
 import { dateKey, days, type Occurrence, type Routine } from './planner';
 import { driver, settle, useMotionEnabled, usePressMotion, useTween } from './motion';
 import { Copy, Pill } from './ui';
@@ -141,7 +141,6 @@ export function TimelineItem({ children, last }: { children: ReactNode; last?: b
   </View>;
 }
 
-const sprigs = { tulsi: require('./assets/botanicals/tulsi.png'), amla: require('./assets/botanicals/amla.png'), turmeric: require('./assets/botanicals/turmeric.png') };
 export function EmptyState({ title, body, sprig = 'tulsi', color, children }: {
   title: string; body?: string; sprig?: keyof typeof sprigs; color?: string; children?: ReactNode;
 }) {

@@ -1,23 +1,19 @@
-import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { usePalette } from './brand';
+import { Sprig } from './Ornaments';
 
+// One quiet, large pen piece fixed at the bottom-right margin, behind everything, so long screens never feel bare.
+// Sections with their own art (Today's bands, chapter titles) carry the louder, hand-placed pieces; keeping this to a
+// single faint tulsi stops any screen holding more than two or three herbs.
 export function BotanicalMargins() {
   const { width } = useWindowDimensions();
   const t = usePalette();
-  const size = Math.min(230, Math.max(100, width * 0.26));
-  const ink = { tintColor: t.ink, opacity: t.dark ? 0.21 : 0.17 };
+  const size = Math.min(300, Math.max(150, width * 0.34));
   return <View aria-hidden pointerEvents="none" style={[StyleSheet.absoluteFill, s.canvas]}>
-    <Image accessible={false} resizeMode="contain" source={require('./assets/botanicals/tulsi.png')}
-      style={[s.tulsi, ink, { width: size, height: size * 1.2 }]} />
-    <Image accessible={false} resizeMode="contain" source={require('./assets/botanicals/amla.png')}
-      style={[s.amla, ink, { width: size * 0.72, height: size * 0.67 }]} />
-    <Image accessible={false} resizeMode="contain" source={require('./assets/botanicals/turmeric.png')}
-      style={[s.turmeric, ink, { width: size * 0.9, height: size * 0.82 }]} />
+    <Sprig kind="tulsi" width={size} color={t.ink} opacity={t.dark ? 0.16 : 0.14} rotate={-14} style={s.tulsi} />
   </View>;
 }
 const s = StyleSheet.create({
   canvas: { overflow: 'hidden' },
-  tulsi: { position: 'absolute', right: '2%', top: '12%', transform: [{ rotate: '10deg' }] },
-  amla: { position: 'absolute', left: '-2%', top: '48%', transform: [{ rotate: '-15deg' }] },
-  turmeric: { position: 'absolute', right: '1%', bottom: '3%', transform: [{ rotate: '-12deg' }] },
+  tulsi: { right: '-8%', bottom: '-6%' },
 });

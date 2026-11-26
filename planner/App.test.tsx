@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import storage from '@react-native-async-storage/async-storage';
-import { AccessibilityInfo, Animated, useColorScheme } from 'react-native';
+import { AccessibilityInfo, Animated, Dimensions, useColorScheme } from 'react-native';
 import App from './App';
 import { colors, dark, light } from './brand';
 import * as reviewedContent from './reviewedContent';
@@ -110,6 +110,21 @@ it('plays the splash intro and fades it out when motion is allowed', async () =>
   expect(screen.getAllByRole('image', { name: 'Tvacha' })).toHaveLength(2);
   await wait(500);
   expect(screen.getAllByRole('image', { name: 'Tvacha' })).toHaveLength(1);
+});
+
+it('navigates wide windows with inline section links and keeps appearance in a popover, without a menu drawer', async () => {
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 1280, height: 800, scale: 2, fontScale: 1 });
+  render(<App />);
+  await screen.findByRole('link', { name: 'Today section', selected: true });
+  expect(screen.queryByRole('button', { name: 'Navigation menu' })).toBeNull();
+  expect(screen.queryByRole('tablist')).toBeNull();
+  fireEvent.press(screen.getByRole('link', { name: 'Recipes section' }));
+  expect(screen.getByRole('header', { name: 'Recipes' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Recipes section', selected: true })).toBeTruthy();
+  press('Appearance');
+  press('Dark theme');
+  press('Close appearance');
+  expect(screen.getByRole('header', { name: 'Recipes' })).toHaveStyle({ color: dark.ink });
 });
 
 it('remembers a manual theme and can return to the system appearance', async () => {

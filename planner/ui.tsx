@@ -3,7 +3,7 @@ import {
   Animated, type FlatListProps, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text, TextInput, View,
   type StyleProp, type ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 import { colors, radius, space, tint, usePalette } from './brand';
 import { BotanicalMargins } from './BotanicalMargins';
 import { Icon, type IconName } from './Icons';
@@ -12,34 +12,66 @@ import { driver, Entrance, Reveal, useMotionEnabled, usePop, usePressMotion } fr
 
 const ScrollY = createContext<Animated.Value>(new Animated.Value(0));
 export const useScrollY = () => useContext(ScrollY);
+// Height of the floating header. A bleed section can extend up by this much to run behind it.
+const HeaderInset = createContext(0);
+export const useHeaderInset = () => useContext(HeaderInset);
 
 // `bleed` drops the page padding so screens can stack full-width colour sections.
 // `footer` (the phone tab bar) sits below the scroll area and paints its own bottom inset; `overlay` floats above the content.
+// `header` floats over the top of the content, which starts below it and scrolls beneath it; the header paints the top inset.
 export function Page<T>({ children, wide, bleed, header, overlay, footer, list, contentKey }: {
   children: ReactNode; wide?: boolean; bleed?: boolean; header?: ReactNode; overlay?: ReactNode; footer?: ReactNode; contentKey?: string;
   list?: Pick<FlatListProps<T>, 'data' | 'renderItem' | 'keyExtractor'>;
 }) {
   const t = usePalette();
+  const insets = useSafeAreaInsets();
   const [y] = useState(() => new Animated.Value(0));
+  // Estimate until the header reports its height, so content never starts under it.
+  const [top, setTop] = useState(header ? insets.top + 52 : 0);
   useEffect(() => { y.setValue(0); }, [contentKey, y]);
+  useThemedScrollbars(t);
   const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y } } }], { useNativeDriver: driver });
-  const content = bleed ? styles.bleed : [styles.content, wide && styles.wide];
+  const content = [bleed ? styles.bleed : [styles.content, wide && styles.wide], { paddingTop: top + (bleed ? 0 : space.md) }];
   const List = Animated.FlatList as unknown as (props: FlatListProps<T> & { onScroll: unknown }) => ReactNode;
-  return <ScrollY.Provider value={y}><SafeAreaView edges={footer ? ['top', 'left', 'right'] : undefined} style={{ flex: 1, backgroundColor: t.canvas }}>
+  const edges: Edge[] = ['left', 'right', ...(header ? [] : ['top'] as const), ...(footer ? [] : ['bottom'] as const)];
+  return <ScrollY.Provider value={y}><HeaderInset.Provider value={top}><SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: t.canvas }}>
     <StatusBar barStyle={t.dark ? 'light-content' : 'dark-content'} />
-    <BotanicalMargins />
-    {header}
+    {/* Full-bleed screens (Today) place their own art per section. */}
+    {!bleed && <BotanicalMargins />}
     <View style={{ flex: 1 }}>
     {list ? <List key={contentKey} {...list} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={content}
-      initialNumToRender={10} maxToRenderPerBatch={8} windowSize={7} removeClippedSubviews={Platform.OS === 'android'}
+      scrollIndicatorInsets={{ top }} indicatorStyle={t.dark ? 'white' : 'black'} initialNumToRender={10} maxToRenderPerBatch={8} windowSize={7} removeClippedSubviews={Platform.OS === 'android'}
       ItemSeparatorComponent={RowSeparator} ListHeaderComponent={<View style={styles.section}>{children}</View>} />
       : <Animated.ScrollView key={contentKey} onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={content}
-        keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}>{children}</Animated.ScrollView>}
+        scrollIndicatorInsets={{ top }} indicatorStyle={t.dark ? 'white' : 'black'} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}>{children}</Animated.ScrollView>}
+    {header && <View style={styles.header} pointerEvents="box-none" onLayout={e => setTop(e.nativeEvent.layout.height)}>{header}</View>}
     {overlay}
     </View>
     {footer}
-  </SafeAreaView></ScrollY.Provider>;
+  </SafeAreaView></HeaderInset.Provider></ScrollY.Provider>;
 }
+// Web scrollbars in the theme: a thin, rounded ink-tinted thumb on a clear track, so the bar sits on the paper
+// rather than in a grey gutter. Phones keep native indicators, set to suit light or dark.
+function useThemedScrollbars(t: ReturnType<typeof usePalette>) {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const thumb = tint(t.ink, t.dark ? 0.28 : 0.22);
+    const hover = tint(t.ink, t.dark ? 0.45 : 0.38);
+    let style = document.getElementById('tvacha-scrollbars');
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'tvacha-scrollbars';
+      document.head.appendChild(style);
+    }
+    style.textContent = `* { scrollbar-width: thin; scrollbar-color: ${thumb} transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: ${thumb}; background-clip: content-box; border: 3px solid transparent; border-radius: 10px; }
+*::-webkit-scrollbar-thumb:hover { background: ${hover}; background-clip: content-box; }
+*::-webkit-scrollbar-corner { background: transparent; }`;
+  }, [t.ink, t.dark]);
+}
+
 function RowSeparator() {
   const t = usePalette();
   return <View style={{ backgroundColor: t.surface }}><View style={[styles.separator, { backgroundColor: t.line }]} /></View>;
@@ -255,6 +287,7 @@ const styles = StyleSheet.create({
   sheetClose: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   content: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 20, paddingTop: space.md, paddingBottom: 112, gap: space.lg },
   wide: { maxWidth: 1100 }, section: { gap: space.lg, marginBottom: space.md },
+  header: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 },
   bleed: { paddingBottom: 0 },
   sectionInner: { width: '100%', maxWidth: 1100, alignSelf: 'center', paddingHorizontal: 20, gap: space.lg },
   heading: { fontWeight: '700' },

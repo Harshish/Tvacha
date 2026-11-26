@@ -33,12 +33,6 @@ type Route = { screen: Tab } | { screen: 'routine' | 'routine-edit'; id: number 
   | { screen: 'recipe' | 'recipe-edit' | 'ingredients'; id: string } | { screen: 'occurrence'; id: number; date: string }
   | { screen: 'guidance' } | { screen: 'reviewed-copy'; id: number; stepId: string };
 const home = { screen: 'today' } as const;
-// Compact app-bar titles on phones.
-const titles: Record<Route['screen'], string> = {
-  today: 'Today', routines: 'Routines', recipes: 'Recipes', shopping: 'Shopping', history: 'History', routine: 'Routine',
-  'routine-edit': 'Build routine', recipe: 'Recipe', 'recipe-edit': 'Edit recipe', ingredients: 'Ingredients',
-  occurrence: 'Journal record', guidance: 'Reviewed routines', 'reviewed-copy': 'Personal copy',
-};
 const historyKey = (item: Occurrence) => `${item.routineId}:${item.date}`;
 type CommitOptions = { occurrence?: Occurrence; reminders?: 'refresh' | 'enable'; toast?: string };
 const dayLabel = (routine: Routine) => routine.days.length
@@ -228,7 +222,7 @@ function Planner({ onReady }: { onReady: () => void }) {
         createRecipe={() => go({ screen: 'recipe-edit', id: personalId })} open={open} routines={active} history={plan.history}
         done={done} total={scheduled.length} streak={streak(plan.history, now)} extras={extras || undefined}
         recipeCount={plan.recipes.length} shoppingCount={plan.shopping.filter(item => !item.checked).length} />
-        : <><ChapterTitle title="Routines" hindi="दिनचर्या" eyebrow="Daily practice" color={t.accent} detail="Each routine with its steps, days and time." />
+        : <><ChapterTitle title="Routines" hindi="दिनचर्या" eyebrow="Daily practice" color={t.accent} sprig="aloe" detail="Each routine with its steps, days and time." />
           <Reveal delay={80}>{entries}</Reveal>
           <Row><Button label="Create my routine" primary="add" onPress={createRoutine} /></Row>
           {extras}</>;
@@ -276,7 +270,7 @@ function Planner({ onReady }: { onReady: () => void }) {
       break;
     }
     case 'recipes':
-      body = <><ChapterTitle title="Recipes" hindi="विधियाँ" eyebrow="Preparations" color={t.sage} detail="Personal preparations you can attach to any routine step." />
+      body = <><ChapterTitle title="Recipes" hindi="विधियाँ" eyebrow="Preparations" color={t.sage} sprig="amla" detail="Personal preparations you can attach to any routine step." />
         <Reveal delay={80}>{plan.recipes.length === 0
           ? <Card><EmptyState title="No personal recipes yet" sprig="amla" color={t.sage} body="Save a preparation once and reuse it in any routine." /></Card>
           : <List>{plan.recipes.map(item => <ListRow key={item.id} icon="recipes" color={t.sage} title={item.name}
@@ -356,7 +350,7 @@ function Planner({ onReady }: { onReady: () => void }) {
         })} />;
       break;
     case 'history':
-      body = <><ChapterTitle title="History" hindi="इतिहास" eyebrow="Journal" color={t.sand} detail="Each day you completed or skipped a routine." />
+      body = <><ChapterTitle title="History" hindi="इतिहास" eyebrow="Journal" color={t.sand} sprig="turmeric" detail="Each day you completed or skipped a routine." />
         {plan.history.length === 0 && <Card><EmptyState title="No history yet" sprig="turmeric" color={t.sand}
           body="Completed and skipped occurrences will appear here." /></Card>}
       </>;
@@ -378,8 +372,7 @@ function Planner({ onReady }: { onReady: () => void }) {
   // Editors keep focus: no tab bar while a form may hold unsaved changes.
   const editing = route.screen === 'recipe-edit' || route.screen === 'routine-edit' && !routine;
   return <Entrance.Provider value={entrance}><Page<Occurrence> bleed={bleed} contentKey={`${route.screen}:${'id' in route ? route.id : ''}:${stack.length}`}
-    header={<Masthead active={stack[0].screen as Tab} open={open} back={stack.length > 1 ? back : undefined} saving={saving}
-      title={titles[route.screen]} />}
+    header={<Masthead active={stack[0].screen as Tab} open={open} back={stack.length > 1 ? back : undefined} saving={saving} />}
     footer={!wideNav && !editing && <TabBar active={stack[0].screen as Tab} open={open} disabled={saving} />}
     overlay={<Toast message={toast?.text ?? ''} />}
     list={route.screen === 'history' ? { data: history, keyExtractor: historyKey, renderItem: ({ item, index }) =>

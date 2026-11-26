@@ -65,7 +65,7 @@ export default function Shopping({ items, now, reminder, saving, add, check, set
   }
 
   return <>
-    <ChapterTitle title="Shopping list" hindi="खरीदारी" eyebrow="Errands" color={t.sky} detail="Ingredients from your recipes and anything else you need." />
+    <ChapterTitle title="Shopping list" hindi="खरीदारी" eyebrow="Errands" color={t.sky} sprig="ashwagandha" detail="Ingredients from your recipes and anything else you need." />
     <Card>
       <View style={s.add}>
         <View style={{ flex: 1, minWidth: 200 }}><Field label="Shopping item" icon="basket" placeholder="Cotton towel" value={label} onChange={setLabel} /></View>

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as NativeSplash from 'expo-splash-screen';
 import Svg, { Circle, G, Path } from 'react-native-svg';
-import { colors } from './brand';
+import { usePalette } from './brand';
+import { HeroDecor } from './Journal';
 import { foldMinHeight, useLogoInk, type LogoTone } from './Logo';
 import { driver, exit, settle, useMotionEnabled } from './motion';
 import { markBase, markBud, markFold, markHead, markHeight, markLeft, markRight, wordGlyphs, wordScale, wordWidth } from './logoPaths';
@@ -106,13 +108,19 @@ const introLength = glyphStart + (wordGlyphs.length - 1) * 40 + 360;
 const glyphWidth = (i: number) => (wordGlyphs[i + 1]?.[0] ?? wordWidth / wordScale) - wordGlyphs[i][0];
 
 /**
- * Brand splash on indigo. Picks up from the native splash (a lone gold bindu at screen centre): the bindu rises,
- * the bud grows beneath it, the leaves unfold and the wordmark settles in. Breathes until `ready`, then fades out.
- * Under Reduce Motion it shows the finished lockup and leaves without movement.
+ * Brand splash on the theme's paper. Picks up from the native splash (a lone gold bindu at screen centre on the same
+ * paper): the bindu rises, the bud grows beneath it, the leaves unfold and the wordmark settles in, among the same
+ * ribbons as Today's hero, in the same places. No pen art: the splash stays minimal. Breathes until `ready`, then
+ * fades out, so the lockup dissolves into a scene that is already there. Under Reduce Motion it shows the finished
+ * lockup and leaves without movement.
  */
 export const splashMarkWidth = 144; // dp; 1 unit = 144 / 55 ≈ φ² dp. The native splash image is sized to match.
 export function BrandSplash({ ready, onDone }: { ready: boolean; onDone: () => void }) {
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const t = usePalette();
+  const top = useSafeAreaInsets().top;
+  // Where Today's hero will sit: below the top bar it reaches behind (phone bar 53 dp, wide bar 65 dp).
+  const inset = top + (width >= 760 ? 65 : 53);
   const unit = Math.min(splashMarkWidth, width * 0.4) / 55;
   const [reduced, setReduced] = useState<boolean>();
   const [introDone, setIntroDone] = useState(false);
@@ -173,9 +181,10 @@ export function BrandSplash({ ready, onDone }: { ready: boolean; onDone: () => v
 
   return <Animated.View pointerEvents={leaving ? 'none' : 'auto'} accessible accessibilityRole="image" accessibilityLabel="Tvacha"
     onLayout={() => { void NativeSplash.hideAsync().catch(() => {}); }}
-    style={[StyleSheet.absoluteFill, s.screen, { opacity: v.fade }]}>
+    style={[StyleSheet.absoluteFill, s.screen, { backgroundColor: t.canvas, opacity: v.fade }]}>
+    <View aria-hidden pointerEvents="none" style={[StyleSheet.absoluteFill, s.clip]}><HeroDecor inset={inset} wide={width / fontScale >= 760} art={false} /></View>
     <View style={{ width: lockupWidth * unit, height: lockupHeight * unit, alignItems: 'center' }}>
-      <MarkLayers unit={unit} ink={colors['cream-paper']} gold={colors['honey-gold']}
+      <MarkLayers unit={unit} ink={t.ink} gold={t.gold}
         left={leaf(1, breath.left)} right={leaf(-1, breath.right)}
         bud={{ opacity: v.bud.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }),
           transform: [{ scale: v.bud.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] }) }, ...breath.bud] }}
@@ -187,7 +196,7 @@ export function BrandSplash({ ready, onDone }: { ready: boolean; onDone: () => v
       }}>
         <Svg width={(glyphWidth(i) * capScale + 2) * unit} height={wordBox * unit}
           viewBox={`${-1 / capScale} -760 ${glyphWidth(i) + 2 / capScale} 775`}>
-          <Path d={d} fill={colors['cream-paper']} transform="scale(1 -1)" />
+          <Path d={d} fill={t.ink} transform="scale(1 -1)" />
         </Svg>
       </Animated.View>)}
     </View>
@@ -195,5 +204,6 @@ export function BrandSplash({ ready, onDone }: { ready: boolean; onDone: () => v
 }
 
 const s = StyleSheet.create({
-  screen: { zIndex: 10, backgroundColor: colors['deep-indigo'], alignItems: 'center', justifyContent: 'center' },
+  screen: { zIndex: 10, alignItems: 'center', justifyContent: 'center' },
+  clip: { overflow: 'hidden' },
 });

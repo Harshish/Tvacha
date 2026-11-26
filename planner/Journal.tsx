@@ -4,9 +4,9 @@ import { tint, useDisplayFace, usePalette } from './brand';
 import { Icon } from './Icons';
 import { Reveal, usePressMotion } from './motion';
 import type { Tab } from './Navigation';
-import { Blob, IconBadge, Wave } from './Ornaments';
+import { IconBadge, Ribbon, Sprig, Wave, type Herb } from './Ornaments';
 import type { Occurrence, Routine } from './planner';
-import { Card, Copy, Heading, Section } from './ui';
+import { Card, Copy, Heading, Section, useHeaderInset } from './ui';
 import { ProgressRing, QuickAction, WeekStrip } from './Widgets';
 
 const journalDate = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -24,12 +24,27 @@ export function Eyebrow({ hindi, label }: { hindi?: string; label: string }) {
   </View>;
 }
 
-// Page title with a colour splash bleeding off the right edge.
-export function ChapterTitle({ title, hindi, eyebrow, detail, color }: { title: string; hindi?: string; eyebrow: string; detail?: string; color?: string }) {
+// Ribbon box height for a given thickness and amplitude (see `Ribbon`).
+const ribbonBox = (thickness: number, amplitude: number) => thickness + amplitude * 2 + 16;
+// Places a ribbon so its centre sits `fromRight` in from its parent's right edge (negative: beyond it) and at `y`.
+const atRight = (length: number, thickness: number, amplitude: number, fromRight: number, y: number) =>
+  ({ right: fromRight - length / 2, top: y - ribbonBox(thickness, amplitude) / 2 });
+
+// Page title with two flowing ribbons sweeping across its top-right corner (the page colour, then a thin partner)
+// and a pen sprig laid across them. Ribbons run long enough to leave the screen at both ends, even on wide windows.
+export function ChapterTitle({ title, hindi, eyebrow, detail, color, sprig = 'tulsi' }: {
+  title: string; hindi?: string; eyebrow: string; detail?: string; color?: string; sprig?: Herb;
+}) {
   const t = usePalette();
+  const { width } = useWindowDimensions();
+  const main = color ?? t.gold;
+  const length = 640 + Math.max(0, width - 720);
   return <View style={s.chapter}>
-    <Blob color={color ?? t.gold} size={220} variant={2} opacity={t.dark ? 0.18 : 0.5} style={{ right: -110, top: -70 }} />
-    <Blob color={t.sage} size={90} variant={1} opacity={t.dark ? 0.16 : 0.45} style={{ right: 70, top: 60 }} />
+    <Ribbon color={main} opacity={t.dark ? 0.22 : 0.5} length={length} thickness={60} amplitude={16} wavelength={220} angle={30}
+      style={atRight(length, 60, 16, 40, -10)} seed={0} />
+    <Ribbon color={main === t.sage ? t.gold : t.sage} opacity={t.dark ? 0.24 : 0.55} length={length} thickness={22} amplitude={7} wavelength={180}
+      angle={30} period={11000} reverse style={atRight(length, 22, 7, -60, 72)} seed={3} />
+    <Sprig kind={sprig} width={112} color={t.ink} opacity={t.dark ? 0.5 : 0.58} rotate={sprig === 'tulsi' ? 14 : -10} style={{ right: -18, top: -34 }} />
     <Eyebrow hindi={hindi} label={eyebrow} />
     <Reveal delay={50}><Heading size="xl">{title}</Heading></Reveal>
     {detail && <Copy muted>{detail}</Copy>}
@@ -45,10 +60,12 @@ export function Journal({ now, schedule, count, create, createRecipe, open, reci
   const t = usePalette();
   const [hindi, hello] = greeting(now.getHours());
   const summary = !total ? 'Nothing scheduled' : done >= total ? 'All done for today' : `${total - done} left today`;
+  // The hero reaches up behind the transparent top bar, so its splashes flow to the top of the screen instead of
+  // stopping at the bar. It still clips sideways so the splashes can bleed off the right edge without scrolling.
+  const inset = useHeaderInset();
   return <>
-    <View style={s.clip}>
-      <Blob color={t.gold} size={wide ? 420 : 300} opacity={t.dark ? 0.16 : 0.55} style={{ right: wide ? -60 : -130, top: wide ? -120 : -90 }} />
-      <Blob color={t.sage} size={wide ? 160 : 110} variant={1} opacity={t.dark ? 0.16 : 0.55} style={{ right: wide ? 340 : 120, top: wide ? -40 : -50 }} />
+    <View style={[s.clip, { marginTop: -inset, paddingTop: inset }]}>
+      <HeroDecor inset={inset} wide={wide} />
       <Section style={[s.hero, wide && s.heroWide]}>
         <View style={[s.intro, wide && { flex: 1.1 }]}>
           <Eyebrow hindi={hindi} label={hello} />
@@ -86,9 +103,12 @@ export function Journal({ now, schedule, count, create, createRecipe, open, reci
       </Section>
     </View>
 
-    <Wave color={t.band} />
-    <View style={[s.clip, { backgroundColor: t.band }]}>
-      <Blob color={t.gold} size={180} variant={1} opacity={0.9} style={{ right: -70, bottom: -90 }} />
+    {/* A gold ribbon rides the band's lower wave, weaving against it as both flow. */}
+    <Band color={t.band} close decor={<>
+      <Ribbon color={t.gold} opacity={0.95} length={width + 80} thickness={16} amplitude={6} wavelength={Math.max(240, width * 0.55)} angle={-2}
+        period={12000} reverse style={{ left: -40, bottom: waveHeight * 0.45 - ribbonBox(16, 6) / 2 }} seed={1} />
+      <Sprig kind="turmeric" width={wide ? 200 : 128} color={white} opacity={0.6} rotate={-12} style={{ right: wide ? 260 : -28, top: wide ? 30 : 26 }} />
+    </>}>
       <Section style={s.band}>
         <View style={s.bandHead}>
           <Heading size="lg" color={white}>Today's schedule</Heading>
@@ -96,14 +116,16 @@ export function Journal({ now, schedule, count, create, createRecipe, open, reci
         </View>
         <Reveal delay={180}>{schedule}</Reveal>
       </Section>
-    </View>
-    <Wave color={t.band} flip />
+    </Band>
 
     {extras && <Section style={s.extras}>{extras}</Section>}
 
-    <Wave color={t.deep} />
-    <View style={[s.clip, { backgroundColor: t.deep }]}>
-      <Blob color={t.sage} size={150} variant={2} opacity={t.dark ? 0.2 : 0.35} style={{ right: -50, top: -60 }} />
+    {/* A sage ribbon rides the notebook's top wave; sky-blue ashwagandha at its foot. */}
+    <Band color={t.deep} decor={<>
+      <Ribbon color={t.sage} opacity={t.dark ? 0.45 : 0.75} length={width + 80} thickness={18} amplitude={6} wavelength={Math.max(260, width * 0.6)} angle={2}
+        period={13000} style={{ left: -40, top: waveHeight * 0.5 - ribbonBox(18, 6) / 2 }} seed={4} />
+      <Sprig kind="ashwagandha" width={wide ? 150 : 104} color={t.sky} opacity={0.8} rotate={-8} style={{ left: wide ? 40 : -18, bottom: wide ? 24 : 14 }} />
+    </>}>
       <Section style={s.notebook}>
         <Heading size="lg" color={white}>Your notebook</Heading>
         <View style={s.tiles}>
@@ -111,9 +133,44 @@ export function Journal({ now, schedule, count, create, createRecipe, open, reci
           <NotebookTile icon="shopping" title="Shopping list" detail={`${shoppingCount} left to pick up`} onPress={() => open('shopping')} />
         </View>
       </Section>
-    </View>
+    </Band>
   </>;
 }
+
+// Today's hero composition, shared with the brand splash so the splash dissolves into the same scene.
+// A broad gold ribbon and a thin sage partner stream across the top-right corner, running up behind the top bar and
+// off the right edge, clear of the title; a tulsi sprig is laid across them. `inset` is the height of that bar.
+// `art={false}` leaves out the pen art (the splash stays minimal: mark and colour only).
+export function HeroDecor({ inset, wide, art = true }: { inset: number; wide: boolean; art?: boolean }) {
+  const t = usePalette();
+  const { width } = useWindowDimensions();
+  const [gold, sage] = wide ? [{ length: 1400, thickness: 150, amplitude: 34, wavelength: 420 }, { length: 1400, thickness: 54, amplitude: 14, wavelength: 300 }]
+    : [{ length: 780, thickness: 90, amplitude: 22, wavelength: 240 }, { length: 780, thickness: 34, amplitude: 10, wavelength: 190 }];
+  return <>
+    <Ribbon color={t.gold} opacity={t.dark ? 0.24 : 0.6} {...gold} angle={wide ? 28 : 34}
+      style={{ left: width - (wide ? 140 : 40) - gold.length / 2, top: inset + (wide ? 0 : 10) - ribbonBox(gold.thickness, gold.amplitude) / 2 }} seed={0} />
+    <Ribbon color={t.sage} opacity={t.dark ? 0.26 : 0.6} {...sage} angle={wide ? 28 : 34} period={10000} reverse
+      style={{ left: width + 20 - sage.length / 2, top: inset + (wide ? 190 : 110) - ribbonBox(sage.thickness, sage.amplitude) / 2 }} seed={1} />
+    {art && <Sprig kind="tulsi" width={wide ? 190 : 118} color={t.ink} opacity={t.dark ? 0.55 : 0.62} rotate={12}
+      style={{ right: wide ? 36 : -10, top: inset + (wide ? -4 : 2) }} />}
+  </>;
+}
+
+// Full-width colour band with wavy edges. The waves and body form one clipped shape, so `decor` (spots, pen art)
+// is placed against the whole band and can straddle a wave onto the paper beyond without being cut flat.
+// Layers, back to front: the band's paint (waves and fill), the decor, then the content.
+function Band({ color, close, decor, children }: { color: string; close?: boolean; decor: ReactNode; children: ReactNode }) {
+  return <View style={s.clip}>
+    <View aria-hidden pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Wave color={color} height={waveHeight} />
+      <View style={{ flex: 1, backgroundColor: color }} />
+      {close && <Wave color={color} height={waveHeight} flip reverse period={30000} />}
+    </View>
+    <View aria-hidden pointerEvents="none" style={StyleSheet.absoluteFill}>{decor}</View>
+    <View style={{ paddingTop: waveHeight, paddingBottom: close ? waveHeight : 0 }}>{children}</View>
+  </View>;
+}
+const waveHeight = 36;
 
 function NotebookTile({ icon, title, detail, onPress }: { icon: 'recipes' | 'shopping'; title: string; detail: string; onPress: () => void }) {
   const t = usePalette();
