@@ -5,7 +5,7 @@ import type { Theme } from './brand';
 import type { IconName } from './Icons';
 import type { Recipe } from './planner';
 
-// Tvacha recipes as the app shows them, read live from the knowledge base's server (in knowledge/, `npm run serve`) each
+// Tvacha recipes as the app shows them, read live from the knowledge base's server (in knowledge/, `pnpm serve`) each
 // launch; nothing is kept on the device yet. Release builds ask for published recipes only (ADR 0003); development
 // builds also ask for complete drafts, labelled as such, so the library can be designed and tested before anything is
 // published.

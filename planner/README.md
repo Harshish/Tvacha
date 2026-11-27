@@ -6,30 +6,29 @@ This Expo app implements Tvacha v1. It has no account, camera, or location. Tvac
 
 The Recipes tab loads Tvacha recipes from the knowledge server once per launch, and offers **Try again** when it cannot. They are not stored on the device yet, so offline the library is empty and routine steps that use a Tvacha recipe show "Recipe unavailable" (History keeps its own copy).
 
-1. In `knowledge/`: `npm run db:up`, then `npm run serve`.
+1. Run `pnpm start` from the [repo root](../README.md), or run `pnpm db:up` then `pnpm serve` in `knowledge/` if Expo is already running.
 2. Development builds find it on the machine running Metro, port 8787, unless `.env.local` sets `EXPO_PUBLIC_KNOWLEDGE_URL` (copy `.env.example`). The phone must be on the same network. Restart Metro after changing it. The web preview ignores it and asks the page's own host, port 8787.
-3. Release builds need `EXPO_PUBLIC_KNOWLEDGE_URL` set at build time, such as `EXPO_PUBLIC_KNOWLEDGE_URL=https://knowledge.example npx expo run:android --variant release`. Use HTTPS: release builds refuse plain HTTP. Without it, a release build shows no Tvacha recipes.
+3. Release builds need `EXPO_PUBLIC_KNOWLEDGE_URL` set at build time, such as `EXPO_PUBLIC_KNOWLEDGE_URL=https://knowledge.example pnpm android --variant release`. Use HTTPS: release builds refuse plain HTTP. Without it, a release build shows no Tvacha recipes.
 
 Development builds also show complete drafts; release builds only Published recipes (ADR 0003). Tests use `fixtures/library.json` in place of the server.
 
 ## Build and check
 
-From `planner/`, with Node 22 or newer supported by Expo SDK 58:
+Install workspace dependencies from the [repo root](../README.md), then run these commands from `planner/`:
 
 ```sh
-npm ci
-npm run typecheck
-npm test -- --runInBand
-npx expo run:android --variant release
+pnpm typecheck
+pnpm test --runInBand
+pnpm android --variant release
 # Or, on macOS with Xcode and device signing configured:
-npx expo run:ios --configuration Release --device
+pnpm ios --configuration Release --device
 ```
 
-Android release builds need the Android 37 SDK and a JDK supported by the generated Gradle project. Follow Expo's native environment setup. The commands build and install on a connected device or supported simulator; do not use a Metro-dependent development build for the offline test. For local development use `npm run android` or `npm run ios` instead.
+Android release builds need the Android 37 SDK and a JDK supported by the generated Gradle project. Follow Expo's native environment setup. The commands build and install on a connected device or supported simulator; do not use a Metro-dependent development build for the offline test. For local development use `pnpm android` or `pnpm ios` instead.
 
 ## Browser preview
 
-From `planner/`, run `npm ci` and `npm run web`. Open the URL Expo prints. Planner data is stored in this browser for that URL and does not sync with the phone app. Phone reminders and offline page loading are not supported in the preview.
+Run `pnpm start --web` from the repo root, or `pnpm web` from `planner/` to run Expo only. Open the URL Expo prints. Planner data is stored in this browser for that URL and does not sync with the phone app. Phone reminders and offline page loading are not supported in the preview.
 
 **Journal sounds** in Appearance is off by default and remembered locally. With it on, switch sections for a paper rustle or save a change for a pencil tap. Both clips and the handwritten Kalam titles are bundled. On a device, check that silent mode suppresses the cues, other audio keeps playing, and Reduce Motion shows a finished confirmation tick. Rebuild existing native clients for `expo-audio`; no recording permission is needed.
 

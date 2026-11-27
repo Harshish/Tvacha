@@ -1,0 +1,5 @@
+packages:
+  - knowledge
+  - planner
+allowBuilds:
+  '@parcel/watcher': true

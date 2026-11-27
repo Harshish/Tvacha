@@ -38,7 +38,7 @@ const closed = (button: string) => waitFor(() => { if (screen.queryByRole('butto
 
 jest.mock('./reviewedContent', () => ({ __esModule: true, reviewedStarter: null }));
 
-// The knowledge server's answer to GET /library (knowledge/, `npm run serve`).
+// The knowledge server's answer to GET /library (knowledge/, `pnpm serve`).
 process.env.EXPO_PUBLIC_KNOWLEDGE_URL = 'http://knowledge.test';
 const library = require('./fixtures/library.json');
 const serveLibrary = () => jest.fn(async (_url: string) => ({ ok: true, status: 200, json: async () => library }));

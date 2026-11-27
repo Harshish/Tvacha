@@ -17,7 +17,7 @@ const photos = fileURLToPath(new URL('photos/', root));
 const migrations = loadMigrations(new URL('migrations/', root));
 const port = Number(process.env.KNOWLEDGE_PORT ?? 8787);
 
-const usage = `Usage: npm run kb -- <command>
+const usage = `Usage: pnpm kb <command>
 
   build [--force]       Rebuild the ${databaseName} database from migrations and data.sql
   migrate               Apply new migrations to the database
@@ -25,10 +25,10 @@ const usage = `Usage: npm run kb -- <command>
   check                 Run the entry checklist on Checked and Published entries
   lookup <name>         Find an ingredient or skin goal by name or alias
   exclusions <recipe>   List everything that rules out a recipe
-  import                Add harvest/data/*.csv to the database (run npm run harvest first)
+  import                Add harvest/data/*.csv to the database (run pnpm harvest first)
   serve                 Serve the app's recipe library at http://<this machine>:${port}/library (KNOWLEDGE_PORT)
 
-Start Postgres first: npm run db:up`;
+Start Postgres first: pnpm db:up`;
 
 /** A photo path counts only if it stays inside photos/ and the file is there. */
 function photoExists(path: string): boolean {
@@ -39,7 +39,7 @@ function photoExists(path: string): boolean {
 
 // Runs `work` against the working database, explaining what to do when it has not been built yet.
 const working = <T>(work: (db: Db) => Promise<T>) => withDb(databaseName, work).catch((error: Error & { code?: string }) => {
-  throw error.code === '3D000' ? new Error(`No ${databaseName} database yet. Run: npm run build`) : error;
+  throw error.code === '3D000' ? new Error(`No ${databaseName} database yet. Run: pnpm build`) : error;
 });
 
 // Rebuilds in place, in one transaction: a bad data.sql leaves the current data untouched.
@@ -50,7 +50,7 @@ async function build(force: boolean) {
   });
   await working(async (db) => {
     if (!created && !force && await schemaVersion(db) > 0) {
-      throw new Error(`${databaseName} exists and may hold edits not yet dumped. Run "npm run dump" first, or pass --force.`);
+      throw new Error(`${databaseName} exists and may hold edits not yet dumped. Run "pnpm dump" first, or pass --force.`);
     }
     await rebuild(db, readFileSync(dataPath, 'utf8'), migrations);
   });
@@ -108,7 +108,7 @@ try {
     case 'import': {
       const report = await working((db) => importHarvest(db, new URL('harvest/data/', root)));
       console.log(Object.entries(report).map(([table, rows]) => `${table}: ${rows}`).join('\n'));
-      console.log('Imported. Review drafts, then run npm run dump and commit data.sql.');
+      console.log('Imported. Review drafts, then run pnpm dump and commit data.sql.');
       break;
     }
     default:
@@ -118,6 +118,6 @@ try {
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
   console.error(/ECONNREFUSED/.test(message) || (error as { code?: string }).code === 'ECONNREFUSED'
-    ? `Cannot reach Postgres at ${new URL(adminUrl).host}. Start it with: npm run db:up` : message);
+    ? `Cannot reach Postgres at ${new URL(adminUrl).host}. Start it with: pnpm db:up` : message);
   process.exitCode = 1;
 }

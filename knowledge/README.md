@@ -10,35 +10,34 @@ The curated ingredients, recipes, steps and starter routines that Tvacha recomme
 | `docker-compose.yml` | yes | Postgres 17 on `127.0.0.1:5433`, data in the `tvacha-knowledge-pg` volume |
 | The `tvacha_knowledge` database | no | Your working copy, rebuilt from migrations and `data.sql` |
 
-Needs Node 24 or later and Docker.
+Needs Node 24 or later and Docker. Install workspace dependencies from the [repo root](../README.md), then run these commands from `knowledge/`:
 
 ```sh
-npm install
-npm run db:up              # start Postgres (docker compose)
-npm run build              # tvacha_knowledge from migrations + data.sql
-# edit with npm run db:psql, or TablePlus/DBeaver at postgres://tvacha:tvacha@127.0.0.1:5433/tvacha_knowledge
-npm run check              # entry checklist on Checked and Published entries
-npm run dump               # database → data.sql; review with git diff, then commit
-npm run serve              # the app's recipe library, live, at http://<this machine>:8787/library
-npm run lookup -- haldi    # find an ingredient, skin goal or substance by name or alias
-npm run kb -- exclusions besan-pack
-npm test && npm run typecheck   # tests need Postgres up; each test uses a throwaway database
-npm run db:down            # stop Postgres; the volume keeps your data
+pnpm db:up              # start Postgres (docker compose)
+pnpm build              # tvacha_knowledge from migrations + data.sql
+# edit with pnpm db:psql, or TablePlus/DBeaver at postgres://tvacha:tvacha@127.0.0.1:5433/tvacha_knowledge
+pnpm check              # entry checklist on Checked and Published entries
+pnpm dump               # database → data.sql; review with git diff, then commit
+pnpm serve              # the app's recipe library, live, at http://<this machine>:8787/library
+pnpm lookup haldi       # find an ingredient, skin goal or substance by name or alias
+pnpm kb exclusions besan-pack
+pnpm test && pnpm typecheck   # tests need Postgres up; each test uses a throwaway database
+pnpm db:down            # stop Postgres; the volume keeps your data
 ```
 
-`build` refuses to replace an existing `tvacha_knowledge` (it may hold edits you haven't dumped yet) unless you pass `-- --force`. It rebuilds in one transaction, so a bad `data.sql` leaves your current data untouched, and open psql or TablePlus sessions stay connected. To change the schema, add the next numbered migration and run `npm run migrate`, then `npm run dump`. Migrations run in a transaction: one that fails changes nothing.
+`build` refuses to replace an existing `tvacha_knowledge` (it may hold edits you haven't dumped yet) unless you run `pnpm build --force`. It rebuilds in one transaction, so a bad `data.sql` leaves your current data untouched, and open psql or TablePlus sessions stay connected. To change the schema, add the next numbered migration and run `pnpm migrate`, then `pnpm dump`. Migrations run in a transaction: one that fails changes nothing.
 
 Set `KNOWLEDGE_ADMIN_URL` (a connection to the server's `postgres` database) or `KNOWLEDGE_DATABASE` to use another server or database name.
 
 ## The app's recipe library
 
-The planner reads its recipes straight from the database: `npm run serve` answers `GET /library` with a fresh query on every request, so an edit shows on the app's next launch. Nothing is exported or committed, and nothing is stored on the phone yet (caching comes later). The server listens on every interface, port 8787 (`KNOWLEDGE_PORT`), so a phone on the same network can reach it.
+The planner reads its recipes straight from the database: `pnpm serve` answers `GET /library` with a fresh query on every request, so an edit shows on the app's next launch. Nothing is exported or committed, and nothing is stored on the phone yet (caching comes later). The server listens on every interface, port 8787 (`KNOWLEDGE_PORT`), so a phone on the same network can reach it.
 
 `GET /library` holds Published recipes only. `GET /library?drafts=1`, which development builds ask for, adds Drafts and Checked recipes that are complete (a skin goal, leave-on time, weekly limit, time of day, and every ingredient a Tvacha ingredient with an amount) and contain nothing hazardous or advised against; the app labels them "Draft · not reviewed" (ADR 0003). Raw harvested recipes stay out until they are complete. Anyone who can reach the port can ask for drafts, so serve only on a network you trust.
 
 ## Harvesting from sources
 
-`npm run harvest` collects raw material from open and official sources into `harvest/data/*.csv` (committed), starting from the hand-curated `harvest/seed/substances.csv`. Every row names its source. Responses are cached in `harvest/.cache/` (not committed), so re-runs are quick and polite; `-- --offline` uses the cache only. Set `HARVEST_CONTACT` (an email or URL) to add contact details to the User-Agent, which Wikimedia asks of automated clients.
+`pnpm harvest` collects raw material from open and official sources into `harvest/data/*.csv` (committed), starting from the hand-curated `harvest/seed/substances.csv`. Every row names its source. Responses are cached in `harvest/.cache/` (not committed), so re-runs are quick and polite; `pnpm harvest --offline` uses the cache only. Set `HARVEST_CONTACT` (an email or URL) to add contact details to the User-Agent, which Wikimedia asks of automated clients.
 
 | Source | What it gives | Licence |
 | --- | --- | --- |
@@ -49,14 +48,14 @@ The planner reads its recipes straight from the database: `npm run serve` answer
 | PubMed | Human skin or topical studies per substance (leads, not grades) | Free metadata |
 | EU CosIng annexes II and III | Prohibitions and restrictions in EU cosmetics | © EU, with acknowledgement |
 
-`npm run import` then adds the CSVs to the database in one transaction, and only adds: blank fields of existing substances are filled, never overwritten, and a harvested recipe arrives once, as a Draft, and is never touched again. Review, then `npm run dump` and commit.
+`pnpm run import` then adds the CSVs to the database in one transaction, and only adds: blank fields of existing substances are filled, never overwritten, and a harvested recipe arrives once, as a Draft, and is never touched again. Review, then `pnpm dump` and commit.
 
 Harvested recipes are raw. Their purpose is the source's own wording (often a condition), ingredients may be known only by substance or by the source's words, amounts are often missing, and classical ones can contain hazardous substances such as mercury, lead or arsenic. The checklist keeps them from being Checked until each ingredient is a Tvacha ingredient with an amount and nothing hazardous remains.
 
 ## Working an entry
 
 1. **Draft**: collect freely. Drafts can be incomplete, and nothing checks them.
-2. **Checked**: sources confirmed, and `npm run check` passes.
+2. **Checked**: sources confirmed, and `pnpm check` passes.
 3. **Published**: also has its photo. Only published entries reach people.
 4. **Retired**: withdrawn. Published entries cannot rely on it.
 
