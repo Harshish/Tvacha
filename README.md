@@ -4,7 +4,7 @@ Tvacha v1 is an offline skincare routine planner for English-speaking adults in 
 
 ## Run locally
 
-This pnpm workspace contains `planner` and `knowledge` and uses a single lockfile. With Node 24 or newer, pnpm 11.26.0, and Docker running, set up from the repo root:
+This pnpm workspace contains `app` and `knowledge` and uses a single lockfile. With Node 24 or newer, pnpm 11.26.0, and Docker running, set up from the repo root:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -14,11 +14,11 @@ pnpm --filter tvacha-knowledge build # first time only; skip if your database al
 
 Run `pnpm start` to start Postgres, the knowledge server, and Expo together, or `pnpm start --web` for the browser preview. Ctrl+C stops the server and Expo; Postgres stays up until `pnpm --filter tvacha-knowledge db:down`. No Dapr is needed: Expo uses the knowledge server over HTTP.
 
-Run `pnpm -r typecheck` and `pnpm -r test` from the root to check both packages. The knowledge tests need Postgres running.
+Run `pnpm -r typecheck` and `pnpm -r test` from the root to check both packages. The knowledge tests need Postgres running. In `app/`, `pnpm check` also runs ESLint and Prettier.
 
 ## App
 
-The Expo app lives in [`planner/`](planner/README.md). Follow its README for setup, development, tests, and release checks.
+The Expo app lives in [`app/`](app/README.md). Follow its README for setup, code structure, development, tests, and release checks.
 
 ## Knowledge base
 
