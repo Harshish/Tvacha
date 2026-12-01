@@ -1,32 +1,40 @@
 # Tvacha
 
-Tvacha v1 is an offline skincare routine planner for English-speaking adults in the Netherlands. Create and follow routines, keep personal recipes and notes, set reminders, and manage a shopping list. The planner does not analyze skin or require an account or photo. Planning works offline; Tvacha recipes load from the knowledge base over the network.
+A skincare routine planner. It's intentionally small for now: Home, Routines (stored on the device) and Recipes (served from Postgres).
 
-## Run locally
+| Folder       | What                                                                        |
+| ------------ | --------------------------------------------------------------------------- |
+| `app/`       | Expo app ([README](app/README.md))                                          |
+| `knowledge/` | Postgres in Docker (`schema.sql`, `seed.sql`) and `server.ts` (`GET /recipes`) |
+| `archive/`   | Harvested source data (CSV) from the earlier knowledge base, kept for reference |
 
-This pnpm workspace contains `app` and `knowledge` and uses a single lockfile. With Node 24 or newer, pnpm 11.26.0, and Docker running, set up from the repo root:
+## Run
+
+Needs Node 24+, pnpm 11.26.0 and Docker.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm --filter tvacha-knowledge db:up
-pnpm --filter tvacha-knowledge build # first time only; skip if your database already exists
+pnpm install
+pnpm start          # Postgres + recipe server + Expo; add --web for the browser
 ```
 
-Run `pnpm start` to start Postgres, the knowledge server, and Expo together, or `pnpm start --web` for the browser preview. Ctrl+C stops the server and Expo; Postgres stays up until `pnpm --filter tvacha-knowledge db:down`. No Dapr is needed: Expo uses the knowledge server over HTTP.
+Ctrl+C stops the server and Expo. Postgres keeps running until `pnpm --filter tvacha-knowledge db:down`.
 
-Run `pnpm -r typecheck` and `pnpm -r test` from the root to check both packages. The knowledge tests need Postgres running. In `app/`, `pnpm check` also runs ESLint and Prettier.
+## Database
 
-## App
+`knowledge/schema.sql` and `knowledge/seed.sql` load into a fresh database. To change the schema or data, edit those files, then wipe the database and load it again:
 
-The Expo app lives in [`app/`](app/README.md). Follow its README for setup, code structure, development, tests, and release checks.
+```sh
+pnpm --filter tvacha-knowledge db:reset
+pnpm --filter tvacha-knowledge db:psql    # or postgres://tvacha:tvacha@127.0.0.1:5433/tvacha
+```
 
-## Knowledge base
+## Check
 
-The recipe knowledge base lives in [`knowledge/`](knowledge/README.md): ingredients, recipes and starter routines in a local Postgres (Docker), kept in git as a readable dump, and served to the app over HTTP.
+```sh
+pnpm -r typecheck
+pnpm --filter tvacha-app check   # typecheck, lint, format, tests
+```
 
-## Product scope
+## Background
 
-- [V1 plan](docs/v1-plan.md) and [planner specification](docs/v1-planner-spec.md)
-- [Routine-first ADR](docs/adr/0001-routine-first-v1.md), [recommendation ADR](docs/adr/0003-recommendations-select-published-entries.md), [no expert sign-off ADR](docs/adr/0004-no-expert-sign-off-for-beta.md)
-- [Design references](refs/) and [Tvacha identity](refs/tvacha-identity.md)
-- [Glossary](GLOSSARY.md)
+[Docs](docs/), [design references](refs/), [Tvacha identity](refs/tvacha-identity.md) and the [glossary](GLOSSARY.md) describe the earlier, larger v1 scope.

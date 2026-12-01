@@ -23,7 +23,6 @@
       }
     },
     "plugins": [
-      "expo-notifications",
       [
         "expo-splash-screen",
         {
@@ -35,14 +34,6 @@
             "image": "./assets/brand/splash-bindu.png",
             "backgroundColor": "#152235"
           }
-        }
-      ],
-      [
-        "expo-audio",
-        {
-          "microphonePermission": false,
-          "recordAudioAndroid": false,
-          "enableBackgroundPlayback": false
         }
       ]
     ],

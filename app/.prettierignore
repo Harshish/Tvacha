@@ -1,4 +1,3 @@
-# Generated or native output
 android/
 ios/
 .expo/
@@ -6,9 +5,5 @@ dist/
 coverage/
 node_modules/
 
-# Generated from SVG masters; regenerate instead of editing
+# Generated from the SVG masters in assets/brand
 src/brand/logoPaths.ts
-src/ui/decor/botanicalArt.ts
-
-# Mirrors the knowledge server's response
-test/fixtures/library.json

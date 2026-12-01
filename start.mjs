@@ -7,7 +7,7 @@ if (db.error) console.error(db.error.message);
 if (db.status !== 0) process.exit(db.status ?? 1);
 
 // Run Node directly so shutdown reaches the servers, not just package manager wrappers.
-const server = spawn(process.execPath, ['src/cli.ts', 'serve'], { cwd: knowledge, stdio: ['ignore', 'inherit', 'inherit'] });
+const server = spawn(process.execPath, ['server.ts'], { cwd: knowledge, stdio: ['ignore', 'inherit', 'inherit'] });
 const expo = spawn(process.execPath, ['node_modules/expo/bin/cli', 'start', ...process.argv.slice(2)], { cwd: app, stdio: 'inherit' });
 
 function stop(code) {
