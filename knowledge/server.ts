@@ -12,16 +12,20 @@ export type Recipe = {
   id: string;
   name: string;
   summary: string;
+  goal: 'dry-feel' | 'even-tone-after-sun';
+  timeOfDay: 'am' | 'pm' | 'either';
   steps: string[];
-  leaveOnMinutes: number | null;
-  ingredients: { name: string; amount: number; unit: string }[];
+  leaveOnMinutes: number;
+  ingredients: { id: string; name: string; color: string; amount: number; unit: string }[];
 };
 
 async function recipes(): Promise<Recipe[]> {
   const { rows } = await db.query<Recipe & { instructions: string }>(`
-    SELECT r.id, r.name, r.summary, r.instructions, r.leave_on_minutes AS "leaveOnMinutes",
+    SELECT r.id, r.name, r.summary, r.goal, r.time_of_day AS "timeOfDay", r.instructions,
+      r.leave_on_minutes AS "leaveOnMinutes",
       coalesce((
-        SELECT json_agg(json_build_object('name', i.name, 'amount', ri.amount, 'unit', ri.unit) ORDER BY ri.position)
+        SELECT json_agg(json_build_object(
+          'id', i.id, 'name', i.name, 'color', i.color, 'amount', ri.amount, 'unit', ri.unit) ORDER BY ri.position)
         FROM recipe_ingredient ri JOIN ingredient i ON i.id = ri.ingredient_id
         WHERE ri.recipe_id = r.id
       ), '[]') AS ingredients

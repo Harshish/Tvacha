@@ -28,6 +28,12 @@ module.exports = defineConfig([
         'error',
         { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
       ],
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', destructuredArrayIgnorePattern: '^_' },
+      ],
+      // TypeScript already checks namespace members, and this rule can't follow re-exports.
+      'import/namespace': 'off',
     },
   },
   {

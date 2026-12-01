@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react';
 
-import { useNavigator } from '@/navigation';
-import { Button, Card, Copy, Heading, ListRow, Row } from '@/ui';
+import { Reveal } from '@/motion';
+import { useNavigator } from '@/navigation/routes';
+import { usePalette } from '@/theme';
+import { Button, ChapterTitle, Copy, Row } from '@/ui';
 
+import { RoutineList } from './components/RoutineList';
 import { loadRoutines, type Routine } from './store';
 
+// Every routine, to edit or create.
 export function RoutinesScreen() {
+  const t = usePalette();
   const { go } = useNavigator();
   const [routines, setRoutines] = useState<Routine[]>();
   useEffect(() => {
@@ -13,25 +18,19 @@ export function RoutinesScreen() {
   }, []);
   return (
     <>
-      <Heading>Routines</Heading>
-      {!routines ? (
-        <Copy muted>Loading…</Copy>
-      ) : routines.length === 0 ? (
-        <Copy muted>No routines yet.</Copy>
-      ) : (
-        <Card>
-          {routines.map(routine => (
-            <ListRow
-              key={routine.id}
-              title={routine.name}
-              detail={`${routine.steps.length} ${routine.steps.length === 1 ? 'step' : 'steps'}`}
-              onPress={() => go({ screen: 'routine', id: routine.id })}
-            />
-          ))}
-        </Card>
-      )}
+      <ChapterTitle
+        title="Routines"
+        hindi="दिनचर्या"
+        eyebrow="Daily practice"
+        color={t.accent}
+        sprig="aloe"
+        detail="Morning to night: tap one to edit it, or play to begin."
+      />
+      <Reveal delay={80}>
+        {routines ? <RoutineList routines={routines} /> : <Copy muted>Opening your routines…</Copy>}
+      </Reveal>
       <Row>
-        <Button label="New routine" primary onPress={() => go({ screen: 'routine' })} />
+        <Button label="New routine" primary="add" onPress={() => go({ screen: 'routine' })} />
       </Row>
     </>
   );

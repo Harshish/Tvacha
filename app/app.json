@@ -1,7 +1,5 @@
 {
   "expo": {
-    "name": "Tvacha",
-    "slug": "tvacha-planner",
     "version": "1.0.0",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/brand/app-icon.png",
@@ -9,31 +7,43 @@
       "favicon": "./assets/brand/favicon.png"
     },
     "ios": {
-      "bundleIdentifier": "app.tvacha.planner",
       "infoPlist": {
         "RCTAsyncStorageExcludeFromBackup": true
       }
     },
     "android": {
-      "package": "app.tvacha.planner",
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand/adaptive-icon.png",
-        "backgroundColor": "#234386"
+        "backgroundColor": "#fbf9f6"
       }
     },
     "plugins": [
       [
         "expo-splash-screen",
         {
-          "image": "./assets/brand/splash-bindu.png",
+          "image": "./assets/brand/splash-paper.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#fbf9f6",
           "dark": {
-            "image": "./assets/brand/splash-bindu.png",
-            "backgroundColor": "#152235"
+            "image": "./assets/brand/splash-paper.png",
+            "backgroundColor": "#0f1d2c"
           }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#234386"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
         }
       ]
     ],

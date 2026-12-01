@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
 
-import { useNavigator } from '@/navigation';
-import { Button, Card, Copy, Heading, ListRow, Row } from '@/ui';
+import { appName } from '@/brand/identity';
+import { useNavigator } from '@/navigation/routes';
+import { usePalette } from '@/theme';
+import { Button, ChapterTitle, Copy, Notice, Row } from '@/ui';
 
-import { fetchRecipes, type Recipe } from './api';
+import { fetchRecipes } from './api';
+import { RecipeLibrary } from './components/RecipeLibrary';
+import type { LibraryRecipe } from './library';
 
+// Tvacha recipes from the knowledge base.
 export function RecipesScreen() {
+  const t = usePalette();
   const { go } = useNavigator();
-  const [recipes, setRecipes] = useState<Recipe[]>();
+  const [recipes, setRecipes] = useState<LibraryRecipe[]>();
   const [failed, setFailed] = useState(false);
   const load = () => fetchRecipes().then(setRecipes, () => setFailed(true));
   useEffect(() => {
@@ -19,29 +25,32 @@ export function RecipesScreen() {
   };
   return (
     <>
-      <Heading>Recipes</Heading>
+      <ChapterTitle
+        title="Recipes"
+        hindi="विधियाँ"
+        eyebrow="Preparations"
+        color={t.sage}
+        sprig="amla"
+        detail="Fresh preparations from the kitchen."
+      />
       {failed ? (
-        <Card>
-          <Copy>Could not load recipes. Is the server running?</Copy>
+        <>
+          <Notice>Could not load {appName} recipes. Check your connection and try again.</Notice>
           <Row>
             <Button label="Try again" onPress={retry} />
           </Row>
-        </Card>
+        </>
       ) : !recipes ? (
-        <Copy muted>Loading recipes…</Copy>
-      ) : recipes.length === 0 ? (
-        <Copy muted>No recipes yet.</Copy>
+        <Copy muted>Loading {appName} recipes…</Copy>
       ) : (
-        <Card>
-          {recipes.map(recipe => (
-            <ListRow
-              key={recipe.id}
-              title={recipe.name}
-              detail={recipe.summary}
-              onPress={() => go({ screen: 'recipe', recipe })}
-            />
-          ))}
-        </Card>
+        <RecipeLibrary
+          recipes={recipes}
+          now={new Date()}
+          open={id => {
+            const recipe = recipes.find(item => item.id === id);
+            if (recipe) go({ screen: 'recipe', recipe });
+          }}
+        />
       )}
     </>
   );

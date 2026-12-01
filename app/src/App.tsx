@@ -1,33 +1,41 @@
+import { isRunningInExpoGo } from 'expo';
 import { useFonts } from 'expo-font';
-import { useEffect, useState } from 'react';
-import {
-  BackHandler,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from 'react-native';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as NativeSplash from 'expo-splash-screen';
+import { startTransition, useEffect, useState } from 'react';
+import { BackHandler, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { Logo } from '@/brand/Logo';
+import { BrandSplash } from '@/brand/BrandSplash';
 import { HomeScreen } from '@/home/HomeScreen';
-import { NavigationContext, tabs, type Navigator, type Route } from '@/navigation';
+import { Entrance, MotionProvider } from '@/motion';
+import { Masthead } from '@/navigation/components/Masthead';
+import { TabBar } from '@/navigation/components/TabBar';
+import { NavigationContext, type Navigator, type Route, type Tab } from '@/navigation/routes';
+import { useWideNavigation } from '@/navigation/useWideNavigation';
 import { RecipeScreen } from '@/recipes/RecipeScreen';
 import { RecipesScreen } from '@/recipes/RecipesScreen';
+import { useOpenFromNotification, setUpNotifications } from '@/routines/reminders';
 import { RoutineScreen } from '@/routines/RoutineScreen';
 import { RoutinesScreen } from '@/routines/RoutinesScreen';
-import { contentWidth, dark, fonts, FontsLoaded, light, Palette, space, usePalette } from '@/theme';
+import { RunScreen } from '@/routines/RunScreen';
+import { BrandFontsLoaded, brandFonts, space, ThemeProvider } from '@/theme';
+import { Page } from '@/ui';
+
+// Keep the native splash (the theme's paper) up until BrandSplash has drawn its first frame over it.
+void NativeSplash.preventAutoHideAsync().catch(() => {});
+if (!isRunningInExpoGo()) NativeSplash.setOptions({ fade: true, duration: 200 });
+setUpNotifications();
 
 function renderScreen(route: Route) {
   switch (route.screen) {
-    case 'home':
+    case 'today':
       return <HomeScreen />;
     case 'routines':
       return <RoutinesScreen />;
     case 'routine':
       return <RoutineScreen id={route.id} />;
+    case 'run':
+      return <RunScreen id={route.id} />;
     case 'recipes':
       return <RecipesScreen />;
     case 'recipe':
@@ -36,31 +44,47 @@ function renderScreen(route: Route) {
 }
 
 export default function App() {
-  const [fontsLoaded] = useFonts(fonts);
-  const theme = useColorScheme() === 'dark' ? dark : light;
+  const [loaded, fontError] = useFonts(brandFonts);
+  const [splash, setSplash] = useState(true);
   return (
     <SafeAreaProvider>
-      <FontsLoaded.Provider value={fontsLoaded}>
-        <Palette.Provider value={theme}>
-          <Shell />
-        </Palette.Provider>
-      </FontsLoaded.Provider>
+      <BrandFontsLoaded.Provider value={loaded}>
+        <ThemeProvider>
+          <MotionProvider>
+            <View style={{ flex: 1 }}>
+              <Shell />
+              {splash && (
+                <BrandSplash ready={loaded || !!fontError} onDone={() => setSplash(false)} />
+              )}
+            </View>
+          </MotionProvider>
+        </ThemeProvider>
+      </BrandFontsLoaded.Provider>
     </SafeAreaProvider>
   );
 }
 
-// A stack of routes per tab; only the top one is on screen.
+// A stack of routes under the current tab; only the top one is on screen. Pushed screens play their entrance.
 function Shell() {
-  const t = usePalette();
-  const insets = useSafeAreaInsets();
-  const [stack, setStack] = useState<Route[]>([{ screen: 'home' }]);
+  const [stack, setStack] = useState<Route[]>([{ screen: 'today' }]);
+  const [entrance, setEntrance] = useState(true);
+  const wideNav = useWideNavigation();
   const route = stack[stack.length - 1];
-  const tab = stack[0].screen;
+  const tab = stack[0].screen as Tab;
+  const navigate = (update: (current: Route[]) => Route[], rise: boolean) =>
+    startTransition(() => {
+      setEntrance(rise);
+      setStack(update);
+    });
   const navigator: Navigator = {
-    go: next => setStack(current => [...current, next]),
-    back: () => setStack(current => (current.length > 1 ? current.slice(0, -1) : current)),
-    openTab: next => setStack([{ screen: next }]),
+    go: next => navigate(current => [...current, next], true),
+    back: () => navigate(current => (current.length > 1 ? current.slice(0, -1) : current), false),
+    root: () => navigate(current => current.slice(0, 1), false),
+    openTab: next => navigate(() => [{ screen: next }], false),
   };
+
+  // A tapped reminder or step alert opens its routine, running, over Today.
+  useOpenFromNotification(id => navigate(() => [{ screen: 'today' }, { screen: 'run', id }], true));
 
   const canGoBack = stack.length > 1;
   useEffect(() => {
@@ -72,66 +96,27 @@ function Shell() {
     return () => sub.remove();
   }, [canGoBack]);
 
+  // Today stacks its own full-width colour sections.
+  const bleed = route.screen === 'today';
+  const screen = renderScreen(route);
   return (
     <NavigationContext.Provider value={navigator}>
-      <View style={[s.fill, { backgroundColor: t.canvas, paddingTop: insets.top }]}>
-        <View style={s.header}>
-          {canGoBack ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Back"
-              onPress={navigator.back}
-            >
-              <Text style={[s.back, { color: t.ink }]}>‹ Back</Text>
-            </Pressable>
-          ) : (
-            <Logo height={28} />
-          )}
-        </View>
-        <ScrollView
-          key={stack.length + route.screen}
-          style={s.fill}
-          contentContainerStyle={s.content}
-          keyboardShouldPersistTaps="handled"
+      <Entrance.Provider value={entrance}>
+        <Page
+          bleed={bleed}
+          contentKey={`${route.screen}:${stack.length}`}
+          header={
+            <Masthead
+              active={tab}
+              open={navigator.openTab}
+              back={canGoBack ? navigator.back : undefined}
+            />
+          }
+          footer={!wideNav && <TabBar active={tab} open={navigator.openTab} />}
         >
-          {renderScreen(route)}
-        </ScrollView>
-        <View
-          accessibilityRole="tablist"
-          style={[s.tabs, { borderColor: t.line, paddingBottom: insets.bottom }]}
-        >
-          {tabs.map(([name, label]) => (
-            <Pressable
-              key={name}
-              accessibilityRole="tab"
-              accessibilityLabel={label}
-              accessibilityState={{ selected: tab === name }}
-              onPress={() => navigator.openTab(name)}
-              style={s.tab}
-            >
-              <Text style={[s.tabLabel, { color: tab === name ? t.accent : t.muted }]}>
-                {label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      </View>
+          {bleed ? screen : <View style={{ gap: space.xl }}>{screen}</View>}
+        </Page>
+      </Entrance.Provider>
     </NavigationContext.Provider>
   );
 }
-
-const s = StyleSheet.create({
-  fill: { flex: 1 },
-  header: { minHeight: 56, justifyContent: 'center', paddingHorizontal: space.xl },
-  back: { fontSize: 17, fontWeight: '600' },
-  content: {
-    gap: space.lg,
-    padding: space.xl,
-    width: '100%',
-    maxWidth: contentWidth,
-    alignSelf: 'center',
-  },
-  tabs: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: space.md },
-  tabLabel: { fontSize: 14, fontWeight: '600' },
-});

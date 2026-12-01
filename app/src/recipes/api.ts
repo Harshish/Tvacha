@@ -1,16 +1,31 @@
 import Constants from 'expo-constants';
 import { Platform, TurboModuleRegistry } from 'react-native';
 
+import type { LibraryRecipe, SkinGoal, TimeOfDay, Unit } from './library';
+
 // Recipes come from the knowledge server (knowledge/server.ts) on every visit to the Recipes tab.
 
-export type Recipe = {
+// What GET /recipes answers.
+type ServedRecipe = {
   id: string;
   name: string;
   summary: string;
+  goal: SkinGoal;
+  timeOfDay: TimeOfDay;
   steps: string[];
-  leaveOnMinutes: number | null;
-  ingredients: { name: string; amount: number; unit: string }[];
+  leaveOnMinutes: number;
+  ingredients: { id: string; name: string; color: string; amount: number; unit: Unit }[];
 };
+
+// Powders and flours are drawn as grains in the swatch.
+const toRecipe = ({ steps, ...recipe }: ServedRecipe): LibraryRecipe => ({
+  ...recipe,
+  method: steps,
+  ingredients: recipe.ingredients.map(item => ({
+    ...item,
+    speck: /powder|flour/i.test(item.name),
+  })),
+});
 
 const port = 8787;
 
@@ -35,10 +50,10 @@ const baseUrl = () => {
   return host && `http://${host}:${port}`;
 };
 
-export async function fetchRecipes(): Promise<Recipe[]> {
+export async function fetchRecipes(): Promise<LibraryRecipe[]> {
   const base = baseUrl();
   if (!base) throw new Error('No recipe server. Set EXPO_PUBLIC_KNOWLEDGE_URL.');
   const response = await fetch(`${base}/recipes`);
   if (!response.ok) throw new Error(`Recipes answered ${response.status}`);
-  return response.json();
+  return ((await response.json()) as ServedRecipe[]).map(toRecipe);
 }

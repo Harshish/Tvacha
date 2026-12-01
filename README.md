@@ -1,6 +1,6 @@
 # Tvacha
 
-A skincare routine planner. It's intentionally small for now: Home, Routines (stored on the device) and Recipes (served from Postgres).
+A skincare routine planner. It's intentionally small for now: Today, Routines (stored on the device) and Recipes (served from Postgres).
 
 | Folder       | What                                                                        |
 | ------------ | --------------------------------------------------------------------------- |

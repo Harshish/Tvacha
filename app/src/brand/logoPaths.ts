@@ -1,14 +1,6 @@
-// Generated alongside app/assets/brand/tvacha-logo.svg. Mark: 55 x 34 golden rectangle. Wordmark: Kalam Regular outlines.
-// The leaf bellies (r 21 arcs) overshoot the 34 baseline to 35.04, like round letters overshoot a type baseline; draw boxes use markHeight.
+// Generated alongside app/assets/brand/tvacha-logo.svg. Wordmark: Kalam Regular outlines.
+// The lockup's height in wordmark units: capitals run from y 13 to the 34 baseline, round letters overshoot to 35.04.
 export const markHeight = 35.04;
-export const markBase = { x: 27.5, y: 34 };
-export const markLeft = 'M27.5 34A34 34 0 0 0 0 13A21 21 0 0 0 27.5 34Z';
-// Skin fold: r 34 cut 3 inside the leaf edge, closed by a flat r 144 arc. Peaks near φ units wide so it holds at masthead size.
-export const markFold = 'M23 31.5A34 34 0 0 0 4 16.5A144 144 0 0 1 23 31.5Z';
-export const markRight = 'M27.5 34A34 34 0 0 1 55 13A21 21 0 0 1 27.5 34Z';
-export const markBud = 'M27.5 10A13 13 0 0 1 27.5 31A13 13 0 0 1 27.5 10Z';
-export const markBody = markLeft + markFold + markRight + markBud;
-export const markHead = { cx: 27.5, cy: 4, r: 4 };
 export const wordWidth = 83.506;
 // Shaped as one word; each path is positioned in the horizontal lockup’s 35.04-high coordinate space.
 export const wordGlyphs = [

@@ -1,44 +1,129 @@
 import { useEffect, useState } from 'react';
+import { useWindowDimensions } from 'react-native';
 
-import { useNavigator } from '@/navigation';
-import { loadRoutines } from '@/routines/store';
-import { Button, Card, Copy, Heading, Row } from '@/ui';
+import { useNavigator } from '@/navigation/routes';
+import { Celebration } from '@/play/Celebration';
+import { dayKey, dayNumber, dayProgress, energyFor, toggle, type DoneLog } from '@/play/progress';
+import { RitualStats } from '@/play/RitualStats';
+import { streak, upNext, weekProgress, weekTotals } from '@/play/stats';
+import { loadDoneLog, saveDoneLog } from '@/play/store';
+import { fetchRecipes } from '@/recipes/api';
+import { RoutineList } from '@/routines/components/RoutineList';
+import { dueOn } from '@/routines/schedule';
+import { loadRoutines, type Routine } from '@/routines/store';
+import { layout } from '@/theme';
 
-const greeting = (hour: number) =>
-  hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+import { NotebookBand } from './components/NotebookBand';
+import { ScheduleBand } from './components/ScheduleBand';
+import { TodayHero } from './components/TodayHero';
+import { UpNextCard } from './components/UpNextCard';
 
+// The journal's front page: today's energy, today's routines to run or tick off, then the notebook.
 export function HomeScreen() {
-  const { openTab } = useNavigator();
-  const [count, setCount] = useState<number>();
+  const { go, openTab } = useNavigator();
+  const { width, fontScale } = useWindowDimensions();
+  const wide = width / fontScale >= layout.wideNavigation;
+  const [routines, setRoutines] = useState<Routine[]>();
+  // Undefined until loaded, so an early tick can't overwrite the saved log.
+  const [saved, setLog] = useState<DoneLog>();
+  const [recipeCount, setRecipeCount] = useState<number>();
+  const [celebrating, setCelebrating] = useState(false);
   useEffect(() => {
-    loadRoutines().then(
-      routines => setCount(routines.length),
-      () => setCount(0),
+    loadRoutines().then(setRoutines, () => setRoutines([]));
+    loadDoneLog().then(setLog, () => setLog({}));
+    fetchRecipes().then(
+      recipes => setRecipeCount(recipes.length),
+      () => {},
     );
   }, []);
+
+  const now = new Date();
+  const all = routines ?? [];
+  // Only the routines meant for today's weekday.
+  const list = all.filter(item => dueOn(item, now));
+  const log = saved ?? {};
+  const today = dayKey(now);
+  const progress = dayProgress(list, log, today);
+  const day = dayNumber(log, today);
+  const next = upNext(list, progress.done, now);
+  const totals = weekTotals(all, log, now);
+
+  const tick = (id: string) => {
+    if (!saved) return;
+    const next = toggle(saved, today, id);
+    setLog(next);
+    void saveDoneLog(next).catch(() => {});
+    if (!progress.complete && dayProgress(list, next, today).complete) setCelebrating(true);
+  };
+
   return (
     <>
-      <Heading>{greeting(new Date().getHours())}</Heading>
-      <Card>
-        <Heading size="md">Your routines</Heading>
-        <Copy muted>
-          {count === undefined
-            ? 'Loading…'
-            : count === 0
-              ? 'No routines yet.'
-              : `${count} ${count === 1 ? 'routine' : 'routines'}`}
-        </Copy>
-        <Row>
-          <Button label="Open routines" primary onPress={() => openTab('routines')} />
-        </Row>
-      </Card>
-      <Card>
-        <Heading size="md">Recipes</Heading>
-        <Copy muted>Fresh preparations from the kitchen.</Copy>
-        <Row>
-          <Button label="Browse recipes" onPress={() => openTab('recipes')} />
-        </Row>
-      </Card>
+      <TodayHero
+        now={now}
+        wide={wide}
+        onCreate={all.length ? () => go({ screen: 'routine' }) : undefined}
+        upNext={
+          routines && (
+            <UpNextCard
+              routine={next}
+              state={!all.length ? 'empty' : !list.length ? 'free' : next ? 'next' : 'done'}
+              onStart={item => go({ screen: 'run', id: item.id })}
+              onCreate={() => go({ screen: 'routine' })}
+            />
+          )
+        }
+        stats={
+          <RitualStats
+            earned={progress.earned}
+            goal={progress.goal}
+            complete={progress.complete}
+            routineCount={routines?.length}
+            week={weekProgress(all, log, now)}
+            streak={streak(log, now)}
+            minutes={totals.minutes}
+            done={totals.done}
+          />
+        }
+      />
+      <ScheduleBand
+        wide={wide}
+        title={
+          progress.complete
+            ? 'All done for today!'
+            : list.length
+              ? `${progress.left} ${progress.left === 1 ? 'routine' : 'routines'} left for today!`
+              : 'Your routines'
+        }
+        detail={list.length ? `${list.length - progress.left} of ${list.length} done` : ''}
+      >
+        <RoutineList
+          routines={list}
+          open={item => go({ screen: 'run', id: item.id })}
+          empty={
+            all.length
+              ? { title: 'Nothing due today', body: 'Your routines are set for other days.' }
+              : undefined
+          }
+          check={item => ({
+            done: progress.done.has(item.id),
+            energy: energyFor(item),
+            onToggle: () => tick(item.id),
+          })}
+        />
+      </ScheduleBand>
+      <NotebookBand
+        wide={wide}
+        recipeCount={recipeCount}
+        routineCount={all.length}
+        openRecipes={() => openTab('recipes')}
+        openRoutines={() => openTab('routines')}
+      />
+      <Celebration
+        visible={celebrating}
+        day={day}
+        energy={progress.earned}
+        onClose={() => setCelebrating(false)}
+      />
     </>
   );
 }

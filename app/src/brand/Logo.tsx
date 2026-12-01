@@ -1,29 +1,30 @@
-import Svg, { Circle, G, Path } from 'react-native-svg';
+import Svg, { G, Path } from 'react-native-svg';
 
 import { colors, usePalette } from '@/theme';
 
-import {
-  markBud,
-  markFold,
-  markHead,
-  markHeight,
-  markLeft,
-  markRight,
-  wordGlyphs,
-  wordWidth,
-} from './logoPaths';
+import { appName } from './identity';
+import { markHeight, wordGlyphs, wordWidth } from './logoPaths';
+import { peacock, peacockAspect, peacockBox } from './peacockPaths';
 
 export type LogoTone = 'ink' | 'reverse';
-// Below this height the 1.7-unit fold cut blurs into the leaf, so the small optical size drops it.
-export const foldMinHeight = 20;
 
-// Leaf + fold, right leaf, bud. Fill-rule evenodd cuts the fold out of the left leaf.
-export function MarkShapes({ fill, fold = true }: { fill: string; fold?: boolean }) {
+// Horizontal lockup in wordmark units: the peacock as tall as the lockup, then air, then the wordmark.
+export const peacockWidth = markHeight * peacockAspect;
+export const wordX = peacockWidth + 9;
+const lockupWidth = wordX + wordWidth;
+
+// The peacock's parts in its own coordinates. Ink follows the theme; the crest's last drop is gold.
+export function MarkShapes({ ink, gold }: { ink: string; gold: string }) {
   return (
     <>
-      <Path d={fold ? markLeft + markFold : markLeft} fill={fill} fillRule="evenodd" />
-      <Path d={markRight} fill={fill} />
-      <Path d={markBud} fill={fill} />
+      <Path d={peacock.body} fill={ink} />
+      <Path d={peacock.featherTall} fill={ink} />
+      <Path d={peacock.featherMid} fill={ink} />
+      <Path d={peacock.featherLow} fill={ink} />
+      <Path d={peacock.crestLeft} fill={ink} />
+      <Path d={peacock.crestCentre} fill={ink} />
+      <Path d={peacock.eye} fill={ink} />
+      <Path d={peacock.crestGold} fill={gold} />
     </>
   );
 }
@@ -35,10 +36,10 @@ export const useLogoInk = (tone: LogoTone) => {
     : { ink: t.ink, gold: t.gold };
 };
 
-// The wordmark glyphs, placed after the mark in the horizontal lockup.
+// The wordmark glyphs, placed after the peacock in the horizontal lockup.
 export function Wordmark({ ink }: { ink: string }) {
   return (
-    <G fill={ink} transform="translate(68 0)">
+    <G fill={ink} transform={`translate(${wordX} 0)`}>
       {wordGlyphs.map((d, i) => (
         <Path key={i} d={d} />
       ))}
@@ -46,7 +47,7 @@ export function Wordmark({ ink }: { ink: string }) {
   );
 }
 
-// Vector logo. Ink follows the theme (or reverses to cream on indigo); the bindu stays gold.
+// Vector logo. Ink follows the theme (or reverses to cream on indigo); the crest's drop stays gold.
 export function Logo({
   height = 34,
   mark = false,
@@ -57,18 +58,20 @@ export function Logo({
   tone?: LogoTone;
 }) {
   const { ink, gold } = useLogoInk(tone);
-  const width = mark ? 55 : 68 + wordWidth;
+  const width = mark ? peacockWidth : lockupWidth;
+  const scale = markHeight / peacockBox.height;
   return (
     <Svg
       accessible
       accessibilityRole="image"
-      accessibilityLabel="Tvacha"
+      accessibilityLabel={appName}
       width={(height * width) / markHeight}
       height={height}
       viewBox={`0 0 ${width} ${markHeight}`}
     >
-      <MarkShapes fill={ink} fold={height >= foldMinHeight} />
-      <Circle cx={markHead.cx} cy={markHead.cy} r={markHead.r} fill={gold} />
+      <G transform={`scale(${scale}) translate(${-peacockBox.x} ${-peacockBox.y})`}>
+        <MarkShapes ink={ink} gold={gold} />
+      </G>
       {!mark && <Wordmark ink={ink} />}
     </Svg>
   );
