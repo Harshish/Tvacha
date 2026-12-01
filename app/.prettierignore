@@ -7,4 +7,3 @@ node_modules/
 
 # Generated from SVG masters; regenerate instead of editing
 src/brand/logoPaths.ts
-src/ui/decor/botanicalArt.ts

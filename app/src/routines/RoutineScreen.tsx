@@ -91,7 +91,7 @@ export function RoutineScreen({ id }: { id?: string }) {
         hindi="दिनचर्या"
         eyebrow="Daily practice"
         color={t.accent}
-        sprig="aloe"
+        pose="plan"
         detail={id ? undefined : 'Name it, pick its days, then add steps with their timers.'}
       />
       <Card>

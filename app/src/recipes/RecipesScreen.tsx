@@ -30,7 +30,8 @@ export function RecipesScreen() {
         hindi="विधियाँ"
         eyebrow="Preparations"
         color={t.sage}
-        sprig="amla"
+        pose="cook"
+        mood="happy"
         detail="Fresh preparations from the kitchen."
       />
       {failed ? (

@@ -56,17 +56,20 @@ export function HomeScreen() {
     if (!progress.complete && dayProgress(list, next, today).complete) setCelebrating(true);
   };
 
+  const nextState = !all.length ? 'empty' : !list.length ? 'free' : next ? 'next' : 'done';
   return (
     <>
       <TodayHero
         now={now}
         wide={wide}
+        // The quiet Up next card brings its own Mor; otherwise Mor waves hello from the hero.
+        greet={!!routines && nextState === 'next'}
         onCreate={all.length ? () => go({ screen: 'routine' }) : undefined}
         upNext={
           routines && (
             <UpNextCard
               routine={next}
-              state={!all.length ? 'empty' : !list.length ? 'free' : next ? 'next' : 'done'}
+              state={nextState}
               onStart={item => go({ screen: 'run', id: item.id })}
               onCreate={() => go({ screen: 'routine' })}
             />
@@ -86,7 +89,6 @@ export function HomeScreen() {
         }
       />
       <ScheduleBand
-        wide={wide}
         title={
           progress.complete
             ? 'All done for today!'
@@ -112,7 +114,6 @@ export function HomeScreen() {
         />
       </ScheduleBand>
       <NotebookBand
-        wide={wide}
         recipeCount={recipeCount}
         routineCount={all.length}
         openRecipes={() => openTab('recipes')}

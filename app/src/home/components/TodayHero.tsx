@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Companion } from '@/brand/Companion';
 import { Reveal } from '@/motion';
 import { tint, useHandwriting, usePalette } from '@/theme';
 import { Copy, Eyebrow, HeroDecor, Icon, Section, useHeaderInset, type PressState } from '@/ui';
@@ -14,6 +15,7 @@ export function TodayHero({
   now,
   wide,
   onCreate,
+  greet,
   upNext,
   stats,
 }: {
@@ -21,28 +23,45 @@ export function TodayHero({
   wide: boolean;
   // Offered beside the date once there are routines; before that the Up next card asks for the first.
   onCreate?: () => void;
+  // Mor waves hello beside the greeting (sleepily at night).
+  greet?: boolean;
   upNext: ReactNode;
   stats: ReactNode;
 }) {
   const t = usePalette();
   const handwriting = useHandwriting();
   const inset = useHeaderInset();
-  const [hindi, hello] = greeting(now.getHours());
+  const hour = now.getHours();
+  const [hindi, hello] = greeting(hour);
+  const night = hour >= 21 || hour < 5;
   return (
     <View style={[s.clip, { marginTop: -inset, paddingTop: inset }]}>
       <HeroDecor inset={inset} wide={wide} />
       <Section style={[s.hero, wide && s.heroWide]}>
         <View style={[s.column, wide && { flex: 1.05 }]}>
           <View style={s.intro}>
-            <Eyebrow hindi={hindi} label={hello} />
-            <Reveal delay={50}>
-              <Text
-                accessibilityRole="header"
-                style={[s.title, wide && s.titleWide, handwriting, { color: t.ink }]}
-              >
-                The daily ritual.
-              </Text>
-            </Reveal>
+            <View style={s.greetRow}>
+              <View style={s.greetText}>
+                <Eyebrow hindi={hindi} label={hello} />
+                <Reveal delay={50}>
+                  <Text
+                    accessibilityRole="header"
+                    style={[s.title, wide && s.titleWide, handwriting, { color: t.ink }]}
+                  >
+                    The daily ritual.
+                  </Text>
+                </Reveal>
+              </View>
+              {greet && (
+                <Companion
+                  size={wide ? 150 : 104}
+                  pose="wave"
+                  mood={night ? 'rest' : 'happy'}
+                  unfurl
+                  style={s.mor}
+                />
+              )}
+            </View>
             <View style={s.dateRow}>
               <View style={s.date}>
                 <Icon name="calendar" size={16} color={t.muted} />
@@ -87,6 +106,9 @@ const s = StyleSheet.create({
   },
   column: { gap: 20 },
   intro: { gap: 8 },
+  greetRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
+  greetText: { flex: 1, gap: 8 },
+  mor: { flexShrink: 0 },
   title: { fontSize: 42, lineHeight: 56, fontWeight: '700', letterSpacing: -1.5 },
   titleWide: { fontSize: 64, lineHeight: 82, letterSpacing: -2.4 },
   dateRow: {

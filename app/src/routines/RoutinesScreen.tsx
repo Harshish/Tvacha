@@ -23,7 +23,8 @@ export function RoutinesScreen() {
         hindi="दिनचर्या"
         eyebrow="Daily practice"
         color={t.accent}
-        sprig="aloe"
+        // An empty list brings its own Mor.
+        pose={routines?.length === 0 ? undefined : 'plan'}
         detail="Morning to night: tap one to edit it, or play to begin."
       />
       <Reveal delay={80}>

@@ -3,7 +3,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { Reveal } from '@/motion';
 import { usePalette, white } from '@/theme';
-import { Heading, Ribbon, ribbonBox, Section, Sprig } from '@/ui';
+import { Heading, Ribbon, ribbonBox, Section } from '@/ui';
 
 import { Band, waveHeight } from './Band';
 
@@ -11,12 +11,10 @@ import { Band, waveHeight } from './Band';
 export function ScheduleBand({
   title,
   detail,
-  wide,
   children,
 }: {
   title: string;
   detail: string;
-  wide: boolean;
   children: ReactNode;
 }) {
   const t = usePalette();
@@ -40,14 +38,6 @@ export function ScheduleBand({
             reverse
             style={{ left: -40, bottom: waveHeight * 0.45 - ribbonBox(16, 6) / 2 }}
             seed={1}
-          />
-          <Sprig
-            kind="turmeric"
-            width={wide ? 200 : 128}
-            color={white}
-            opacity={0.6}
-            rotate={-12}
-            style={wide ? { right: 260, top: 30 } : { right: -28, bottom: 16 }}
           />
         </>
       }

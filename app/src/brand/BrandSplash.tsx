@@ -186,7 +186,7 @@ export function BrandSplash({ ready, onDone }: { ready: boolean; onDone: () => v
       style={[StyleSheet.absoluteFill, s.screen, { backgroundColor: t.canvas, opacity: v.fade }]}
     >
       <View aria-hidden pointerEvents="none" style={[StyleSheet.absoluteFill, s.clip]}>
-        <HeroDecor inset={inset} wide={width / fontScale >= layout.wideNavigation} art={false} />
+        <HeroDecor inset={inset} wide={width / fontScale >= layout.wideNavigation} />
       </View>
       <View
         style={{

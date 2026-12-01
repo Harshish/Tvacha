@@ -1,27 +1,26 @@
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { Companion, type Mood } from '@/brand/Companion';
+import { Companion, type Mood, type Pose } from '@/brand/Companion';
 import { usePalette } from '@/theme';
 
 import { Blob } from './decor/Blob';
-import { sprigs, type SprigImage } from './decor/Sprig';
 
-// Spot illustration, title and a line of guidance for a list with nothing in it yet.
+// Mor on a soft colour spot, a title and a line of guidance for a list with nothing in it yet.
 export function EmptyState({
   title,
   body,
-  sprig = 'tulsi',
   color,
-  companion,
+  companion = 'calm',
+  pose,
   children,
 }: {
   title: string;
   body?: string;
-  sprig?: SprigImage;
   color?: string;
-  // Show Mor, the peacock companion, in this mood instead of the sprig.
+  // Mor's mood and pose.
   companion?: Mood;
+  pose?: Pose;
   children?: ReactNode;
 }) {
   const t = usePalette();
@@ -35,16 +34,7 @@ export function EmptyState({
           opacity={t.dark ? 0.25 : 0.45}
           style={{ left: 4, top: 0 }}
         />
-        {companion ? (
-          <Companion size={112} mood={companion} style={s.companion} />
-        ) : (
-          <Image
-            accessible={false}
-            resizeMode="contain"
-            source={sprigs[sprig]}
-            style={[s.sprig, { tintColor: t.ink }]}
-          />
-        )}
+        <Companion size={112} mood={companion} pose={pose} style={s.companion} />
       </View>
       <Text style={[s.title, { color: t.ink }]}>{title}</Text>
       {body && <Text style={[s.body, { color: t.muted }]}>{body}</Text>}
@@ -56,7 +46,6 @@ export function EmptyState({
 const s = StyleSheet.create({
   empty: { alignItems: 'center', gap: 8, paddingVertical: 20, paddingHorizontal: 12 },
   art: { width: 120, height: 112, alignItems: 'center', justifyContent: 'center' },
-  sprig: { width: 84, height: 96, opacity: 0.85 },
   companion: { position: 'absolute', left: 6, top: -6 },
   title: { fontSize: 17, lineHeight: 23, fontWeight: '700', textAlign: 'center' },
   body: { fontSize: 15, lineHeight: 22, textAlign: 'center', maxWidth: 340 },

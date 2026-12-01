@@ -184,7 +184,7 @@ export function RunScreen({ id }: { id: string }) {
       hindi="दिनचर्या"
       eyebrow={finished ? 'Complete' : step ? `Step ${index + 1} of ${steps.length}` : 'Routine'}
       color={t.accent}
-      sprig="aloe"
+      pose={finished ? undefined : 'time'}
       detail={scheduleLabel(routine.schedule)}
     />
   );

@@ -5,7 +5,6 @@ import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-ar
 import { driver } from '@/motion';
 import { layout, space, usePalette } from '@/theme';
 
-import { BotanicalMargins } from '../decor/BotanicalMargins';
 import { shared } from '../styles';
 import { HeaderInset, PageScroll, ScrollY } from './PageContext';
 import { useThemedScrollbars } from './useThemedScrollbars';
@@ -70,8 +69,6 @@ export function Page<T>({
       <HeaderInset.Provider value={top}>
         <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: t.canvas }}>
           <StatusBar barStyle={t.dark ? 'light-content' : 'dark-content'} />
-          {/* Full-bleed screens (Today) place their own art per section. */}
-          {!bleed && <BotanicalMargins />}
           <View style={{ flex: 1 }}>
             {list ? (
               <List

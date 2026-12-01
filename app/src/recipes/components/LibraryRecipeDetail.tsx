@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import { Companion } from '@/brand/Companion';
 import { appName } from '@/brand/identity';
 import { Reveal } from '@/motion';
 import { tint, useHandwriting, usePalette } from '@/theme';
@@ -14,13 +15,20 @@ import { SwatchStudy } from './SwatchStudy';
 export function LibraryRecipeDetail({ recipe }: { recipe: LibraryRecipe }) {
   const t = usePalette();
   const hand = useHandwriting();
+  const { width } = useWindowDimensions();
   return (
     <>
       <View style={{ gap: 8 }}>
-        <Eyebrow label={goals[recipe.goal].label} />
-        <Reveal delay={50}>
-          <Heading size="xl">{recipe.name}</Heading>
-        </Reveal>
+        <View style={s.titleRow}>
+          <View style={s.title}>
+            <Eyebrow label={goals[recipe.goal].label} />
+            <Reveal delay={50}>
+              <Heading size="xl">{recipe.name}</Heading>
+            </Reveal>
+          </View>
+          {/* Mor reads the recipe along with you. */}
+          <Companion size={width < 440 ? 84 : 108} pose="read" unfurl style={s.mor} />
+        </View>
         {!!recipe.summary && <Copy muted>{recipe.summary}</Copy>}
         <Row>
           <Pill tone="reviewed" icon={goalIcon(recipe.goal)} label={`${appName} recipe`} />
@@ -75,6 +83,9 @@ export function LibraryRecipeDetail({ recipe }: { recipe: LibraryRecipe }) {
 }
 
 const s = StyleSheet.create({
+  titleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  title: { flex: 1, gap: 8 },
+  mor: { flexShrink: 0 },
   stats: { flexDirection: 'row', gap: 10 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   amount: { fontSize: 15, lineHeight: 22, fontWeight: '700' },

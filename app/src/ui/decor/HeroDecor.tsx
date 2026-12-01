@@ -3,7 +3,6 @@ import { useWindowDimensions } from 'react-native';
 import { usePalette } from '@/theme';
 
 import { Ribbon, ribbonBox } from './Ribbon';
-import { Sprig } from './Sprig';
 
 const ribbons = {
   wide: [
@@ -18,17 +17,8 @@ const ribbons = {
 
 // Today's hero composition, shared with the brand splash so the splash dissolves into the same scene.
 // A broad gold ribbon and a thin peacock-teal partner stream across the top-right corner, running up behind the top bar and
-// off the right edge, clear of the title; a tulsi sprig is laid across them. `inset` is the height of that bar.
-// `art={false}` leaves out the pen art (the splash stays minimal: mark and colour only).
-export function HeroDecor({
-  inset,
-  wide,
-  art = true,
-}: {
-  inset: number;
-  wide: boolean;
-  art?: boolean;
-}) {
+// off the right edge, clear of the title, where Mor perches to say hello. `inset` is the height of that bar.
+export function HeroDecor({ inset, wide }: { inset: number; wide: boolean }) {
   const t = usePalette();
   const { width } = useWindowDimensions();
   const [gold, sage] = wide ? ribbons.wide : ribbons.narrow;
@@ -58,16 +48,6 @@ export function HeroDecor({
         }}
         seed={1}
       />
-      {art && (
-        <Sprig
-          kind="tulsi"
-          width={wide ? 160 : 88}
-          color={t.ink}
-          opacity={t.dark ? 0.55 : 0.62}
-          rotate={12}
-          style={{ right: wide ? 36 : -24, top: inset - (wide ? 4 : 26) }}
-        />
-      )}
     </>
   );
 }
