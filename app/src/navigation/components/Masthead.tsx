@@ -66,12 +66,11 @@ export function Masthead({
         <View style={s.bar}>
           <LiveLogo height={28} />
           <View style={s.inline}>
-            {destinations.map(([tab, label, accent]) => (
+            {destinations.map(([tab, label]) => (
               <InlineLink
                 key={tab}
                 tab={tab}
                 label={label}
-                color={t[accent]}
                 compact={width < compactLinks}
                 current={active === tab}
                 onPress={() => open(tab)}

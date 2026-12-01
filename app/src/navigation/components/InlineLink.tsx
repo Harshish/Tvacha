@@ -7,30 +7,28 @@ import { Icon } from '@/ui';
 
 import type { Tab } from '../routes';
 
-// Top link for wide windows: the section's icon and label. Hover washes in the section's colour and lifts and tips
-// the icon; the current section keeps the wash, a bold label and an accent rule beneath.
+// Top link for wide windows: the section's icon and label. Hover washes in peacock teal and lifts and tips the icon;
+// the current section sits in a solid teal pill with a bold label and the icon's gold accent lit, as in the tab bar.
 export function InlineLink({
   tab,
   label,
-  color,
   compact,
   current,
   onPress,
 }: {
   tab: Tab;
   label: string;
-  color: string;
   compact: boolean;
   current: boolean;
   onPress: () => void;
 }) {
   const t = usePalette();
   const [hovered, setHovered] = useState(false);
-  const wash = useTween(current ? 1 : hovered ? 0.6 : 0, { duration: 220 });
+  const fill = useTween(current ? 1 : 0, { duration: 220 });
+  const wash = useTween(hovered && !current ? 1 : 0, { duration: 180 });
   const tip = useTween(hovered && !current ? 1 : 0, { duration: 180 });
-  const rule = useTween(current ? 1 : 0, { duration: 320 });
   const { scale, ...events } = usePressMotion(0.94);
-  const on = current || hovered;
+  const ink = current ? t.onInk : hovered ? t.ink : t.muted;
   return (
     <Pressable
       {...events}
@@ -47,11 +45,19 @@ export function InlineLink({
         style={[
           StyleSheet.absoluteFill,
           s.pill,
+          { backgroundColor: tint(t.accent, t.dark ? 0.16 : 0.1), opacity: wash },
+        ]}
+      />
+      <Animated.View
+        aria-hidden
+        style={[
+          StyleSheet.absoluteFill,
+          s.pill,
           {
-            backgroundColor: tint(color, t.dark ? 0.2 : t.wash + 0.12),
-            opacity: wash,
+            backgroundColor: t.accent,
+            opacity: fill,
             transform: [
-              { scale: wash.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) },
+              { scale: fill.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },
             ],
           },
         ]}
@@ -68,7 +74,8 @@ export function InlineLink({
           <Icon
             name={tab}
             size={18}
-            color={on ? (t.dark ? color : t.ink) : t.muted}
+            color={ink}
+            duo={current ? t.gold : undefined}
             strokeWidth={current ? 2 : 1.7}
           />
         </Animated.View>
@@ -77,19 +84,12 @@ export function InlineLink({
           style={[
             s.text,
             compact && s.compactText,
-            { color: on ? t.ink : t.muted, fontWeight: current ? '700' : '600' },
+            { color: ink, fontWeight: current ? '700' : '600' },
           ]}
         >
           {label}
         </Text>
       </Animated.View>
-      <Animated.View
-        aria-hidden
-        style={[
-          s.rule,
-          { backgroundColor: t.dark ? color : t.accent, transform: [{ scaleX: rule }] },
-        ]}
-      />
     </Pressable>
   );
 }
@@ -108,5 +108,4 @@ const s = StyleSheet.create({
   body: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   text: { fontSize: 15, lineHeight: 20 },
   compactText: { fontSize: 14 },
-  rule: { position: 'absolute', bottom: 2, height: 2, width: 16, borderRadius: 1 },
 });

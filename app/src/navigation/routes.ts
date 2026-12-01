@@ -1,14 +1,13 @@
 import { createContext, useContext } from 'react';
 
 import type { LibraryRecipe } from '@/recipes/library';
-import type { Accent } from '@/theme';
 
-// Top-level sections, in tab order: [tab, label, accent colour, description]. The tab names its icon.
+// Top-level sections, in tab order: [tab, label, description]. The tab names its icon.
 export const destinations = [
-  ['today', 'Today', 'gold', 'Your daily ritual'],
-  ['routines', 'Routines', 'accent', 'Your routines and their steps'],
-  ['recipes', 'Recipes', 'sage', 'Fresh preparations'],
-] as const satisfies readonly (readonly [string, string, Accent, string])[];
+  ['today', 'Today', 'Your daily ritual'],
+  ['routines', 'Routines', 'Your routines and their steps'],
+  ['recipes', 'Recipes', 'Fresh preparations'],
+] as const satisfies readonly (readonly [string, string, string])[];
 
 export type Tab = (typeof destinations)[number][0];
 

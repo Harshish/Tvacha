@@ -9,9 +9,9 @@ import { Feather, Icon } from '@/ui';
 import { destinations, type Tab } from '../routes';
 
 /**
- * Bottom tab bar for phones. Thumb-reach destinations with icon + label, a tonal pill on the current tab
- * in the tab's accent (a strong wash under ink on paper; a faint wash under the bright accent itself on midnight),
- * a selection haptic on change, and the home-indicator inset painted in the bar colour.
+ * Bottom tab bar for phones. Thumb-reach destinations with icon + label. The current tab sits in a solid
+ * peacock-teal pill, its icon lit with a gold accent (the sun's disc, the diya's flame, the paste in the mortar)
+ * and its label in teal. A selection haptic on change, and the home-indicator inset painted in the bar colour.
  * Tapping the current tab returns to its root, as native tab bars do.
  */
 export function TabBar({ active, open }: { active: Tab; open: (tab: Tab) => void }) {
@@ -45,12 +45,11 @@ export function TabBar({ active, open }: { active: Tab; open: (tab: Tab) => void
       ]}
     >
       <Feather id="tabbar-feather" color={t.canvas} toward="up" height={20} />
-      {destinations.map(([tab, label, accent]) => (
+      {destinations.map(([tab, label]) => (
         <TabItem
           key={tab}
           tab={tab}
           label={label}
-          color={t[accent]}
           current={shown === tab}
           onPress={() => select(tab)}
         />
@@ -62,25 +61,23 @@ export function TabBar({ active, open }: { active: Tab; open: (tab: Tab) => void
 function TabItem({
   tab,
   label,
-  color,
   current,
   onPress,
 }: {
   tab: Tab;
   label: string;
-  color: string;
   current: boolean;
   onPress: () => void;
 }) {
   const t = usePalette();
-  const on = useTween(current ? 1 : 0, { duration: 180, mount: false });
+  const [hovered, setHovered] = useState(false);
+  const on = useTween(current ? 1 : 0, { duration: 200, mount: false });
   const { scale, ...events } = usePressMotion();
-  // Paper: indigo ink on a strong wash. Midnight: the bright dark-palette accent on a faint wash of itself,
-  // since a strong wash of gold or orange over midnight turns muddy.
-  const selected = t.dark ? color : t.ink;
   return (
     <Pressable
       {...events}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
       accessibilityRole="tab"
       accessibilityLabel={label}
       aria-selected={current}
@@ -88,33 +85,43 @@ function TabItem({
       onPress={onPress}
       style={s.tab}
     >
-      <Animated.View style={[s.icon, { transform: [{ scale }] }]}>
+      <Animated.View
+        style={[
+          s.icon,
+          { transform: [{ scale }] },
+          hovered && !current && { backgroundColor: tint(t.accent, t.dark ? 0.14 : 0.08) },
+        ]}
+      >
         <Animated.View
           aria-hidden
           style={[
             StyleSheet.absoluteFill,
             s.pill,
             {
-              backgroundColor: tint(color, t.dark ? 0.22 : t.wash + 0.25),
+              backgroundColor: t.accent,
               opacity: on,
               transform: [
-                { scaleX: on.interpolate({ inputRange: [0, 1], outputRange: [0.88, 1] }) },
+                { scaleX: on.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) },
               ],
             },
           ]}
         />
-        <Icon
-          name={tab}
-          size={22}
-          color={current ? selected : t.muted}
-          strokeWidth={current ? 2 : 1.75}
-        />
+        {/* A view, so the icon stacks above the absolutely placed pill on the web. */}
+        <View>
+          <Icon
+            name={tab}
+            size={22}
+            color={current ? t.onInk : t.muted}
+            duo={current ? t.gold : undefined}
+            strokeWidth={current ? 2 : 1.75}
+          />
+        </View>
       </Animated.View>
       <Text
         numberOfLines={1}
         style={[
           s.label,
-          { color: current ? selected : t.muted, fontWeight: current ? '700' : '500' },
+          { color: current ? t.accentText : t.muted, fontWeight: current ? '700' : '500' },
         ]}
       >
         {label}
@@ -126,7 +133,13 @@ function TabItem({
 const s = StyleSheet.create({
   bar: { flexDirection: 'row', paddingTop: 6 },
   tab: { flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  icon: { width: 56, height: 30, alignItems: 'center', justifyContent: 'center' },
-  pill: { borderRadius: 15 },
+  icon: {
+    width: 60,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pill: { borderRadius: 16 },
   label: { fontSize: 11.5, lineHeight: 14, letterSpacing: 0.1 },
 });

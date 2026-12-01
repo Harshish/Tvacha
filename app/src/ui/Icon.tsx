@@ -1,4 +1,5 @@
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import type { ReactNode } from 'react';
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 import { usePalette } from '@/theme';
 
@@ -138,16 +139,29 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
+// Solid accent shapes laid under the outline when an icon is selected: the sun's disc, the diya's flame, the paste
+// in the mortar. Gold on teal, like the crest on Mor.
+const duoShapes: Partial<Record<IconName, ReactNode>> = {
+  today: <Circle cx={12} cy={12} r={4} />,
+  routines: (
+    <Path d="M12 3.5c1.9 2.3 2.7 3.9 2.7 5.3A2.7 2.7 0 0 1 12 11.5a2.7 2.7 0 0 1-2.7-2.7c0-1.4.8-3 2.7-5.3z" />
+  ),
+  recipes: <Path d="M3.5 11h17c0 4.4-3.8 8-8.5 8s-8.5-3.6-8.5-8z" />,
+};
+
 export function Icon({
   name,
   size = 20,
   color,
   strokeWidth = 1.75,
+  duo,
 }: {
   name: IconName;
   size?: number;
   color?: string;
   strokeWidth?: number;
+  // Fill colour for the icon's accent shape, where it has one (the navigation icons).
+  duo?: string;
 }) {
   const t = usePalette();
   const ink = color ?? t.ink;
@@ -167,6 +181,11 @@ export function Icon({
       strokeLinecap="round"
       strokeLinejoin="round"
     >
+      {duo && duoShapes[name] && (
+        <G fill={duo} stroke="none">
+          {duoShapes[name]}
+        </G>
+      )}
       {paths[name]}
     </Svg>
   );

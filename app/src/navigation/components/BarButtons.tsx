@@ -2,7 +2,7 @@ import { Animated, Pressable, StyleSheet, Text } from 'react-native';
 
 import { usePressMotion } from '@/motion';
 import { tint, usePalette } from '@/theme';
-import { Icon, type IconName } from '@/ui';
+import { Icon, type IconName, type PressState } from '@/ui';
 
 // iOS-style back: chevron and word, tinted ink, 44 pt target.
 export function BackButton({ onPress, disabled }: { onPress: () => void; disabled?: boolean }) {
@@ -49,9 +49,16 @@ export function RoundButton({
         aria-expanded={expanded}
         onPress={onPress}
         hitSlop={4}
-        style={({ pressed }) => [
+        style={({ pressed, hovered }: PressState) => [
           s.round,
-          { backgroundColor: pressed ? tint(t.sky, 0.25) : t.fill },
+          {
+            backgroundColor:
+              pressed || expanded
+                ? tint(t.accent, t.dark ? 0.28 : 0.18)
+                : hovered
+                  ? tint(t.accent, t.dark ? 0.18 : 0.1)
+                  : t.fill,
+          },
         ]}
       >
         <Icon name={icon} size={20} color={t.ink} />
