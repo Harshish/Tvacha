@@ -54,10 +54,10 @@ export const light: Theme = {
   canvas: colors['cream-paper'],
   surface: colors['pure-white'],
   ink: colors['deep-indigo'],
-  body: '#353e4e',
-  muted: '#5d6878',
-  border: '#8694ac',
-  line: '#e6e1d9',
+  body: '#2e414b',
+  muted: '#5b6d76',
+  border: '#849a9b',
+  line: '#e0e8e5',
   onInk: colors['pure-white'],
   dark: false,
   accent: colors['peacock-teal'],
@@ -70,22 +70,22 @@ export const light: Theme = {
   wash: 0.32,
   paper: colors['cream-paper'],
   scrim: 'rgba(20,32,60,0.45)',
-  shadow: '0px 6px 24px rgba(20,32,60,0.065)',
+  shadow: '0px 4px 20px rgba(22,47,61,0.045)',
   lift: '0px 24px 60px rgba(20,32,60,0.16)',
-  fill: 'rgba(35,67,134,0.07)',
-  // Today's routines band: a deep peacock teal that the gold ribbon rims like a feather.
-  band: '#0f7268',
-  deep: colors['deep-indigo'],
+  fill: 'rgba(15,138,125,0.07)',
+  // A quiet teal wash for routines, with deep ink reserved for the notebook footer.
+  band: '#edf4f1',
+  deep: '#162f3d',
 };
 
 export const dark: Theme = {
   canvas: '#0f1d2c',
-  surface: '#1a2d40',
+  surface: '#192d3a',
   ink: '#c7dcff',
   body: '#e1e6ec',
   muted: '#a9b5c4',
   border: '#8093ac',
-  line: '#2b4256',
+  line: '#2b414c',
   onInk: '#0f1d2c',
   dark: true,
   accent: '#3cc3ae',
@@ -100,8 +100,8 @@ export const dark: Theme = {
   scrim: 'rgba(4,10,20,0.6)',
   shadow: '0px 0px 0px rgba(0,0,0,0)',
   lift: '0px 24px 60px rgba(0,0,0,0.45)',
-  fill: 'rgba(199,220,255,0.1)',
-  band: '#0b4f4b',
+  fill: 'rgba(109,216,198,0.09)',
+  band: '#142b31',
   deep: '#0a1622',
 };
 
@@ -110,6 +110,11 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 }
 export const radius = { sm: 8, md: 12, lg: 16, card: 24, pill: 32 } as const;
 
 // Widest content column, and the window width from which navigation moves inline.
-export const layout = { content: 720, wide: 1100, wideNavigation: 760 } as const;
+export const layout = {
+  content: 720,
+  wide: 1100,
+  wideNavigation: 760,
+  barHeight: { phone: 56, wide: 70 },
+} as const;
 
 export const white = '#ffffff';

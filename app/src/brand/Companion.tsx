@@ -255,11 +255,11 @@ export function Companion({
   const wave = useWave(motion && breathe && pose === 'wave');
   const [grow] = useState(() => new Animated.Value(unfurl ? 0 : 1));
   useEffect(() => {
-    if (!unfurl) return;
-    if (!motion) {
+    if (!unfurl || !motion) {
       grow.setValue(1);
       return;
     }
+    grow.setValue(0);
     const run = Animated.timing(grow, {
       toValue: 1,
       duration: 900,
@@ -450,6 +450,7 @@ export function Companion({
         </G>,
         origin(crown),
         [
+          ...rise,
           {
             rotate: between(-30, -6).interpolate({
               inputRange: [-360, 360],

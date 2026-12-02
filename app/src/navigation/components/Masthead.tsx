@@ -3,14 +3,13 @@ import { Animated, Platform, StyleSheet, useWindowDimensions, View } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LiveLogo } from '@/brand/LiveLogo';
-import { layout, tint, usePalette, useThemePreference } from '@/theme';
+import { layout, tint, usePalette } from '@/theme';
 import { Button, Feather, useScrollY } from '@/ui';
 
 import { destinations, type Tab } from '../routes';
 import { AppearanceMenu } from './AppearanceMenu';
 import { BackButton, RoundButton } from './BarButtons';
 import { InlineLink } from './InlineLink';
-import { appearanceIcons } from './ThemeSwitch';
 
 const frost =
   Platform.OS === 'web' ? ({ backdropFilter: 'blur(18px) saturate(1.4)' } as object) : undefined;
@@ -18,7 +17,7 @@ const frost =
 const compactLinks = 1000;
 
 // Top bar. Phones: logo on tab roots, chevron Back in detail views, and the Appearance button. Wide windows add
-// inline section links. Transparent at rest so the page (and Today's colour splash) runs up behind it. Once content
+// inline section links. Clear paper at rest, with a quiet page curve below the navigation. Once content
 // scrolls beneath, a frosted paper backdrop fades in for legibility: blurred on the web, near-opaque on phones.
 export function Masthead({
   active,
@@ -32,7 +31,6 @@ export function Masthead({
   const [expanded, setExpanded] = useState(false);
   const { width } = useWindowDimensions();
   const wide = width >= layout.wideNavigation;
-  const { theme } = useThemePreference();
   const t = usePalette();
   const scrollY = useScrollY();
   const insets = useSafeAreaInsets();
@@ -44,7 +42,7 @@ export function Masthead({
   });
   const appearance = (
     <RoundButton
-      icon={appearanceIcons[theme]}
+      icon="settings"
       label="Appearance"
       expanded={expanded}
       onPress={() => setExpanded(true)}
@@ -64,8 +62,8 @@ export function Masthead({
       />
       {wide ? (
         <View style={s.bar}>
-          <LiveLogo height={28} />
-          <View style={s.inline}>
+          <LiveLogo height={30} />
+          <View style={[s.inline, { backgroundColor: t.surface }]}>
             {destinations.map(([tab, label]) => (
               <InlineLink
                 key={tab}
@@ -84,7 +82,7 @@ export function Masthead({
         </View>
       ) : (
         <View style={s.appBar}>
-          {back ? <BackButton onPress={back} /> : <LiveLogo height={width < 360 ? 22 : 24} />}
+          {back ? <BackButton onPress={back} /> : <LiveLogo height={width < 360 ? 24 : 28} />}
           {appearance}
         </View>
       )}
@@ -99,7 +97,7 @@ export function Masthead({
           color={t.canvas}
           opacity={frost ? 0.72 : 0.94}
           toward="down"
-          height={18}
+          height={10}
         />
       </Animated.View>
       <AppearanceMenu expanded={expanded} wide={wide} close={() => setExpanded(false)} />
@@ -109,6 +107,7 @@ export function Masthead({
 
 const s = StyleSheet.create({
   bar: {
+    minHeight: layout.barHeight.wide,
     width: '100%',
     maxWidth: layout.wide,
     alignSelf: 'center',
@@ -119,10 +118,17 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  inline: { flexDirection: 'row', alignItems: 'center', gap: 2, flexShrink: 1 },
+  inline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    padding: 3,
+    borderRadius: 28,
+    flexShrink: 1,
+  },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   appBar: {
-    minHeight: 52,
+    minHeight: layout.barHeight.phone,
     paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',

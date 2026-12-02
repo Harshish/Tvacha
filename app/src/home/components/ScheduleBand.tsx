@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Reveal } from '@/motion';
-import { usePalette, white } from '@/theme';
-import { Heading, Ribbon, ribbonBox, Section } from '@/ui';
+import { usePalette } from '@/theme';
+import { Heading, Section } from '@/ui';
 
-import { Band, waveHeight } from './Band';
+import { Band } from './Band';
 
-// The peacock-teal band holding your routines. A gold ribbon rides its lower wave like a feather's rim.
+// A soft teal section keeps the routine cards, not the background, in focus.
 export function ScheduleBand({
   title,
   detail,
@@ -18,36 +18,15 @@ export function ScheduleBand({
   children: ReactNode;
 }) {
   const t = usePalette();
-  const { width } = useWindowDimensions();
-  const ink = white;
+  const ink = t.ink;
   return (
-    <Band
-      color={t.band}
-      close
-      decor={
-        <>
-          <Ribbon
-            color={t.gold}
-            opacity={0.95}
-            length={width + 80}
-            thickness={16}
-            amplitude={6}
-            wavelength={Math.max(240, width * 0.55)}
-            angle={-2}
-            period={12000}
-            reverse
-            style={{ left: -40, bottom: waveHeight * 0.45 - ribbonBox(16, 6) / 2 }}
-            seed={1}
-          />
-        </>
-      }
-    >
+    <Band color={t.band} close>
       <Section style={s.band}>
         <View style={s.head}>
           <Heading size="lg" color={ink}>
             {title}
           </Heading>
-          <Text style={[s.count, { color: ink }]}>{detail}</Text>
+          <Text style={[s.count, { color: t.muted }]}>{detail}</Text>
         </View>
         <Reveal delay={180}>{children}</Reveal>
       </Section>
@@ -56,7 +35,7 @@ export function ScheduleBand({
 }
 
 const s = StyleSheet.create({
-  band: { paddingTop: 8, paddingBottom: 20, gap: 18 },
+  band: { paddingTop: 16, paddingBottom: 32, gap: 20 },
   head: {
     flexDirection: 'row',
     alignItems: 'center',

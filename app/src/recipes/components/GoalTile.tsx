@@ -1,8 +1,8 @@
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { usePressMotion } from '@/motion';
-import { radius, tint, usePalette } from '@/theme';
-import { Blob, IconBadge } from '@/ui';
+import { radius, usePalette } from '@/theme';
+import { IconBadge } from '@/ui';
 
 import { goals, type SkinGoal } from '../library';
 import { goalColor, goalIcon } from './goalStyle';
@@ -34,19 +34,12 @@ export function GoalTile({
         style={[
           s.goal,
           {
-            backgroundColor: selected ? tint(color, t.dark ? 0.3 : 0.42) : t.surface,
-            borderColor: selected ? t.ink : 'transparent',
+            backgroundColor: selected ? t.fill : t.surface,
+            borderColor: selected ? t.accentText : t.dark ? t.line : 'transparent',
             boxShadow: selected ? undefined : t.shadow,
           },
         ]}
       >
-        <Blob
-          color={color}
-          size={96}
-          variant={goal === 'dry-feel' ? 2 : 0}
-          opacity={selected ? 0.55 : t.dark ? 0.2 : 0.35}
-          style={{ right: -28, top: -30 }}
-        />
         <View style={{ marginBottom: 6 }}>
           <IconBadge icon={goalIcon(goal)} color={color} size={38} solid={selected} />
         </View>

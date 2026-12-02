@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { appName } from '@/brand/identity';
 import { Reveal } from '@/motion';
 import { useNavigator } from '@/navigation/routes';
-import { usePalette } from '@/theme';
 import { Button, Card, ChapterTitle, Notice, Row } from '@/ui';
 
 import { NameCard } from './components/NameCard';
@@ -24,7 +23,6 @@ import {
 // Create a routine, or edit or delete an existing one. Steps are edited as a chain, each with its timer;
 // the days it's for and a reminder time sit above.
 export function RoutineScreen({ id }: { id?: string }) {
-  const t = usePalette();
   const { back, go, root } = useNavigator();
   const [name, setName] = useState('');
   const [steps, setSteps] = useState<Step[]>([]);
@@ -90,7 +88,6 @@ export function RoutineScreen({ id }: { id?: string }) {
         title={id ? 'Edit routine' : 'New routine'}
         hindi="दिनचर्या"
         eyebrow="Daily practice"
-        color={t.accent}
         pose="plan"
         detail={id ? undefined : 'Name it, pick its days, then add steps with their timers.'}
       />

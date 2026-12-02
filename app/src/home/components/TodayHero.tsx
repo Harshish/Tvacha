@@ -4,13 +4,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Companion } from '@/brand/Companion';
 import { Reveal } from '@/motion';
 import { tint, useHandwriting, usePalette } from '@/theme';
-import { Copy, Eyebrow, HeroDecor, Icon, Section, useHeaderInset, type PressState } from '@/ui';
+import { Copy, Eyebrow, Icon, Section, type PressState } from '@/ui';
 
 import { greeting, journalDate } from '../greeting';
 
 // Greeting and date, then what to do next (`upNext`) and the week's numbers (`stats`). On wide screens the stats
-// sit beside the rest. The hero reaches up behind the transparent top bar, so its splashes flow to the top of the
-// screen instead of stopping at the bar. It still clips sideways so the splashes can bleed off the right edge.
+// sit beside the rest. Page owns the quiet corner curve shared by all sections.
 export function TodayHero({
   now,
   wide,
@@ -30,13 +29,11 @@ export function TodayHero({
 }) {
   const t = usePalette();
   const handwriting = useHandwriting();
-  const inset = useHeaderInset();
   const hour = now.getHours();
   const [hindi, hello] = greeting(hour);
   const night = hour >= 21 || hour < 5;
   return (
-    <View style={[s.clip, { marginTop: -inset, paddingTop: inset }]}>
-      <HeroDecor inset={inset} wide={wide} />
+    <View>
       <Section style={[s.hero, wide && s.heroWide]}>
         <View style={[s.column, wide && { flex: 1.05 }]}>
           <View style={s.intro}>
@@ -54,7 +51,7 @@ export function TodayHero({
               </View>
               {greet && (
                 <Companion
-                  size={wide ? 150 : 104}
+                  size={wide ? 120 : 88}
                   pose="wave"
                   mood={night ? 'rest' : 'happy'}
                   unfurl
@@ -95,22 +92,21 @@ export function TodayHero({
 }
 
 const s = StyleSheet.create({
-  clip: { overflow: 'hidden' },
-  hero: { paddingTop: 24, paddingBottom: 36, gap: 16 },
+  hero: { paddingTop: 24, paddingBottom: 40, gap: 24 },
   heroWide: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     paddingTop: 40,
     paddingBottom: 56,
-    gap: 40,
+    gap: 32,
   },
-  column: { gap: 20 },
+  column: { gap: 24 },
   intro: { gap: 8 },
   greetRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 4 },
   greetText: { flex: 1, gap: 8 },
   mor: { flexShrink: 0 },
-  title: { fontSize: 42, lineHeight: 56, fontWeight: '700', letterSpacing: -1.5 },
-  titleWide: { fontSize: 64, lineHeight: 82, letterSpacing: -2.4 },
+  title: { fontSize: 40, lineHeight: 52, fontWeight: '700', letterSpacing: -1 },
+  titleWide: { fontSize: 56, lineHeight: 72, letterSpacing: -1.5 },
   dateRow: {
     flexDirection: 'row',
     alignItems: 'center',

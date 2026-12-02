@@ -6,7 +6,7 @@ import { reminderTime } from '@/play/stats';
 import { plural, totalMinutes } from '@/routines/chain';
 import { routineGlyph, stepGlyph } from '@/routines/glyphs';
 import type { Routine } from '@/routines/store';
-import { tint, useHandwriting, usePalette, type Theme } from '@/theme';
+import { tint, usePalette } from '@/theme';
 import { Card, Glyph, GlyphBadge, Icon, type PressState } from '@/ui';
 
 // What to do now: the next routine with a big Start, or a calm note when the day is done or empty.
@@ -22,7 +22,6 @@ export function UpNextCard({
   onCreate: () => void;
 }) {
   const t = usePalette();
-  const handwriting = useHandwriting();
   if (state === 'next' && routine) {
     const time = reminderTime(routine);
     const minutes = totalMinutes(routine.steps);
@@ -38,7 +37,7 @@ export function UpNextCard({
         <View style={s.row}>
           <GlyphBadge name={routineGlyph(routine)} size={68} glyph={46} radius={24} />
           <View style={s.text}>
-            <Text style={[s.name, handwriting, { color: t.ink }]} numberOfLines={1}>
+            <Text style={[s.name, { color: t.ink }]} numberOfLines={1}>
               {routine.name}
             </Text>
             <Text style={[s.meta, { color: t.muted }]}>
@@ -86,13 +85,13 @@ export function UpNextCard({
   };
   const [mood, title, body] = quiet[state === 'next' ? 'empty' : state];
   return (
-    <Card style={[s.card, s.quiet, { backgroundColor: quietWash(t, mood) }]}>
+    <Card style={s.card}>
       <View style={s.row}>
-        <View style={[s.perch, { backgroundColor: tint(t.surface, t.dark ? 0.08 : 0.7) }]}>
+        <View style={[s.perch, { backgroundColor: t.fill }]}>
           <Companion size={92} mood={mood} unfurl={mood === 'happy'} />
         </View>
         <View style={s.text}>
-          <Text style={[s.name, handwriting, { color: t.ink }]}>{title}</Text>
+          <Text style={[s.name, { color: t.ink }]}>{title}</Text>
           <Text style={[s.meta, { color: t.muted }]}>{body}</Text>
         </View>
       </View>
@@ -107,10 +106,6 @@ export function UpNextCard({
     </Card>
   );
 }
-
-// Soft pastel card behind Mor, like a corner of the garden: jade when done, sky at rest, gold to begin.
-const quietWash = (t: Theme, mood: Mood) =>
-  tint({ happy: t.sage, rest: t.sky, calm: t.gold }[mood], t.dark ? 0.12 : 0.22);
 
 function StartButton({
   label,
@@ -148,11 +143,10 @@ function StartButton({
 
 const s = StyleSheet.create({
   card: { gap: 16 },
-  quiet: { borderWidth: 0 },
   perch: {
-    width: 104,
-    height: 104,
-    borderRadius: 52,
+    width: 92,
+    height: 100,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -161,8 +155,8 @@ const s = StyleSheet.create({
   eyebrow: { fontSize: 12, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   text: { flex: 1, minWidth: 0, gap: 2 },
-  name: { fontSize: 28, lineHeight: 36, fontWeight: '700' },
-  meta: { fontSize: 14, lineHeight: 20, fontWeight: '600' },
+  name: { fontSize: 22, lineHeight: 30, fontWeight: '600', letterSpacing: -0.3 },
+  meta: { fontSize: 14, lineHeight: 21 },
   steps: { flexDirection: 'row', alignItems: 'center' },
   stepChip: {
     width: 34,

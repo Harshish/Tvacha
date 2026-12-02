@@ -88,31 +88,26 @@ export function HomeScreen() {
           />
         }
       />
-      <ScheduleBand
-        title={
-          progress.complete
-            ? 'All done for today!'
-            : list.length
-              ? `${progress.left} ${progress.left === 1 ? 'routine' : 'routines'} left for today!`
-              : 'Your routines'
-        }
-        detail={list.length ? `${list.length - progress.left} of ${list.length} done` : ''}
-      >
-        <RoutineList
-          routines={list}
-          open={item => go({ screen: 'run', id: item.id })}
-          empty={
-            all.length
-              ? { title: 'Nothing due today', body: 'Your routines are set for other days.' }
-              : undefined
+      {list.length > 0 && (
+        <ScheduleBand
+          title={
+            progress.complete
+              ? 'All done for today!'
+              : `${progress.left} ${progress.left === 1 ? 'routine' : 'routines'} left for today!`
           }
-          check={item => ({
-            done: progress.done.has(item.id),
-            energy: energyFor(item),
-            onToggle: () => tick(item.id),
-          })}
-        />
-      </ScheduleBand>
+          detail={`${list.length - progress.left} of ${list.length} done`}
+        >
+          <RoutineList
+            routines={list}
+            open={item => go({ screen: 'run', id: item.id })}
+            check={item => ({
+              done: progress.done.has(item.id),
+              energy: energyFor(item),
+              onToggle: () => tick(item.id),
+            })}
+          />
+        </ScheduleBand>
+      )}
       <NotebookBand
         recipeCount={recipeCount}
         routineCount={all.length}

@@ -2,7 +2,7 @@ import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { usePressMotion } from '@/motion';
 import { radius, tint, usePalette } from '@/theme';
-import { Blob, Copy, Eyebrow, Heading, Row } from '@/ui';
+import { Copy, Eyebrow, Heading, Row } from '@/ui';
 
 import type { LibraryRecipe } from '../library';
 import { isEvening } from '../library';
@@ -41,27 +41,10 @@ export function MixOfTheDay({
         ]}
       >
         <View style={[s.art, { backgroundColor: tint(color, t.dark ? 0.12 : 0.2) }]}>
-          <Blob
-            color={color}
-            size={260}
-            variant={0}
-            opacity={t.dark ? 0.22 : 0.45}
-            style={{ left: -60, top: -70 }}
-          />
-          <Blob
-            color={t.sage}
-            size={150}
-            variant={2}
-            opacity={t.dark ? 0.18 : 0.4}
-            style={{ right: -40, bottom: -50 }}
-          />
           <MixSwatch recipe={recipe} size={164} />
         </View>
         <View style={s.body}>
-          <Eyebrow
-            hindi={evening ? 'आज शाम' : 'आज'}
-            label={evening ? 'Mix for this evening' : 'Mix of the day'}
-          />
+          <Eyebrow label={evening ? 'Mix for this evening' : 'Mix of the day'} />
           <Heading size="lg">{recipe.name}</Heading>
           {!!recipe.summary && <Copy muted>{recipe.summary}</Copy>}
           <Row style={{ marginTop: 4 }}>

@@ -1,13 +1,13 @@
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { appName } from '@/brand/identity';
 import { usePalette, white } from '@/theme';
-import { Heading, Ribbon, ribbonBox, Section } from '@/ui';
+import { Heading, Section } from '@/ui';
 
-import { Band, waveHeight } from './Band';
+import { Band } from './Band';
 import { NotebookTile } from './NotebookTile';
 
-// The indigo notebook band. A sage ribbon rides its top wave.
+// One deep-ink footer anchors the journal; no competing border ornaments.
 export function NotebookBand({
   recipeCount,
   routineCount,
@@ -20,27 +20,8 @@ export function NotebookBand({
   openRoutines: () => void;
 }) {
   const t = usePalette();
-  const { width } = useWindowDimensions();
   return (
-    <Band
-      color={t.deep}
-      decor={
-        <>
-          <Ribbon
-            color={t.sage}
-            opacity={t.dark ? 0.45 : 0.75}
-            length={width + 80}
-            thickness={18}
-            amplitude={6}
-            wavelength={Math.max(260, width * 0.6)}
-            angle={2}
-            period={13000}
-            style={{ left: -40, top: waveHeight * 0.5 - ribbonBox(18, 6) / 2 }}
-            seed={4}
-          />
-        </>
-      }
-    >
+    <Band color={t.deep}>
       <Section style={s.notebook}>
         <Heading size="lg" color={white}>
           Your notebook
@@ -65,6 +46,6 @@ export function NotebookBand({
 }
 
 const s = StyleSheet.create({
-  notebook: { paddingTop: 8, paddingBottom: 120, gap: 18 },
+  notebook: { paddingTop: 20, paddingBottom: 48, gap: 20 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
 });

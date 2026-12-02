@@ -1,53 +1,45 @@
-import { useWindowDimensions } from 'react-native';
+import { useId } from 'react';
+import { View } from 'react-native';
+import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { usePalette } from '@/theme';
 
-import { Ribbon, ribbonBox } from './Ribbon';
+import { hidden } from './hidden';
 
-const ribbons = {
-  wide: [
-    { length: 1400, thickness: 150, amplitude: 34, wavelength: 420 },
-    { length: 1400, thickness: 54, amplitude: 14, wavelength: 300 },
-  ],
-  narrow: [
-    { length: 780, thickness: 90, amplitude: 22, wavelength: 240 },
-    { length: 780, thickness: 34, amplitude: 10, wavelength: 190 },
-  ],
-};
+// The S bends near the golden section of the viewBox width.
+const innerEdge = 'M108 -40 C90 196 352 138 420 398';
 
-// Today's hero composition, shared with the brand splash so the splash dissolves into the same scene.
-// A broad gold ribbon and a thin peacock-teal partner stream across the top-right corner, running up behind the top bar and
-// off the right edge, clear of the title, where Mor perches to say hello. `inset` is the height of that bar.
-export function HeroDecor({ inset, wide }: { inset: number; wide: boolean }) {
+export function HeroDecor({ wide }: { wide: boolean }) {
   const t = usePalette();
-  const { width } = useWindowDimensions();
-  const [gold, sage] = wide ? ribbons.wide : ribbons.narrow;
+  const wash = `ribbon${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
-    <>
-      <Ribbon
-        color={t.gold}
-        opacity={t.dark ? 0.2 : 0.4}
-        {...gold}
-        angle={wide ? 28 : 34}
-        style={{
-          left: width - (wide ? 140 : 40) - gold.length / 2,
-          top: inset + (wide ? 0 : 10) - ribbonBox(gold.thickness, gold.amplitude) / 2,
-        }}
-        seed={0}
-      />
-      <Ribbon
-        color={t.accent}
-        opacity={t.dark ? 0.3 : 0.32}
-        {...sage}
-        angle={wide ? 28 : 34}
-        period={10000}
-        reverse
-        style={{
-          left: width + 20 - sage.length / 2,
-          top: inset + (wide ? 190 : 110) - ribbonBox(sage.thickness, sage.amplitude) / 2,
-        }}
-        seed={1}
-      />
-    </>
+    <View
+      {...hidden}
+      style={{
+        position: 'absolute',
+        top: -22,
+        right: wide ? -40 : -49,
+        width: wide ? 440 : 280,
+        aspectRatio: 1,
+      }}
+    >
+      <Svg width="100%" height="100%" viewBox="0 0 400 400">
+        <Defs>
+          <LinearGradient id={wash} x1="0%" y1="0%" x2="100%" y2="0%">
+            <Stop offset="0%" stopColor={t.accent} stopOpacity={0.04} />
+            <Stop offset="62%" stopColor={t.accent} stopOpacity={t.dark ? 0.18 : 0.13} />
+            <Stop offset="100%" stopColor={t.accent} stopOpacity={0.045} />
+          </LinearGradient>
+        </Defs>
+        <Path d={`${innerEdge} L434 398 C371 106 131 168 136 -40 Z`} fill={`url(#${wash})`} />
+        <Path
+          d={innerEdge}
+          fill="none"
+          stroke={t.gold}
+          strokeWidth={1}
+          strokeOpacity={t.dark ? 0.28 : 0.42}
+        />
+      </Svg>
+    </View>
   );
 }

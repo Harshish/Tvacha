@@ -6,10 +6,10 @@ import { useDisplayFace, useHandwriting, usePalette } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { shared } from './styles';
 
-// [fontSize, lineHeight, letterSpacing]. The two largest sizes are handwritten once the brand fonts load.
+// Handwriting belongs to the page title; section headings use the same clear sans as the controls.
 const headingSizes = {
-  xl: [36, 48, -1],
-  lg: [28, 38, -0.6],
+  xl: [40, 52, -1],
+  lg: [24, 32, -0.5],
   md: [22, 28, -0.4],
   sm: [18, 24, -0.2],
 } as const;
@@ -33,7 +33,7 @@ export function Heading({
       style={[
         s.heading,
         { fontSize, lineHeight, letterSpacing, color: color ?? t.ink },
-        (size === 'xl' || size === 'lg') && handwriting,
+        size === 'xl' && handwriting,
       ]}
     >
       {children}

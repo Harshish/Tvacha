@@ -3,27 +3,26 @@ import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 import { usePalette } from '@/theme';
 
-// Outline icons on a 24-unit grid, 1.75 stroke, round caps.
-// Routines use a diya, recipes a mortar and pestle, shopping a cloth bag.
+// One rounded 24-unit icon family. Navigation uses a sunrise, checked journal, and preparation bowl.
+// Gold accents are small landmarks, never a second outline or a substitute for the text label.
 const paths = {
   today: (
     <>
-      <Circle cx={12} cy={12} r={4} />
-      <Path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+      <Path d="M6.5 15a5.5 5.5 0 0 1 11 0M3 15h18M6 19h12" />
+      <Path d="M12 3v3M4.6 7.6l2 2M19.4 7.6l-2 2" />
     </>
   ),
   routines: (
     <>
-      <Path d="M12 3.5c1.9 2.3 2.7 3.9 2.7 5.3A2.7 2.7 0 0 1 12 11.5a2.7 2.7 0 0 1-2.7-2.7c0-1.4.8-3 2.7-5.3z" />
-      <Path d="M3 13.5h18c0 3.1-4 5.5-9 5.5s-9-2.4-9-5.5z" />
-      <Path d="M9 19l-.8 2h7.6L15 19" />
+      <Rect x={5} y={4} width={15} height={17} rx={3} />
+      <Path d="M9 4v17M3 8h4M3 13h4M3 18h4M12 11l2 2 3.5-4M12 17h4" />
     </>
   ),
   recipes: (
     <>
-      <Path d="M3.5 11h17c0 4.4-3.8 8-8.5 8s-8.5-3.6-8.5-8z" />
-      <Path d="M9 19.2V21h6v-1.8" />
-      <Path d="m12 11 5.8-7.4a1.5 1.5 0 0 1 2.3 1.9L15.7 11" />
+      <Path d="M3.5 12h17a8.5 8.5 0 0 1-17 0ZM8 21h8" />
+      <Path d="m13 12 4.5-7.8a1.6 1.6 0 0 1 2.8 1.6L16.8 12" />
+      <Path d="M10 9C6 9 4.5 6.5 5 3.5c3.5 0 5.5 2 5 5.5Z" />
     </>
   ),
   shopping: (
@@ -84,6 +83,13 @@ const paths = {
       <Path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
     </>
   ),
+  settings: (
+    <>
+      <Path d="M4 7h3m4 0h9M4 17h9m4 0h3" />
+      <Circle cx={9} cy={7} r={2} />
+      <Circle cx={15} cy={17} r={2} />
+    </>
+  ),
   edit: (
     <>
       <Path d="M4 20h4L19 9l-4-4L4 16z" />
@@ -139,14 +145,11 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
-// Solid accent shapes laid under the outline when an icon is selected: the sun's disc, the diya's flame, the paste
-// in the mortar. Gold on teal, like the crest on Mor.
+// Small gold details echo Mor's crest without filling the whole icon.
 const duoShapes: Partial<Record<IconName, ReactNode>> = {
-  today: <Circle cx={12} cy={12} r={4} />,
-  routines: (
-    <Path d="M12 3.5c1.9 2.3 2.7 3.9 2.7 5.3A2.7 2.7 0 0 1 12 11.5a2.7 2.7 0 0 1-2.7-2.7c0-1.4.8-3 2.7-5.3z" />
-  ),
-  recipes: <Path d="M3.5 11h17c0 4.4-3.8 8-8.5 8s-8.5-3.6-8.5-8z" />,
+  today: <Path d="M6.5 15a5.5 5.5 0 0 1 11 0Z" />,
+  routines: <Path d="M5 7a3 3 0 0 1 3-3h1v17H8a3 3 0 0 1-3-3Z" />,
+  recipes: <Path d="M10 9C6 9 4.5 6.5 5 3.5c3.5 0 5.5 2 5 5.5Z" />,
 };
 
 export function Icon({

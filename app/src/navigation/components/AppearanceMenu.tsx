@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Animated,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { appName } from '@/brand/identity';
 import { driver, Entrance, exit, useMotionEnabled } from '@/motion';
-import { usePalette } from '@/theme';
+import { layout, usePalette } from '@/theme';
 import { CloseButton } from '@/ui';
 
 import { ThemeSwitch } from './ThemeSwitch';
@@ -21,6 +30,7 @@ export function AppearanceMenu({
   close: () => void;
 }) {
   const t = usePalette();
+  const { width } = useWindowDimensions();
   const motion = useMotionEnabled();
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(false);
@@ -89,7 +99,13 @@ export function AppearanceMenu({
           <Animated.View
             style={[
               s.sheet,
-              wide && [s.popover, { top: insets.top + 60 }],
+              wide && [
+                s.popover,
+                {
+                  top: insets.top + layout.barHeight.wide + 8,
+                  right: Math.max(20, (width - layout.wide) / 2 + 20),
+                },
+              ],
               {
                 backgroundColor: t.canvas,
                 boxShadow: t.lift,
@@ -133,7 +149,7 @@ export function AppearanceMenu({
 const s = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'flex-end' },
   wideOverlay: { justifyContent: 'flex-start', alignItems: 'flex-end' },
-  popover: { position: 'absolute', right: 20, width: 360, borderRadius: 24, maxHeight: 420 },
+  popover: { position: 'absolute', width: 360, borderRadius: 24, maxHeight: 420 },
   popoverTitle: { fontSize: 22, lineHeight: 28, letterSpacing: -0.4 },
   sheet: {
     maxHeight: '92%',

@@ -3,8 +3,6 @@ import { Animated, Easing } from 'react-native';
 
 import { driver, settle } from '@/motion';
 
-import type { PeacockLayers } from './MarkLayers';
-
 const breathe = Easing.inOut(Easing.sin);
 
 // Breathing loop: the tail fans a little wider, the crest lifts and the gold drop sways. 2.4 s per breath.
@@ -50,33 +48,3 @@ export function useBreath(on: boolean) {
   }, [on, b]);
   return b;
 }
-
-// Transform lists (not styles) so callers can append them to their own: a later style's transform would replace an
-// earlier one. `height` is the mark's height in dp.
-export const breathMoves = (b: Animated.Value, height: number) => {
-  const turn = (to: string) => b.interpolate({ inputRange: [0, 1], outputRange: ['0deg', to] });
-  const to = (from: number, end: number) =>
-    b.interpolate({ inputRange: [0, 1], outputRange: [from, end] });
-  return {
-    body: [{ translateY: to(0, -0.012 * height) }],
-    tall: [{ rotate: turn('-4deg') }],
-    mid: [{ rotate: turn('-1.5deg') }],
-    low: [{ rotate: turn('1.5deg') }],
-    crest: [{ rotate: turn('-5deg') }, { translateY: to(0, -0.015 * height) }],
-    gold: [{ rotate: turn('7deg') }, { translateY: to(0, -0.015 * height) }],
-    goldOpacity: to(1, 0.8),
-  };
-};
-
-// Layer styles for a mark that only breathes.
-export const breathingLayers = (b: Animated.Value, height: number): PeacockLayers => {
-  const m = breathMoves(b, height);
-  return {
-    body: { transform: m.body },
-    tall: { transform: m.tall },
-    mid: { transform: m.mid },
-    low: { transform: m.low },
-    crest: { transform: m.crest },
-    gold: { opacity: m.goldOpacity, transform: m.gold },
-  };
-};

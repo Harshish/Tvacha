@@ -63,6 +63,26 @@ beforeEach(async () => {
   jest.mocked(fetchRecipes).mockResolvedValue([recipe]);
 });
 
+test('the empty home has one invitation to begin, without a duplicate empty routines panel', async () => {
+  render(<App />);
+  expect(await screen.findByText('Begin your ritual')).toBeOnTheScreen();
+  expect(screen.queryByText('No routines yet')).toBeNull();
+  openTab('Routines');
+  expect(await screen.findByText('No routines yet')).toBeOnTheScreen();
+});
+
+test('appearance stays available across sections and remembers the selected theme', async () => {
+  render(<App />);
+  press('Appearance');
+  press('Dark theme');
+  expect(screen.getByRole('button', { name: 'Dark theme', selected: true })).toBeOnTheScreen();
+  press('Close appearance');
+  openTab('Routines');
+  press('Appearance');
+  expect(screen.getByRole('button', { name: 'Dark theme', selected: true })).toBeOnTheScreen();
+  expect(await storage.getItem(`${storagePrefix}.appearance`)).toBe('Dark');
+});
+
 test('browses recipes from the server', async () => {
   render(<App />);
   openTab('Recipes');

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 
 import { appName } from '@/brand/identity';
 import { useNavigator } from '@/navigation/routes';
-import { usePalette } from '@/theme';
 import { Button, ChapterTitle, Copy, Notice, Row } from '@/ui';
 
 import { fetchRecipes } from './api';
@@ -11,7 +10,6 @@ import type { LibraryRecipe } from './library';
 
 // Tvacha recipes from the knowledge base.
 export function RecipesScreen() {
-  const t = usePalette();
   const { go } = useNavigator();
   const [recipes, setRecipes] = useState<LibraryRecipe[]>();
   const [failed, setFailed] = useState(false);
@@ -29,7 +27,6 @@ export function RecipesScreen() {
         title="Recipes"
         hindi="विधियाँ"
         eyebrow="Preparations"
-        color={t.sage}
         pose="cook"
         mood="happy"
         detail="Fresh preparations from the kitchen."

@@ -7,8 +7,7 @@ import { Icon } from '@/ui';
 
 import type { Tab } from '../routes';
 
-// Top link for wide windows: the section's icon and label. Hover washes in peacock teal and lifts and tips the icon;
-// the current section sits in a solid teal pill with a bold label and the icon's gold accent lit, as in the tab bar.
+// Desktop uses the same icons and tonal selection as the phone tabs. No hover rotation or competing solid pills.
 export function InlineLink({
   tab,
   label,
@@ -26,9 +25,8 @@ export function InlineLink({
   const [hovered, setHovered] = useState(false);
   const fill = useTween(current ? 1 : 0, { duration: 220 });
   const wash = useTween(hovered && !current ? 1 : 0, { duration: 180 });
-  const tip = useTween(hovered && !current ? 1 : 0, { duration: 180 });
-  const { scale, ...events } = usePressMotion(0.94);
-  const ink = current ? t.onInk : hovered ? t.ink : t.muted;
+  const { scale, ...events } = usePressMotion();
+  const ink = current ? t.accentText : hovered ? t.ink : t.muted;
   return (
     <Pressable
       {...events}
@@ -54,7 +52,7 @@ export function InlineLink({
           StyleSheet.absoluteFill,
           s.pill,
           {
-            backgroundColor: t.accent,
+            backgroundColor: tint(t.accent, t.dark ? 0.18 : 0.12),
             opacity: fill,
             transform: [
               { scale: fill.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },
@@ -63,22 +61,13 @@ export function InlineLink({
         ]}
       />
       <Animated.View style={[s.body, { transform: [{ scale }] }]}>
-        <Animated.View
-          style={{
-            transform: [
-              { translateY: tip.interpolate({ inputRange: [0, 1], outputRange: [0, -1] }) },
-              { rotate: tip.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-3deg'] }) },
-            ],
-          }}
-        >
-          <Icon
-            name={tab}
-            size={18}
-            color={ink}
-            duo={current ? t.gold : undefined}
-            strokeWidth={current ? 2 : 1.7}
-          />
-        </Animated.View>
+        <Icon
+          name={tab}
+          size={22}
+          color={ink}
+          duo={current ? t.gold : undefined}
+          strokeWidth={1.8}
+        />
         <Text
           numberOfLines={1}
           style={[
@@ -96,15 +85,15 @@ export function InlineLink({
 
 const s = StyleSheet.create({
   link: {
-    paddingHorizontal: 14,
-    paddingTop: 9,
-    paddingBottom: 9,
-    borderRadius: 20,
+    minHeight: 44,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
   compact: { paddingHorizontal: 10 },
-  pill: { borderRadius: 20 },
+  pill: { borderRadius: 22 },
   body: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   text: { fontSize: 15, lineHeight: 20 },
   compactText: { fontSize: 14 },

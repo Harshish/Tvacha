@@ -1,18 +1,24 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Animated, Platform, StatusBar, StyleSheet, View, type FlatListProps } from 'react-native';
+import {
+  Animated,
+  Platform,
+  StatusBar,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type FlatListProps,
+} from 'react-native';
 import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
 import { driver } from '@/motion';
 import { layout, space, usePalette } from '@/theme';
 
+import { HeroDecor } from '../decor/HeroDecor';
 import { shared } from '../styles';
 import { HeaderInset, PageScroll, ScrollY } from './PageContext';
 import { useThemedScrollbars } from './useThemedScrollbars';
 
 export type PageList<T> = Pick<FlatListProps<T>, 'data' | 'renderItem' | 'keyExtractor'>;
-
-// Estimated header height until the header reports its own, so content never starts under it.
-const estimatedHeader = 52;
 
 // A screen's scroll container.
 // `bleed` drops the page padding so screens can stack full-width colour sections.
@@ -39,10 +45,16 @@ export function Page<T>({
   list?: PageList<T>;
 }) {
   const t = usePalette();
+  const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [y] = useState(() => new Animated.Value(0));
   const [scrollEnabled, setScrollEnabled] = useState(true);
-  const [top, setTop] = useState(header ? insets.top + estimatedHeader : 0);
+  const [top, setTop] = useState(
+    header
+      ? insets.top +
+          (width >= layout.wideNavigation ? layout.barHeight.wide : layout.barHeight.phone)
+      : 0,
+  );
   useEffect(() => {
     y.setValue(0);
   }, [contentKey, y]);
@@ -69,7 +81,8 @@ export function Page<T>({
       <HeaderInset.Provider value={top}>
         <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: t.canvas }}>
           <StatusBar barStyle={t.dark ? 'light-content' : 'dark-content'} />
-          <View style={{ flex: 1 }}>
+          <View style={{ flex: 1, overflow: 'hidden' }}>
+            <HeroDecor wide={width >= layout.wideNavigation} />
             {list ? (
               <List
                 key={contentKey}

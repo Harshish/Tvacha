@@ -9,9 +9,8 @@ import { Feather, Icon } from '@/ui';
 import { destinations, type Tab } from '../routes';
 
 /**
- * Bottom tab bar for phones. Thumb-reach destinations with icon + label. The current tab sits in a solid
- * peacock-teal pill, its icon lit with a gold accent (the sun's disc, the diya's flame, the paste in the mortar)
- * and its label in teal. A selection haptic on change, and the home-indicator inset painted in the bar colour.
+ * Bottom tab bar for phones. One icon family, quiet tonal selection, and visible labels.
+ * The selected label is bold as well as coloured; the home-indicator inset uses the same paper.
  * Tapping the current tab returns to its root, as native tab bars do.
  */
 export function TabBar({ active, open }: { active: Tab; open: (tab: Tab) => void }) {
@@ -44,7 +43,7 @@ export function TabBar({ active, open }: { active: Tab; open: (tab: Tab) => void
         },
       ]}
     >
-      <Feather id="tabbar-feather" color={t.canvas} toward="up" height={20} />
+      <Feather id="tabbar-feather" color={t.canvas} toward="up" height={10} />
       {destinations.map(([tab, label]) => (
         <TabItem
           key={tab}
@@ -98,7 +97,7 @@ function TabItem({
             StyleSheet.absoluteFill,
             s.pill,
             {
-              backgroundColor: t.accent,
+              backgroundColor: tint(t.accent, t.dark ? 0.18 : 0.12),
               opacity: on,
               transform: [
                 { scaleX: on.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) },
@@ -110,10 +109,10 @@ function TabItem({
         <View>
           <Icon
             name={tab}
-            size={22}
-            color={current ? t.onInk : t.muted}
+            size={24}
+            color={current ? t.accentText : t.muted}
             duo={current ? t.gold : undefined}
-            strokeWidth={current ? 2 : 1.75}
+            strokeWidth={1.8}
           />
         </View>
       </Animated.View>
@@ -131,15 +130,15 @@ function TabItem({
 }
 
 const s = StyleSheet.create({
-  bar: { flexDirection: 'row', paddingTop: 6 },
-  tab: { flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  bar: { flexDirection: 'row', paddingTop: 8 },
+  tab: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 4 },
   icon: {
-    width: 60,
-    height: 32,
-    borderRadius: 16,
+    width: 56,
+    height: 34,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pill: { borderRadius: 16 },
-  label: { fontSize: 11.5, lineHeight: 14, letterSpacing: 0.1 },
+  pill: { borderRadius: 17 },
+  label: { fontSize: 12, lineHeight: 16, letterSpacing: 0.1 },
 });

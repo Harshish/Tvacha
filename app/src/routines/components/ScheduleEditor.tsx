@@ -1,10 +1,8 @@
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { tint, useHandwriting, usePalette } from '@/theme';
-import { Glyph, hidden, Icon, type PressState } from '@/ui';
+import { tint, usePalette } from '@/theme';
+import { Icon, type PressState } from '@/ui';
 
-import { routineGlyph } from '../glyphs';
 import {
   dayNames,
   daysLabel,
@@ -58,16 +56,14 @@ export function ScheduleEditor({
                 s.preset,
                 {
                   backgroundColor: selected
-                    ? t.dark
-                      ? t.gold
-                      : tint(t.gold, 0.45)
+                    ? tint(t.accent, t.dark ? 0.2 : 0.14)
                     : pressed || hovered
-                      ? tint(t.sky, 0.2)
-                      : t.fill,
+                      ? t.fill
+                      : t.surface,
                 },
               ]}
             >
-              <Text style={[s.presetText, { color: selected && t.dark ? t.onInk : t.ink }]}>
+              <Text style={[s.presetText, { color: selected ? t.accentText : t.muted }]}>
                 {label}
               </Text>
             </Pressable>
@@ -96,7 +92,7 @@ export function ScheduleEditor({
   );
 }
 
-// The days as this week's tear-off calendar pages: the weekday on a coloured strip, its date below, today marked.
+// The week's dates use the same quiet teal selection as navigation, with today explicitly labelled.
 // The routine repeats on the same weekdays every week.
 function CalendarWeek({ days, onToggle }: { days: Weekday[]; onToggle: (day: Weekday) => void }) {
   const t = usePalette();
@@ -128,53 +124,30 @@ function CalendarWeek({ days, onToggle }: { days: Weekday[]; onToggle: (day: Wee
                 selected
                   ? {
                       borderColor: t.accent,
-                      backgroundColor: t.dark ? tint(t.ink, 0.12) : tint(t.gold, 0.2),
-                      boxShadow: t.dark
-                        ? '0px 6px 14px rgba(0,0,0,0.35)'
-                        : '0px 6px 14px rgba(237,115,40,0.22)',
+                      backgroundColor: t.fill,
                     }
                   : {
                       borderColor: tint(t.ink, t.dark ? 0.2 : 0.12),
                       backgroundColor: pressed || hovered ? tint(t.sky, 0.14) : t.surface,
                     },
-                { transform: [{ translateY: pressed ? 1 : selected ? -2 : 0 }] },
+                { opacity: pressed ? 0.75 : 1 },
               ]}
             >
               <View
                 style={[
                   s.strip,
                   {
-                    backgroundColor: selected ? t.accent : tint(t.ink, t.dark ? 0.14 : 0.06),
-                    borderBottomColor: selected
-                      ? tint(t.dark ? t.canvas : '#ffffff', 0.7)
-                      : tint(t.ink, t.dark ? 0.24 : 0.14),
+                    backgroundColor: selected ? tint(t.accent, 0.14) : t.fill,
                   },
                 ]}
               >
-                <View style={s.holes}>
-                  {[0, 1].map(i => (
-                    <View
-                      key={i}
-                      style={[
-                        s.hole,
-                        { backgroundColor: selected ? tint('#ffffff', 0.75) : t.canvas },
-                      ]}
-                    />
-                  ))}
-                </View>
-                <Text style={[s.weekday, { color: selected ? '#ffffff' : t.muted }]}>
+                <Text style={[s.weekday, { color: selected ? t.accentText : t.muted }]}>
                   {dayNames[day].slice(0, 3)}
                 </Text>
               </View>
-              <Text
-                style={[s.date, { color: selected ? t.ink : tint(t.ink, t.dark ? 0.45 : 0.38) }]}
-              >
-                {date.getDate()}
-              </Text>
+              <Text style={[s.date, { color: selected ? t.ink : t.muted }]}>{date.getDate()}</Text>
               {today ? (
-                <Text style={[s.todayText, { color: selected ? t.accentText : t.accentText }]}>
-                  today
-                </Text>
+                <Text style={[s.todayText, { color: t.accentText }]}>today</Text>
               ) : (
                 <View style={s.todaySpace} />
               )}
@@ -218,37 +191,11 @@ function ReminderPicker({
   const time = formatTime(schedule.hour, schedule.minute);
   const [clock, meridiem] = time.split(' ');
   const shift = (minutes: number) => onChange(shiftTime(schedule, minutes));
-  const handwriting = useHandwriting();
-  const evening = schedule.hour >= 17 || schedule.hour < 5;
-  const [from, to] = evening
-    ? t.dark
-      ? ['#1f3354', '#2c2a52']
-      : ['#e2edfb', '#ece5fb']
-    : t.dark
-      ? ['#26375a', '#5b3a29']
-      : ['#fff2cc', '#ffe0cb'];
   return (
     <View
-      style={[
-        s.reminder,
-        { borderColor: tint(evening ? t.sky : t.gold, t.dark ? 0.3 : 0.55) },
-        !on && s.off,
-      ]}
+      style={[s.reminder, { backgroundColor: t.fill, borderColor: t.line }, !on && s.off]}
       pointerEvents={on ? 'auto' : 'none'}
     >
-      <Svg {...hidden} width="100%" height="100%" style={StyleSheet.absoluteFill}>
-        <Defs>
-          <LinearGradient id="reminder-sky" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={from} />
-            <Stop offset="1" stopColor={to} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#reminder-sky)" />
-      </Svg>
-      <View {...hidden} style={s.sky}>
-        <Glyph name={routineGlyph({ name: '', schedule })} size={76} />
-      </View>
-
       <View style={s.reminderHead}>
         <Icon name="bell" size={15} color={t.accentText} />
         <Text style={[s.reminderLabel, { color: t.accentText }]}>Remind me at</Text>
@@ -259,9 +206,7 @@ function ReminderPicker({
           <Text accessibilityLabel={`Reminder time ${time}`} style={[s.time, { color: t.ink }]}>
             {clock}
           </Text>
-          <Text style={[s.partOfDay, handwriting, { color: t.body }]}>
-            {partOfDay(schedule.hour)}
-          </Text>
+          <Text style={[s.partOfDay, { color: t.muted }]}>{partOfDay(schedule.hour)}</Text>
         </View>
         <View style={[s.segments, { backgroundColor: tint(t.ink, t.dark ? 0.16 : 0.08) }]}>
           {(['AM', 'PM'] as const).map(half => {
@@ -379,10 +324,16 @@ function StepButton({
 const s = StyleSheet.create({
   root: { gap: 18 },
   presets: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  preset: { height: 34, paddingHorizontal: 14, borderRadius: 17, justifyContent: 'center' },
+  preset: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, justifyContent: 'center' },
   presetText: { fontSize: 13, fontWeight: '600' },
   calendar: { gap: 10 },
-  calendarHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  calendarHead: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
   month: { fontSize: 15, fontWeight: '700', letterSpacing: -0.2 },
   range: { fontSize: 14, fontWeight: '600' },
   repeat: { fontSize: 12, fontWeight: '600' },
@@ -401,11 +352,7 @@ const s = StyleSheet.create({
     paddingTop: 4,
     paddingBottom: 4,
     gap: 2,
-    borderBottomWidth: 1.5,
-    borderStyle: 'dashed',
   },
-  holes: { flexDirection: 'row', gap: 10 },
-  hole: { width: 4, height: 4, borderRadius: 2 },
   weekday: {
     fontSize: 9,
     lineHeight: 11,
@@ -445,29 +392,29 @@ const s = StyleSheet.create({
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
-  sky: { position: 'absolute', top: 10, right: 12, opacity: 0.95 },
-  timeText: { flex: 1, minWidth: 0 },
-  partOfDay: { fontSize: 18, lineHeight: 22, marginTop: -2 },
-  timeRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
+  timeText: { flexGrow: 1, flexBasis: 132, minWidth: 132 },
+  partOfDay: { fontSize: 14, lineHeight: 20 },
+  timeRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
   time: {
-    fontSize: 54,
-    lineHeight: 60,
+    fontSize: 40,
+    lineHeight: 48,
     fontWeight: '800',
     letterSpacing: -1.5,
     fontVariant: ['tabular-nums'],
   },
   segments: { flexDirection: 'row', padding: 3, borderRadius: 14 },
   segment: {
-    width: 46,
-    height: 34,
+    width: 48,
+    minHeight: 44,
     borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
   },
   segmentText: { fontSize: 14, fontWeight: '800' },
-  steppers: { flexDirection: 'row', gap: 10 },
+  steppers: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   stepper: {
     flex: 1,
+    minWidth: 160,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -477,17 +424,18 @@ const s = StyleSheet.create({
   },
   stepperLabel: { fontSize: 13, fontWeight: '700' },
   stepButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  quick: { flexDirection: 'row', gap: 6 },
+  quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   quickTime: {
-    flex: 1,
-    height: 32,
-    borderRadius: 16,
+    flexGrow: 1,
+    flexBasis: 80,
+    minHeight: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },

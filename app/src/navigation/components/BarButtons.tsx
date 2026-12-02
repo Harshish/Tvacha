@@ -57,7 +57,8 @@ export function RoundButton({
                 ? tint(t.accent, t.dark ? 0.28 : 0.18)
                 : hovered
                   ? tint(t.accent, t.dark ? 0.18 : 0.1)
-                  : t.fill,
+                  : t.surface,
+            borderColor: t.line,
           },
         ]}
       >
@@ -71,9 +72,10 @@ const s = StyleSheet.create({
   back: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 2, paddingRight: 8 },
   backText: { fontSize: 17, lineHeight: 22, fontWeight: '500' },
   round: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 16,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

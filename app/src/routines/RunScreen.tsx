@@ -183,7 +183,6 @@ export function RunScreen({ id }: { id: string }) {
       title={routine.name}
       hindi="दिनचर्या"
       eyebrow={finished ? 'Complete' : step ? `Step ${index + 1} of ${steps.length}` : 'Routine'}
-      color={t.accent}
       pose={finished ? undefined : 'time'}
       detail={scheduleLabel(routine.schedule)}
     />
