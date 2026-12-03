@@ -1,12 +1,9 @@
 import { createServer } from 'node:http';
-import pg from 'pg';
+import { db } from './db.ts';
 
-// Serves GET /recipes to the app, straight from Postgres on every request.
+// Serves GET /recipes to the app, straight from Postgres (Neon, or local Docker) on every request.
 
 const port = Number(process.env.PORT ?? 8787);
-const db = new pg.Pool({
-  connectionString: process.env.DATABASE_URL ?? 'postgres://tvacha:tvacha@127.0.0.1:5433/tvacha',
-});
 
 export type Recipe = {
   id: string;

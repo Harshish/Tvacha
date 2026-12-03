@@ -11,6 +11,7 @@
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait",
     "db:psql": "docker compose exec postgres psql -U tvacha tvacha",
+    "db:neon:load": "node load.ts",
     "serve": "node server.ts",
     "typecheck": "tsc"
   },

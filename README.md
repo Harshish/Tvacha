@@ -28,6 +28,14 @@ pnpm --filter tvacha-knowledge db:reset
 pnpm --filter tvacha-knowledge db:psql    # or postgres://tvacha:tvacha@127.0.0.1:5433/tvacha
 ```
 
+### Neon
+
+The repo is linked to a Neon project (`neon.ts`, `.neon`). `neon deploy` writes `DATABASE_URL` and the Neon Auth URLs to `.env.local` (git-ignored). When `DATABASE_URL` is set, `pnpm start` skips Docker and the recipe server uses Neon. Load the schema and seed into an empty Neon database once:
+
+```sh
+pnpm --filter tvacha-knowledge db:neon:load   # refuses if tables already exist
+```
+
 ## Check
 
 ```sh
