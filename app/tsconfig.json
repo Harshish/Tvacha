@@ -7,5 +7,15 @@
     "paths": {
       "@/*": ["./src/*"]
     }
-  }
+  },
+  // Node scripts run with Node's own type stripping; the app has no Node types.
+  "exclude": [
+    "node_modules",
+    "babel.config.js",
+    "metro.config.js",
+    "jest.config.js",
+    "android",
+    "ios",
+    "scripts"
+  ]
 }

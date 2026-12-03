@@ -1,9 +1,9 @@
 import { View } from 'react-native';
 
-import { Companion } from './Companion';
+import { FeatherMark } from './FeatherMark';
 import { Logo, type LogoTone } from './Logo';
 
-// Mor's plumage stays the same on light and dark surfaces. Keep tone compatible with existing callers.
+// The feather mark stays the same on light and dark surfaces. Keep tone compatible with existing callers.
 export function LogoLoader({
   size = 64,
   label = 'Loading',
@@ -14,7 +14,7 @@ export function LogoLoader({
 }) {
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={label} aria-busy>
-      <Companion size={size} />
+      <FeatherMark size={size} breathe />
     </View>
   );
 }

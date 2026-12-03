@@ -6,26 +6,25 @@ import Svg, { Path } from 'react-native-svg';
 import { driver, exit, settle } from '@/motion';
 import { usePalette } from '@/theme';
 
-import { Companion } from './Companion';
+import { FeatherMark } from './FeatherMark';
 import { appName } from './identity';
 import { markHeight, wordGlyphs, wordWidth } from './logoPaths';
 
-// Stacked lockup for the splash: the peacock, 13 units of air, then the wordmark with 13-unit capitals.
+// Stacked lockup for the splash: the feather mark, 13 units of air, then the wordmark with 13-unit capitals.
 // One unit = 1/55 of splashMarkWidth, as before, so the wordmark keeps its size.
 const capScale = 13 / 21;
-const peacockHeight = 60;
-const peacockWide = peacockHeight;
-const wordTop = peacockHeight + 13 - 3 * capScale; // The T starts at y=13; leave room above it for the handwritten h.
+const featherHeight = 60;
+const wordTop = featherHeight + 13 - 3 * capScale; // The T starts at y=13; leave room above it for the handwritten h.
 const wordBox = (markHeight - 10) * capScale;
 const lockupWidth = wordWidth * capScale;
 const lockupHeight = wordTop + wordBox;
 const glyphStart = 400;
-// Mor's shared unfurl takes 120 ms + 900 ms. Let it settle before dissolving into Today.
+// The mark's unfurl takes 120 ms + 900 ms. Let it settle before dissolving into Today.
 const introLength = Math.max(1100, glyphStart + (wordGlyphs.length - 1) * 40 + 360);
 export const splashMarkWidth = 144; // dp; 1 unit = 144 / 55 dp.
 
 /**
- * Only Mor and the wordmark on the theme's empty paper, continuing the native splash without decoration.
+ * Only the feather mark and the wordmark on the theme's empty paper, continuing the native splash without decoration.
  * Breathes until `ready`, then fades into Today. Reduce Motion shows the finished lockup and leaves at once.
  */
 export function BrandSplash({ ready, onDone }: { ready: boolean; onDone: () => void }) {
@@ -121,14 +120,14 @@ export function BrandSplash({ ready, onDone }: { ready: boolean; onDone: () => v
     >
       <View
         style={{
-          width: Math.max(peacockWide, lockupWidth) * unit,
+          width: Math.max(featherHeight, lockupWidth) * unit,
           height: lockupHeight * unit,
           alignItems: 'center',
         }}
       >
         {reduced !== undefined && (
-          <Companion
-            size={peacockHeight * unit}
+          <FeatherMark
+            size={featherHeight * unit}
             unfurl={!reduced}
             breathe={introDone && !ready && !reduced}
           />

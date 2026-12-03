@@ -3,13 +3,13 @@ import Svg, { G, Path } from 'react-native-svg';
 
 import { colors, usePalette } from '@/theme';
 
-import { Companion } from './Companion';
+import { FeatherMark } from './FeatherMark';
 import { appName } from './identity';
 import { markHeight, wordGlyphs, wordWidth } from './logoPaths';
 
 export type LogoTone = 'ink' | 'reverse';
 
-// Mor keeps his plumage in either theme; only the handwritten wordmark reverses.
+// The feather mark keeps its colours in either theme; only the handwritten wordmark reverses.
 export function Logo({
   height = 34,
   mark = false,
@@ -33,7 +33,7 @@ export function Logo({
       aria-busy={busy}
       style={{ flexDirection: 'row', alignItems: 'center' }}
     >
-      <Companion size={height} breathe={busy} />
+      <FeatherMark size={height} breathe={busy} />
       {!mark && (
         <Svg
           width={(wordWidth + gap) * unit}
